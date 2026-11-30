@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Kid-friendly notes on CSS animations, transitions and media queries, with live toys that show the code changing.">
+<title>CSS notes for curious kids: Animations, Transitions and Media queries</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* ===== TOKENS ===== */
+:root {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    color-scheme: light;
+    --bg: #f5f8ff;
+    --surface: #ffffff;
+    --ink: #14213d;
+    --muted: #46557a;
+    --line: #d3dcef;
+    --chip: #e4eafa;
+    --code-bg: #101a33;
+    --code-ink: #eaf0ff;
+    --code-prop: #7ee7c4;
+    --code-val: #ffd37a;
+    --code-sel: #ff9db5;
+    --code-com: #8d9cc6;
+    --anim: #a77bf3;
+    --trans: #ff9f43;
+    --media: #2fc79a;
+    --anim-soft: #efe6ff;
+    --trans-soft: #ffe9d4;
+    --media-soft: #d6f5ea;
+    --on-accent: #14213d;
+    --focus: #14213d;
+    --yes: #138a63;
+    --no: #c2334d;
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #0d1427;
+        --surface: #16203a;
+        --ink: #eaf0ff;
+        --muted: #a9b6d8;
+        --line: #2f3f6c;
+        --chip: #26335a;
+        --code-bg: #080d1c;
+        --anim-soft: #33224f;
+        --trans-soft: #4a2c10;
+        --media-soft: #0f3d31;
+        --focus: #ffffff;
+        --yes: #54e0b0;
+        --no: #ff8da3;
+    }
+}
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0d1427;
+    --surface: #16203a;
+    --ink: #eaf0ff;
+    --muted: #a9b6d8;
+    --line: #2f3f6c;
+    --chip: #26335a;
+    --code-bg: #080d1c;
+    --anim-soft: #33224f;
+    --trans-soft: #4a2c10;
+    --media-soft: #0f3d31;
+    --focus: #ffffff;
+    --yes: #54e0b0;
+    --no: #ff8da3;
+}
+
+/* ===== BASE ===== */
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 76px); }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 1.0625rem/1.65 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px);
+    background: var(--surface);
+    z-index: 10;
+}
+h1, h2, h3 { font-family: "Baloo 2", "Nunito", system-ui, sans-serif; font-weight: 800; line-height: 1.1; margin: 0; }
+p { margin: 0 0 1rem; max-width: 68ch; }
+a { color: inherit; }
+code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+code { background: var(--chip); padding: 1px 7px; border-radius: 6px; font-size: 0.88em; font-weight: 700; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+img, svg { max-width: 100%; }
+
+/* ===== TOP BAR ===== */
+.bar {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 20;
+    background: var(--surface);
+    border-bottom: 3px solid var(--ink);
+}
+.bar .wrap { display: flex; align-items: center; gap: 14px; padding-block: 8px; }
+.brand { font: 800 1.35rem "Baloo 2", sans-serif; white-space: nowrap; }
+.bar nav { display: flex; gap: 6px; overflow-x: auto; flex: 1; padding: 2px; }
+.bar nav a {
+    flex: none;
+    padding: 4px 14px;
+    border-radius: 999px;
+    border: 2px solid var(--ink);
+    background: var(--c);
+    color: var(--on-accent);
+    font-weight: 800;
+    text-decoration: none;
+    font-size: 0.92rem;
+}
+.bar nav a:hover { text-decoration: underline; }
+.theme-btn {
+    flex: none;
+    min-height: 40px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    border: 2px solid var(--ink);
+    background: var(--surface);
+    color: var(--ink);
+    font: 700 0.88rem "Nunito", sans-serif;
+    cursor: pointer;
+}
+.c-anim { --c: var(--anim); --accent: var(--anim); --soft: var(--anim-soft); }
+.c-trans { --c: var(--trans); --accent: var(--trans); --soft: var(--trans-soft); }
+.c-media { --c: var(--media); --accent: var(--media); --soft: var(--media-soft); }
+
+/* ===== HERO ===== */
+.hero { padding-block: clamp(2.5rem, 7vw, 5rem) 1rem; }
+.hero-top { display: flex; align-items: center; gap: clamp(18px, 4vw, 40px); flex-wrap: wrap; margin-bottom: 0.8rem; }
+.hero h1 { font-size: clamp(2.8rem, 9vw, 5.6rem); letter-spacing: -0.01em; }
+.helper-wrap { position: relative; width: 76px; height: 76px; flex: none; }
+.helper-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--anim);
+    opacity: 0;
+    animation: pulse 1.6s ease-out infinite;
+}
+.helper {
+    position: relative;
+    z-index: 1;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    border: 3px solid var(--ink);
+    background: var(--anim);
+    color: var(--on-accent);
+    font: 800 2.4rem/1 "Baloo 2", sans-serif;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--ink);
+}
+.bubble {
+    max-width: 34ch;
+    margin: 0;
+    padding: 0.7rem 1rem;
+    background: var(--surface);
+    border: 3px solid var(--ink);
+    border-radius: 16px 16px 16px 4px;
+    font-weight: 700;
+}
+.lead { font-size: clamp(1.1rem, 2.4vw, 1.4rem); line-height: 1.5; max-width: 42ch; color: var(--muted); margin-bottom: 2rem; }
+.tiles { display: flex; flex-wrap: wrap; gap: 18px; list-style: none; margin: 0; padding: 0; }
+.tiles li { flex: 1 1 240px; }
+.tile {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    height: 100%;
+    padding: 1.1rem 1.25rem 1.25rem;
+    border: 3px solid var(--ink);
+    border-radius: 22px;
+    background: var(--c);
+    color: var(--on-accent);
+    text-decoration: none;
+    box-shadow: 5px 5px 0 var(--ink);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+.tile:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
+.tile:focus-visible { outline-offset: 6px; }
+.tile-ico { font-size: 2.1rem; line-height: 1.2; }
+.tile strong { font: 800 1.75rem/1.1 "Baloo 2", sans-serif; }
+.tile span:last-child { font-weight: 700; line-height: 1.35; }
+
+/* ===== LESSON LAYOUT ===== */
+.lesson { margin-block: clamp(3.5rem, 8vw, 6rem); }
+.lesson-head { display: flex; align-items: center; gap: 16px; margin-bottom: 1.6rem; }
+.badge {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    font-size: 2.2rem;
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    background: var(--accent);
+    box-shadow: 4px 4px 0 var(--ink);
+}
+.lesson h2 { font-size: clamp(2rem, 5vw, 3.1rem); }
+.sub { margin: 2px 0 0; color: var(--muted); font-size: 1.1rem; }
+.part { font-size: clamp(1.5rem, 3.5vw, 2rem); margin: 2.6rem 0 0.8rem; }
+.notes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem 2.5rem; margin-bottom: 2rem; }
+.notes > * { min-width: 0; }
+.idea {
+    padding: 1rem 1.2rem;
+    background: var(--soft);
+    border-left: 10px solid var(--accent);
+    border-radius: 6px 18px 18px 6px;
+    font-size: 1.1rem;
+}
+.steps { padding-left: 1.3rem; margin: 0 0 1rem; }
+.steps li { margin-bottom: 0.35rem; }
+.props { display: grid; }
+.prop { padding: 0.7rem 0; border-bottom: 2px dashed var(--line); }
+.prop:first-child { padding-top: 0; }
+.prop p { margin: 0.3rem 0 0; }
+.mission {
+    margin-top: 1.2rem;
+    padding: 0.7rem 1rem;
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    background: var(--surface);
+}
+.mission summary { cursor: pointer; font-weight: 800; }
+.mission p, .mission pre { margin: 0.6rem 0 0; }
+.say {
+    margin: 0.9rem 0 0;
+    padding: 0.6rem 0.9rem;
+    max-width: none;
+    background: var(--soft);
+    border-left: 8px solid var(--accent);
+    border-radius: 4px 12px 12px 4px;
+}
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.4rem; align-items: start; }
+.two > * { min-width: 0; }
+
+/* ===== CODE ===== */
+pre.code {
+    margin: 0.9rem 0 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    background: var(--code-bg);
+    color: var(--code-ink);
+    border-radius: 12px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    tab-size: 2;
+}
+pre.code .p { color: var(--code-prop); }
+pre.code .v { color: var(--code-val); }
+pre.code .s { color: var(--code-sel); }
+pre.code .c { color: var(--code-com); }
+pre.code .rule { display: block; padding: 2px 8px; margin: 2px -8px; border-radius: 6px; opacity: 0.5; }
+pre.code .rule.on { opacity: 1; background: rgba(126, 231, 196, 0.18); }
+
+/* ===== TABLES ===== */
+.table-wrap { overflow-x: auto; margin: 0.5rem 0 1rem; }
+table.ref { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 0.96rem; }
+.ref th, .ref td { padding: 0.6rem 0.7rem; text-align: left; vertical-align: top; border-bottom: 2px dashed var(--line); }
+.ref th { background: var(--soft); border-bottom: 3px solid var(--ink); font-weight: 800; }
+.ref td:first-child { white-space: nowrap; }
+.ref code { display: inline-block; margin: 2px 2px; }
+
+/* ===== LABS ===== */
+.lab {
+    margin-bottom: 1.6rem;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    background: var(--surface);
+    border: 3px solid var(--ink);
+    border-radius: 22px;
+    box-shadow: 7px 7px 0 var(--accent);
+}
+.lab h3 { font-size: 1.5rem; margin-bottom: 0.4rem; }
+.lab-intro { color: var(--muted); margin-bottom: 1rem; }
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px 24px; margin-bottom: 14px; }
+.ctl { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.lbl, .ctl label { font-weight: 800; font-size: 0.95rem; display: flex; justify-content: space-between; gap: 8px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button, .btn {
+    min-height: 40px;
+    padding: 4px 13px;
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font: 700 0.86rem ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    cursor: pointer;
+}
+.btn { font-family: "Nunito", sans-serif; font-size: 0.95rem; }
+.btn.big { background: var(--accent); color: var(--on-accent); border: 3px solid var(--ink); font-weight: 800; padding-inline: 20px; }
+.seg button:hover, .btn:hover { border-color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--ink); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 16px;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--line);
+    cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 28px;
+    height: 28px;
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    background: var(--accent, var(--ink));
+}
+input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    background: var(--accent, var(--ink));
+}
+.stage { padding: 12px; background: var(--soft); border: 2px dashed var(--ink); border-radius: 14px; }
+.status { margin: 0.7rem 0 0; font-weight: 800; min-height: 1.6em; max-width: none; }
+
+/* ----- keyframes used on the page ----- */
+@keyframes pulse {
+    0% { opacity: 0; }
+    50% { transform: scale(1.4); opacity: 0.4; }
+}
+@keyframes fly {
+    from { left: 0; }
+    to { left: calc(100% - 56px); }
+}
+
+/* ----- pulser scrubber ----- */
+.pstage { display: grid; place-items: center; height: 190px; background: var(--surface); border-radius: 10px; }
+.pwrap { position: relative; width: 64px; height: 64px; }
+.pring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--anim);
+    opacity: 0;
+    animation: pulse 1s linear infinite paused;
+}
+.pdot { position: absolute; inset: 0; border-radius: 50%; background: var(--anim); border: 3px solid var(--ink); }
+.timeline { position: relative; margin: 1.1rem 6px 0; padding-top: 34px; }
+.tick {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    padding: 1px 8px;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: var(--anim);
+    color: var(--on-accent);
+    font: 800 0.8rem ui-monospace, Menlo, Consolas, monospace;
+    white-space: nowrap;
+}
+.tick.ghost { background: var(--surface); color: var(--ink); border-style: dashed; }
+.tick:first-child { transform: none; }
+.tick:last-child { transform: translateX(-100%); }
+
+/* ----- rocket lab ----- */
+.track {
+    position: relative;
+    height: 130px;
+    background: var(--surface);
+    border-radius: 10px;
+    overflow: hidden;
+}
+.track::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 60px;
+    border-top: 3px dashed var(--line);
+}
+.flag { position: absolute; bottom: 6px; font: 800 0.8rem "Nunito", sans-serif; color: var(--muted); }
+.flag.start { left: 8px; }
+.flag.end { right: 8px; }
+.home {
+    position: absolute;
+    left: calc(50% - 34px);
+    top: 24px;
+    width: 68px;
+    height: 72px;
+    border: 3px dashed var(--muted);
+    border-radius: 12px;
+}
+.home span { position: absolute; left: 0; right: 0; bottom: -26px; text-align: center; font: 800 0.8rem "Nunito", sans-serif; color: var(--muted); }
+#rocket {
+    position: absolute;
+    left: calc(50% - 28px);
+    top: 32px;
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    font-size: 2.4rem;
+    line-height: 1;
+}
+#rocket span { display: block; transform: rotate(45deg); }
+.lab-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(200px, 1fr); gap: 1.2rem; align-items: start; }
+.lab-grid > * { min-width: 0; }
+.curve { margin: 0; }
+.curve svg { display: block; width: 100%; height: auto; background: var(--surface); border: 2px solid var(--ink); border-radius: 12px; }
+.curve figcaption { font-size: 0.9rem; color: var(--muted); margin-top: 0.4rem; }
+.cv-axis { stroke: var(--ink); stroke-width: 2; }
+.cv-guide { stroke: var(--line); stroke-width: 2; stroke-dasharray: 5 4; }
+.cv-line { fill: none; stroke: var(--anim); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.cv-handle { stroke: var(--muted); stroke-width: 1.5; }
+.cv-dot { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.cv-t { fill: var(--muted); font: 700 11px "Nunito", sans-serif; }
+
+/* ----- transitions ----- */
+.tstage { display: grid; place-items: center; height: 220px; background: var(--surface); border-radius: 10px; }
+.tbox {
+    width: 110px;
+    height: 110px;
+    display: grid;
+    place-items: center;
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    background: var(--anim);
+    color: var(--on-accent);
+    font: 800 1.1rem "Baloo 2", sans-serif;
+    text-align: center;
+    line-height: 1.1;
+    cursor: pointer;
+}
+.tbox:hover, .tbox.on { background: var(--trans); transform: rotate(10deg) scale(1.3); }
+.dots { display: flex; justify-content: center; align-items: flex-end; gap: clamp(8px, 3vw, 18px); height: 150px; padding-bottom: 14px; background: var(--surface); border-radius: 10px; }
+.dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 3px solid var(--ink);
+    background: var(--trans);
+    transition: transform 0.5s ease;
+    transition-delay: calc(var(--i) * 0.1s);
+}
+.dots.go .dot { transform: translateY(-80px); }
+.words { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 40px; min-height: 150px; padding: 10px; background: var(--surface); border-radius: 10px; }
+.words figure { margin: 0; text-align: center; }
+.words figcaption { font-size: 0.85rem; color: var(--muted); font-weight: 700; }
+.fs { font-size: 1.3rem; font-weight: 800; transition: font-size 1s ease; }
+.ff { font-size: 1.6rem; font-family: Georgia, "Times New Roman", serif; transition: font-family 1s ease; }
+.words.on .fs { font-size: 2.8rem; }
+.words.on .ff { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+.gal { display: grid; gap: 8px; justify-items: center; padding: 14px 10px; background: var(--surface); border: 2px solid var(--line); border-radius: 14px; }
+.gal pre.code { margin: 0; width: 100%; font-size: 0.78rem; padding: 8px 10px; }
+.gal h4 { margin: 0; font: 800 1.15rem "Baloo 2", sans-serif; }
+.gbtn {
+    width: 96px;
+    height: 96px;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--ink);
+    font: 800 2.2rem/1 "Baloo 2", sans-serif;
+    cursor: pointer;
+}
+.g-transform { background: var(--trans); transition: transform 0.4s ease; }
+.g-transform:hover, .g-transform:focus-visible, .g-transform.on { transform: rotate(-12deg) scale(1.15); }
+.g-color { transition: background-color 0.4s ease, color 0.4s ease; }
+.g-color:hover, .g-color:focus-visible, .g-color.on { background: var(--ink); color: var(--trans); }
+.g-shadow { background: var(--trans); box-shadow: 0 0 0 var(--ink); transition: box-shadow 0.3s ease, transform 0.3s ease; }
+.g-shadow:hover, .g-shadow:focus-visible, .g-shadow.on { box-shadow: 10px 10px 0 var(--ink); transform: translate(-5px, -5px); }
+.g-filter { background: var(--trans); filter: grayscale(1) blur(2px); transition: filter 0.6s ease; }
+.g-filter:hover, .g-filter:focus-visible, .g-filter.on { filter: grayscale(0) blur(0); }
+.ee {
+    display: grid;
+    place-items: center;
+    height: 150px;
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    background: tomato;
+    transition: background 2000ms ease-in;
+    cursor: pointer;
+}
+.ee:hover, .ee.on { background: royalblue; transition: background 150ms ease; }
+.ee span { padding: 4px 14px; border-radius: 999px; background: #ffffff; color: #14213d; font-weight: 800; }
+.triggers { list-style: none; margin: 0.5rem 0 1rem; padding: 0; display: grid; gap: 8px; }
+.triggers li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 12px; align-items: baseline; padding-bottom: 8px; border-bottom: 2px dashed var(--line); }
+.triggers code { justify-self: start; }
+
+/* ----- media queries ----- */
+.mstage {
+    display: grid;
+    place-items: center;
+    height: 420px;
+    padding: 12px;
+    background: var(--soft);
+    border: 2px dashed var(--ink);
+    border-radius: 14px;
+    overflow: hidden;
+}
+.frame {
+    --s: 0.36;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px;
+    border: 3px solid #14213d;
+    border-radius: 10px;
+    background: pink;
+    color: #14213d;
+    overflow: hidden;
+    font: 800 11px/1.2 ui-monospace, Menlo, Consolas, monospace;
+    transition: width 0.25s ease, height 0.25s ease, background-color 0.3s ease;
+}
+.frame.wide { background: lightgreen; }
+.frame > header, .fside, .fmain { display: grid; place-items: center; padding: 4px; border: 2px solid #14213d; border-radius: 6px; background: #ffffff; overflow: hidden; text-align: center; }
+.frame > header { flex: none; height: 26px; }
+.frame.land > header { background: gold; }
+.fbody { flex: 1; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.fside { flex: 0 0 30%; }
+.fmain { flex: 1; }
+.frame.wide .fbody { flex-direction: row; }
+.frame.wide .fside { flex: 0 0 calc(200px * var(--s)); }
+.mread { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0.8rem 0 0; font-weight: 800; }
+.yes { color: var(--yes); }
+.no { color: var(--no); }
+.answers { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.answers li { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 12px; background: var(--surface); border: 2px solid var(--line); border-radius: 10px; }
+.answers b { font-weight: 800; }
+.chips { display: grid; gap: 8px; margin: 0.6rem 0 1rem; }
+.chips div { padding: 8px 12px; background: var(--soft); border-radius: 10px; }
+
+/* ===== FOOTER ===== */
+footer { padding-block: 2.5rem 3rem; border-top: 3px solid var(--ink); background: var(--surface); }
+footer p { margin: 0 0 0.4rem; }
+
+/* ===== OUR OWN MEDIA QUERIES ===== */
+@media (max-width: 820px) {
+    .notes, .two, .lab-grid { grid-template-columns: 1fr; }
+    .bar .wrap { gap: 8px; }
+    .brand { font-size: 1.15rem; }
+    .triggers li { grid-template-columns: 1fr; gap: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .helper-ring { animation: none; opacity: 0.35; transform: scale(1.3); }
+}
+@media print {
+    .bar, .lab, .tiles, .helper-wrap, .bubble { display: none !important; }
+    body { background: #ffffff; color: #000000; }
+    pre.code { background: #f2f2f2; color: #000000; white-space: pre-wrap; }
+    pre.code span { color: #000000 !important; }
+    .mission[open] summary, .mission summary { font-weight: 800; }
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+    <div class="wrap">
+        <span class="brand">CSS notes</span>
+        <nav aria-label="Jump to a lesson">
+            <a class="c-anim" href="#animations">Animations</a>
+            <a class="c-trans" href="#transitions">Transitions</a>
+            <a class="c-media" href="#media-queries">Media queries</a>
+        </nav>
+        <button class="theme-btn" id="theme" type="button">Dark mode</button>
+    </div>
+</div>
+
+<header class="hero wrap">
+    <div class="hero-top">
+        <h1>Make things move.</h1>
+        <div class="helper-wrap">
+            <span class="helper-ring" aria-hidden="true"></span>
+            <button class="helper" id="helper" type="button" aria-expanded="false" aria-controls="bubble" aria-label="What is this pulsing button?">?</button>
+        </div>
+        <p class="bubble" id="bubble" hidden>That ring is a CSS animation. It pulses forever so you notice there’s help here. Keep reading and you’ll build one yourself.</p>
+    </div>
+    <p class="lead">Notes on CSS animations, transitions and media queries. Every idea comes with a toy you can poke, and the code changes as you play.</p>
+    <ul class="tiles">
+        <li><a class="tile c-anim" href="#animations"><span class="tile-ico" aria-hidden="true">🎞️</span><strong>Animations</strong><span>Plan a timeline with keyframes, then press play.</span></a></li>
+        <li><a class="tile c-trans" href="#transitions"><span class="tile-ico" aria-hidden="true">🎚️</span><strong>Transitions</strong><span>Turn sudden jumps into smooth slides.</span></a></li>
+        <li><a class="tile c-media" href="#media-queries"><span class="tile-ico" aria-hidden="true">📐</span><strong>Media queries</strong><span>Give phones, tablets and computers their own styles.</span></a></li>
+    </ul>
+</header>
+
+<main class="wrap">
+
+<!-- ================= ANIMATIONS ================= -->
+<section class="lesson c-anim" id="animations" aria-labelledby="h-anim">
+    <div class="lesson-head">
+        <span class="badge" aria-hidden="true">🎞️</span>
+        <div><h2 id="h-anim">Animations</h2><p class="sub">Write a timeline, then let CSS play it.</p></div>
+    </div>
+
+    <div class="notes">
+        <div>
+            <p class="idea"><strong>The big idea.</strong> A flip-book has a few important drawings and lots of pages in between. In CSS, the important drawings are called <strong>keyframes</strong>. You say what the element looks like at each keyframe and how long the whole thing takes. CSS draws every frame in between for you.</p>
+            <p><strong>How to start</strong></p>
+            <ol class="steps">
+                <li>Give your animation a name and list its keyframes with <code>@keyframes</code>.</li>
+                <li>Attach it to an element with <code>animation-name</code>.</li>
+                <li>Give it a length with <code>animation-duration</code>. The default is <code>0s</code>, which is far too quick to see!</li>
+            </ol>
+            <p>Animations are great for pointing at things people can click, and for adding a bit of fun. The pulsing <strong>?</strong> at the top of this page is one.</p>
+        </div>
+        <div>
+            <p><strong>A keyframes rule with two states</strong></p>
+<pre class="code" data-css>@keyframes my-animation {
+  from {
+    transform: translateY(20px);
+  }
+  to {
+    transform: translateY(0px);
+  }
+}</pre>
+            <p class="say"><code>from</code> is the same as <code>0%</code> (the start) and <code>to</code> is the same as <code>100%</code> (the end). You can add as many stops as you like in between, like <code>25%</code> or <code>50%</code>.</p>
+            <p class="say"><code>my-animation</code> is a <strong>custom identifier</strong>: a name you make up, a bit like naming a function. Names are case-sensitive, and a few words are not allowed in some places. For example, you can’t name a Grid line <code>span</code>.</p>
+        </div>
+    </div>
+
+    <div class="lab" id="keyframes">
+        <h3>Scrub the pulser’s timeline</h3>
+        <p class="lab-intro">This is the pulse animation from the help button. Drag the slider to move through its 1-second timeline, or press play.</p>
+        <div class="two">
+            <div>
+                <div class="stage">
+                    <div class="pstage">
+                        <div class="pwrap"><span class="pring" id="pring"></span><span class="pdot"></span></div>
+                    </div>
+                </div>
+                <div class="timeline">
+                    <span class="tick" style="left:0">0%</span>
+                    <span class="tick" style="left:50%">50%</span>
+                    <span class="tick ghost" style="left:100%">100%</span>
+                    <input type="range" id="scrub" min="0" max="100" value="0" aria-label="Position on the timeline, in percent">
+                </div>
+                <div class="row" style="margin-top:0.9rem">
+                    <button class="btn big" id="scrub-play" type="button">Play</button>
+                    <span id="scrub-read" aria-live="off" style="font-weight:800"></span>
+                </div>
+            </div>
+            <div>
+<pre class="code" id="pulse-code"></pre>
+                <p class="say">There’s no <code>100%</code> keyframe! When a keyframe is missing, the browser uses the element’s own style instead. The ring’s own style is <code>opacity: 0</code> at normal size, so after 50% it shrinks back and fades away. The highlighted lines show what’s in charge right now.</p>
+            </div>
+        </div>
+    </div>
+
+    <h3 class="part">The animation properties</h3>
+    <p>You can set each property on its own, or squeeze them all into the <code>animation</code> shorthand.</p>
+    <div class="table-wrap">
+        <table class="ref">
+            <thead><tr><th>Property</th><th>What it does</th><th>Values</th><th>Default</th></tr></thead>
+            <tbody>
+                <tr><td><code>animation-duration</code></td><td>How long one trip through the timeline takes. No negative times.</td><td><code>2s</code> <code>500ms</code></td><td><code>0s</code></td></tr>
+                <tr><td><code>animation-timing-function</code></td><td>How the speed changes during the trip: speeding up, slowing down or bouncing.</td><td><code>linear</code> <code>ease</code> <code>ease-in</code> <code>ease-out</code> <code>ease-in-out</code> <code>cubic-bezier()</code> <code>steps()</code></td><td><code>ease</code></td></tr>
+                <tr><td><code>animation-iteration-count</code></td><td>How many times it plays. No negative numbers.</td><td><code>3</code> <code>infinite</code></td><td><code>1</code></td></tr>
+                <tr><td><code>animation-direction</code></td><td>Which way it runs through the timeline.</td><td><code>normal</code> <code>reverse</code> <code>alternate</code> <code>alternate-reverse</code></td><td><code>normal</code></td></tr>
+                <tr><td><code>animation-delay</code></td><td>How long to wait before starting. A negative delay starts partway through.</td><td><code>1s</code> <code>-5s</code></td><td><code>0s</code></td></tr>
+                <tr><td><code>animation-play-state</code></td><td>Plays or pauses it.</td><td><code>running</code> <code>paused</code></td><td><code>running</code></td></tr>
+                <tr><td><code>animation-fill-mode</code></td><td>Whether keyframe styles stick around before it starts or after it ends.</td><td><code>none</code> <code>forwards</code> <code>backwards</code> <code>both</code></td><td><code>none</code></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="lab">
+        <h3>Rocket launch lab</h3>
+        <p class="lab-intro">The rocket’s normal spot is the dashed box called <em>home</em>. Its keyframes go from the start line to the finish line. Change a setting, press Launch and watch what happens.</p>
+        <div class="controls">
+            <div class="ctl"><label for="a-dur"><span><code>animation-duration</code></span><span id="a-dur-out">2s</span></label><input type="range" id="a-dur" min="0.5" max="6" step="0.5" value="2"></div>
+            <div class="ctl"><label for="a-delay"><span><code>animation-delay</code></span><span id="a-delay-out">0s</span></label><input type="range" id="a-delay" min="-2" max="3" step="0.5" value="0"></div>
+            <div class="ctl"><span class="lbl"><code>animation-iteration-count</code></span>
+                <div class="seg" id="a-iter"><button type="button" data-v="1" aria-pressed="true">1</button><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="3" aria-pressed="false">3</button><button type="button" data-v="infinite" aria-pressed="false">infinite</button></div></div>
+            <div class="ctl"><span class="lbl"><code>animation-direction</code></span>
+                <div class="seg" id="a-dir"><button type="button" data-v="normal" aria-pressed="true">normal</button><button type="button" data-v="reverse" aria-pressed="false">reverse</button><button type="button" data-v="alternate" aria-pressed="false">alternate</button><button type="button" data-v="alternate-reverse" aria-pressed="false">alternate-reverse</button></div></div>
+            <div class="ctl"><span class="lbl"><code>animation-fill-mode</code></span>
+                <div class="seg" id="a-fill"><button type="button" data-v="none" aria-pressed="true">none</button><button type="button" data-v="forwards" aria-pressed="false">forwards</button><button type="button" data-v="backwards" aria-pressed="false">backwards</button><button type="button" data-v="both" aria-pressed="false">both</button></div></div>
+            <div class="ctl"><span class="lbl"><code>animation-timing-function</code></span>
+                <div class="seg" id="a-tf"><button type="button" data-v="linear" aria-pressed="false">linear</button><button type="button" data-v="ease" aria-pressed="true">ease</button><button type="button" data-v="ease-in" aria-pressed="false">ease-in</button><button type="button" data-v="ease-out" aria-pressed="false">ease-out</button><button type="button" data-v="ease-in-out" aria-pressed="false">ease-in-out</button><button type="button" data-v="steps(5, end)" aria-pressed="false">steps(5, end)</button><button type="button" data-v="steps(5, start)" aria-pressed="false">steps(5, start)</button><button type="button" data-v="cubic-bezier(.5, -0.6, .5, 1.6)" aria-pressed="false">cubic-bezier(.5, -0.6, .5, 1.6)</button></div></div>
+        </div>
+        <div class="lab-grid">
+            <div>
+                <div class="stage">
+                    <div class="track">
+                        <span class="home"><span>home</span></span>
+                        <div id="rocket" aria-hidden="true"><span>🚀</span></div>
+                        <span class="flag start">start (0%)</span>
+                        <span class="flag end">finish (100%)</span>
+                    </div>
+                </div>
+                <div class="row" style="margin-top:0.9rem">
+                    <button class="btn big" id="launch" type="button">Launch</button>
+                    <button class="btn" id="a-pause" type="button" aria-pressed="false">Pause</button>
+                </div>
+                <p class="status" id="a-status" aria-live="polite">Press Launch to start.</p>
+            </div>
+            <figure class="curve">
+                <svg id="curve" viewBox="0 0 220 220" role="img" aria-labelledby="curve-title"><title id="curve-title">Speed curve for the chosen timing function</title></svg>
+                <figcaption>The speed curve. Steep parts are fast, flat parts are slow. Above the top line means it overshoots.</figcaption>
+            </figure>
+        </div>
+<pre class="code" id="anim-code"></pre>
+    </div>
+
+    <div class="notes">
+        <div>
+            <p><strong>Curvy timing</strong></p>
+            <p>In real life, things speed up and slow down. Timing functions copy that. Each keyword, like <code>ease</code>, is really a curve called a <strong>bézier curve</strong>. You can draw your own with <code>cubic-bezier(x1, y1, x2, y2)</code>. The four numbers move the two handles you see on the curve in the lab. <code>ease-in-out</code> is the same as <code>cubic-bezier(.42, 0, .58, 1)</code>.</p>
+            <p>Curves are tricky to guess, so a visual tool like <a href="https://cubic-bezier.com/" target="_blank" rel="noopener">Lea Verou’s cubic-bezier.com</a> helps a lot.</p>
+        </div>
+        <div>
+            <p><strong>Steppy timing</strong></p>
+            <p><code>steps(10, end)</code> chops the timeline into 10 <strong>equal</strong> jumps, like a clock’s second hand, with no sliding in between. The first number is how many steps. The second is the direction: with <code>end</code> (the default) the steps finish at the end of the timeline. With <code>start</code> the first jump happens right away, so it reaches the end one step earlier.</p>
+<pre class="code" data-css>.my-element {
+  animation-timing-function: steps(10, end);
+}</pre>
+        </div>
+    </div>
+
+    <h3 class="part">The shorthand</h3>
+<pre class="code" data-css>.pulser::before {
+  /* name, duration, timing, delay, count, direction, fill, play-state */
+  animation: pulse 1s ease 0s infinite normal none running;
+}
+
+/* you can leave out the ones you don't need */
+.pulser::before {
+  animation: pulse 1s infinite;
+}</pre>
+    <p class="say">There are two time values in the shorthand. The first one is always the duration and the second one is always the delay.</p>
+
+    <details class="mission">
+        <summary>Mission 1: make the rocket fly back and forth forever, slowing down at each end</summary>
+        <p>Set <code>animation-iteration-count: infinite</code>, <code>animation-direction: alternate</code> and <code>animation-timing-function: ease-in-out</code>. Try it in the lab!</p>
+    </details>
+    <details class="mission">
+        <summary>Mission 2: with a 2s delay the rocket waits at home. How do you make it wait at the start line instead?</summary>
+        <p>Use <code>animation-fill-mode: backwards</code> (or <code>both</code>). The first keyframe is applied during the delay, so the rocket jumps to the start line straight away.</p>
+    </details>
+    <details class="mission">
+        <summary>Mission 3: pause the pulser when someone hovers over it</summary>
+<pre class="code" data-css>.pulser:hover::before {
+  animation-play-state: paused;
+}</pre>
+    </details>
+</section>
+
+<!-- ================= TRANSITIONS ================= -->
+<section class="lesson c-trans" id="transitions" aria-labelledby="h-trans">
+    <div class="lesson-head">
+        <span class="badge" aria-hidden="true">🎚️</span>
+        <div><h2 id="h-trans">Transitions</h2><p class="sub">Smooth the jump between two states.</p></div>
+    </div>
+
+    <div class="notes">
+        <div>
+            <p class="idea"><strong>The big idea.</strong> Lots of things on a website have <strong>states</strong>. A menu is open or closed. A button is normal or hovered. A pop-up is showing or hidden. Normally CSS jumps between states instantly. A transition turns the jump into a smooth slide, so people can see what changed and why.</p>
+            <p><strong>Two things are needed</strong></p>
+            <ol class="steps">
+                <li>A <strong>change of state</strong>: some new styles, for example in a <code>:hover</code> rule.</li>
+                <li>A <strong>trigger</strong> that causes the change, like the mouse moving over the element.</li>
+            </ol>
+        </div>
+        <div class="props">
+            <div class="prop"><code>transition-property</code><p>Which style or styles should slide. Use one name, a comma-separated list, or <code>all</code> for every property.</p></div>
+            <div class="prop"><code>transition-duration</code><p>How long the slide takes, in seconds (<code>s</code>) or milliseconds (<code>ms</code>). The default is <code>0s</code>, which means no slide at all.</p></div>
+            <div class="prop"><code>transition-timing-function</code><p>How the speed changes during the slide. It uses the same keywords as animations. The default is <code>ease</code>. Steady <code>linear</code> can look a bit robotic, because real objects have weight and can’t start or stop instantly.</p></div>
+            <div class="prop"><code>transition-delay</code><p>How long to wait before the slide starts. Give each item in a group a slightly longer delay and they move one after another. A negative delay starts partway through, which is handy for testing.</p></div>
+        </div>
+    </div>
+
+<pre class="code" data-css>.longhand {
+  transition-property: transform;
+  transition-duration: 300ms;
+  transition-timing-function: ease-in-out;
+  transition-delay: 0s;
+}
+
+/* the same thing in one line */
+.shorthand {
+  transition: transform 300ms ease-in-out 0s;
+}</pre>
+    <p class="say">Browser DevTools have an Animations panel where you can slow transitions down and try different timing functions while you watch.</p>
+
+    <div class="lab" style="margin-top:2rem">
+        <h3>Transition lab</h3>
+        <p class="lab-intro">Hover over the box, or press Switch state. Its colour and its <code>transform</code> both change. Choose which ones slide.</p>
+        <div class="controls">
+            <div class="ctl"><span class="lbl"><code>transition-property</code></span>
+                <div class="seg" id="t-prop"><button type="button" data-v="all" aria-pressed="true">all</button><button type="button" data-v="background-color" aria-pressed="false">background-color</button><button type="button" data-v="transform" aria-pressed="false">transform</button><button type="button" data-v="none" aria-pressed="false">none</button></div></div>
+            <div class="ctl"><span class="lbl"><code>transition-timing-function</code></span>
+                <div class="seg" id="t-tf"><button type="button" data-v="linear" aria-pressed="false">linear</button><button type="button" data-v="ease" aria-pressed="true">ease</button><button type="button" data-v="ease-in" aria-pressed="false">ease-in</button><button type="button" data-v="ease-out" aria-pressed="false">ease-out</button><button type="button" data-v="ease-in-out" aria-pressed="false">ease-in-out</button></div></div>
+            <div class="ctl"><label for="t-dur"><span><code>transition-duration</code></span><span id="t-dur-out">600ms</span></label><input type="range" id="t-dur" min="0" max="3000" step="100" value="600"></div>
+            <div class="ctl"><label for="t-delay"><span><code>transition-delay</code></span><span id="t-delay-out">0ms</span></label><input type="range" id="t-delay" min="0" max="2000" step="100" value="0"></div>
+        </div>
+        <div class="two">
+            <div>
+                <div class="stage"><div class="tstage"><div class="tbox" id="tbox">Hover me</div></div></div>
+                <div class="row" style="margin-top:0.9rem"><button class="btn big" id="t-switch" type="button" aria-pressed="false">Switch state</button></div>
+            </div>
+            <div>
+<pre class="code" id="t-code"></pre>
+                <p class="say" id="t-say"></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="lab">
+        <h3>Staggered delays</h3>
+        <p class="lab-intro">Every dot has the same transition, but each one waits 0.1s longer than the one before it.</p>
+        <div class="two">
+            <div>
+                <div class="stage"><div class="dots" id="dots">
+                    <span class="dot" style="--i:0"></span><span class="dot" style="--i:1"></span><span class="dot" style="--i:2"></span><span class="dot" style="--i:3"></span><span class="dot" style="--i:4"></span><span class="dot" style="--i:5"></span>
+                </div></div>
+                <div class="row" style="margin-top:0.9rem"><button class="btn big" id="dots-go" type="button" aria-pressed="false">Jump</button></div>
+            </div>
+<pre class="code" data-css>.dot {
+  transition: transform 0.5s ease;
+}
+.dot:nth-child(2) { transition-delay: 0.1s; }
+.dot:nth-child(3) { transition-delay: 0.2s; }
+.dot:nth-child(4) { transition-delay: 0.3s; }
+/* ...and so on */</pre>
+        </div>
+    </div>
+
+    <h3 class="part">What can and can’t transition?</h3>
+    <div class="notes">
+        <div>
+            <p>A property can only slide if there’s a sensible <strong>middle</strong> between its start and its end. <code>font-size</code> can, because halfway between 20px and 40px is 30px. <code>font-family</code> can’t, because nobody knows what halfway between a serif font and a monospace font looks like. So it just snaps.</p>
+            <p>MDN keeps a <a href="https://developer.mozilla.org/docs/Web/CSS/CSS_animated_properties" target="_blank" rel="noopener">list of animatable properties</a> if you want to check one.</p>
+        </div>
+        <div class="lab" style="margin:0">
+            <h3>Glide or snap?</h3>
+            <div class="stage"><div class="words" id="words">
+                <figure><div class="fs">Grow</div><figcaption><code>font-size</code> glides</figcaption></figure>
+                <figure><div class="ff">Morph</div><figcaption><code>font-family</code> snaps</figcaption></figure>
+            </div></div>
+            <div class="row" style="margin-top:0.9rem"><button class="btn big" id="words-go" type="button" aria-pressed="false">Change both</button></div>
+        </div>
+    </div>
+
+    <h3 class="part">Favourite things to transition</h3>
+    <p>Hover, focus with the keyboard, or tap each one.</p>
+    <div class="gallery">
+        <div class="gal"><h4>Transform</h4><button class="gbtn g-transform" type="button" aria-pressed="false" aria-label="Transform example">🌀</button><p style="margin:0;font-size:0.92rem">Scale, rotate, move or skew. The graphics chip does the work, so it’s smooth and easy on batteries.</p><pre class="code" data-css>transition: transform 0.4s;</pre></div>
+        <div class="gal"><h4>Colour</h4><button class="gbtn g-color" type="button" aria-pressed="false" aria-label="Colour example">Aa</button><p style="margin:0;font-size:0.92rem">A colour change tells people a button can be clicked. Works for <code>color</code>, <code>background-color</code> and <code>border-color</code>.</p><pre class="code" data-css>transition: background-color 0.4s;</pre></div>
+        <div class="gal"><h4>Shadows</h4><button class="gbtn g-shadow" type="button" aria-pressed="false" aria-label="Shadow example">⬆️</button><p style="margin:0;font-size:0.92rem">A growing shadow makes something look like it’s lifting off the page.</p><pre class="code" data-css>transition: box-shadow 0.3s;</pre></div>
+        <div class="gal"><h4>Filters</h4><button class="gbtn g-filter" type="button" aria-pressed="false" aria-label="Filter example">🌈</button><p style="margin:0;font-size:0.92rem"><code>filter</code> adds effects like blur and grayscale. Sliding between them looks magical.</p><pre class="code" data-css>transition: filter 0.6s;</pre></div>
+    </div>
+
+    <h3 class="part">Triggers: what starts a transition?</h3>
+    <ul class="triggers">
+        <li><code>:hover</code><span>The mouse pointer is over the element.</span></li>
+        <li><code>:focus</code><span>The element is focused, for example by pressing Tab or clicking into a text box.</span></li>
+        <li><code>:focus-within</code><span>The element, or anything inside it, is focused.</span></li>
+        <li><code>:target</code><span>The part of the web address after <code>#</code> matches the element’s <code>id</code>.</span></li>
+        <li><code>:active</code><span>The element is being pressed, like while the mouse button is held down.</span></li>
+        <li><code>class</code> change<span>JavaScript adds or removes a class. The Switch state buttons on this page work like that.</span></li>
+    </ul>
+
+    <div class="lab">
+        <h3>Fast in, slow out</h3>
+        <p class="lab-intro">Put a different <code>transition</code> in the hover rule and you get one speed going in and another coming out.</p>
+        <div class="two">
+            <div>
+                <div class="ee" id="ee" role="button" tabindex="0" aria-pressed="false"><span>Hover or tap me</span></div>
+            </div>
+<pre class="code" data-css>.my-element {
+  background: tomato;
+  /* used on the way out */
+  transition: background 2000ms ease-in;
+}
+
+.my-element:hover {
+  background: royalblue;
+  /* used on the way in */
+  transition: background 150ms ease;
+}</pre>
+        </div>
+    </div>
+
+    <h3 class="part">Animation or transition?</h3>
+    <div class="table-wrap">
+        <table class="ref">
+            <thead><tr><th></th><th>Transition</th><th>Animation</th></tr></thead>
+            <tbody>
+                <tr><td>How many states?</td><td>Two: the start and the end</td><td>As many keyframes as you like</td></tr>
+                <tr><td>How does it start?</td><td>Needs a trigger, like <code>:hover</code></td><td>Can start by itself when the page loads</td></tr>
+                <tr><td>Can it loop?</td><td>No</td><td>Yes, with <code>infinite</code></td></tr>
+                <tr><td>Good for</td><td>Buttons, menus, cards reacting to people</td><td>Loading spinners, pulsers, attention grabbers</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <details class="mission">
+        <summary>Mission: make a button grow quickly on hover but shrink back slowly</summary>
+<pre class="code" data-css>.btn {
+  transition: transform 1s ease;
+}
+.btn:hover {
+  transform: scale(1.2);
+  transition: transform 0.15s ease;
+}</pre>
+    </details>
+</section>
+
+<!-- ================= MEDIA QUERIES ================= -->
+<section class="lesson c-media" id="media-queries" aria-labelledby="h-media">
+    <div class="lesson-head">
+        <span class="badge" aria-hidden="true">📐</span>
+        <div><h2 id="h-media">Media queries</h2><p class="sub">Ask the screen a question, then style the answer.</p></div>
+    </div>
+
+    <div class="notes">
+        <div>
+            <p class="idea"><strong>The big idea.</strong> A media query is a yes-or-no question about the device showing your page. “Is the screen at least 480px wide?” “Is it held sideways?” If the answer is yes, the CSS inside the query is used. If not, it’s skipped.</p>
+            <p>The <code>@media</code> rule arrived in CSS2 with <strong>media types</strong>, like <code>screen</code> and <code>print</code>. CSS3 media queries went further. Instead of asking what kind of device it is, they ask what the device can do: its width and height, its orientation and its resolution.</p>
+            <p>That’s how one website can look right on desktops, laptops, tablets and phones.</p>
+        </div>
+        <div>
+            <p class="ref-h" style="font-weight:800;margin:0">Media types</p>
+            <div class="table-wrap">
+                <table class="ref" style="min-width:0">
+                    <thead><tr><th>Value</th><th>Used for</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>all</code></td><td>Every kind of device</td></tr>
+                        <tr><td><code>print</code></td><td>Printing and print preview</td></tr>
+                        <tr><td><code>screen</code></td><td>Computer screens, tablets, smartphones and so on</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p style="font-weight:800;margin:0">Common media features</p>
+            <div class="table-wrap">
+                <table class="ref" style="min-width:0">
+                    <thead><tr><th>Feature</th><th>Asks about</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>orientation</code></td><td>Is the viewport <code>landscape</code> or <code>portrait</code>?</td></tr>
+                        <tr><td><code>width</code></td><td>The viewport’s width (including the scrollbar)</td></tr>
+                        <tr><td><code>min-width</code></td><td>Is the viewport at least this wide?</td></tr>
+                        <tr><td><code>max-width</code></td><td>Is the viewport at most this wide?</td></tr>
+                        <tr><td><code>height</code></td><td>The viewport’s height (including the scrollbar)</td></tr>
+                        <tr><td><code>min-height</code></td><td>Is the viewport at least this tall?</td></tr>
+                        <tr><td><code>max-height</code></td><td>Is the viewport at most this tall?</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <h3 class="part">How to write one</h3>
+    <div class="notes">
+        <div>
+<pre class="code" data-css>@media not|only mediatype and (media feature) and (media feature) {
+  CSS-Code;
+}</pre>
+            <p style="margin-top:1rem">The media type is optional. If you leave it out, it means <code>all</code>. But if you use <code>not</code> or <code>only</code>, you must write a media type too.</p>
+            <p>The query is <strong>true</strong> when the media type matches the device <em>and</em> every media feature is true. Then its styles are used, following the normal cascade rules.</p>
+        </div>
+        <div>
+            <div class="chips">
+                <div><code>not</code> flips the whole query, so true becomes false and false becomes true.</div>
+                <div><code>only</code> stops very old browsers that don’t understand media queries from using the styles. It does nothing in modern browsers.</div>
+                <div><code>and</code> joins a media type and one or more media features together.</div>
+            </div>
+            <p>You can also load a whole stylesheet only when a query is true:</p>
+<pre class="code">&lt;link rel="stylesheet" media="print" href="print.css"&gt;
+&lt;link rel="stylesheet" media="screen" href="screen.css"&gt;
+&lt;link rel="stylesheet" media="screen and (min-width: 480px)" href="example1.css"&gt;
+&lt;link rel="stylesheet" media="screen and (min-width: 701px) and (max-width: 900px)" href="example2.css"&gt;</pre>
+        </div>
+    </div>
+
+    <div class="lab">
+        <h3>Pretend screen</h3>
+        <p class="lab-intro">This little page uses the two examples from your notes. Below 480px wide it’s pink and the sidebar sits on top. At 480px or wider it turns light green and the sidebar moves to the left. Turn it sideways and the header goes gold.</p>
+        <div class="controls">
+            <div class="ctl"><label for="m-w"><span>Screen width</span><span id="m-w-out">375px</span></label><input type="range" id="m-w" min="240" max="1100" step="5" value="375"></div>
+            <div class="ctl"><label for="m-h"><span>Screen height</span><span id="m-h-out">740px</span></label><input type="range" id="m-h" min="300" max="1100" step="5" value="740"></div>
+            <div class="ctl"><span class="lbl">Quick picks</span>
+                <div class="seg" id="m-pre"><button type="button" data-v="375x740" aria-pressed="true">Phone</button><button type="button" data-v="740x375" aria-pressed="false">Phone sideways</button><button type="button" data-v="768x1024" aria-pressed="false">Tablet</button><button type="button" data-v="1100x700" aria-pressed="false">Laptop</button></div></div>
+        </div>
+        <div class="two">
+            <div>
+                <div class="mstage" id="mstage">
+                    <div class="frame" id="frame">
+                        <header id="f-head">portrait</header>
+                        <div class="fbody"><div class="fside">#leftsidebar</div><div class="fmain">#main</div></div>
+                    </div>
+                </div>
+                <p class="mread" id="m-read" aria-live="polite"></p>
+            </div>
+<pre class="code" id="m-code"></pre>
+        </div>
+    </div>
+
+    <div class="lab">
+        <h3>Your real screen, right now</h3>
+        <p class="lab-intro">These are real media queries asked about the screen you’re reading on. Resize your window or turn your phone and watch the answers change.</p>
+        <ul class="answers" id="real"></ul>
+        <p class="say">This page uses media queries too. On a narrow screen the two columns stack into one. Open print preview (<strong>Ctrl + P</strong> or <strong>⌘ + P</strong>) and the toys disappear, thanks to <code>@media print</code>.</p>
+    </div>
+
+    <details class="mission">
+        <summary>Mission 1: make every h1 smaller on screens narrower than 600px</summary>
+<pre class="code" data-css>@media screen and (max-width: 599px) {
+  h1 {
+    font-size: 2rem;
+  }
+}</pre>
+    </details>
+    <details class="mission">
+        <summary>Mission 2: a phone is held upright. Which is true: (orientation: portrait) or (orientation: landscape)?</summary>
+        <p><code>(orientation: portrait)</code>, because the screen is taller than it is wide. Try the Phone and Phone sideways buttons in the lab.</p>
+    </details>
+    <details class="mission">
+        <summary>Mission 3: hide the menu when someone prints the page</summary>
+<pre class="code" data-css>@media print {
+  nav {
+    display: none;
+  }
+}</pre>
+    </details>
+</section>
+
+</main>
+
+<footer>
+    <div class="wrap">
+        <p><strong>You did it!</strong> Pick one toy, change one setting at a time, and say out loud what you think will happen before you press the button.</p>
+        <p style="color:var(--muted)">Made for curious kids and the grown-ups helping them.</p>
+    </div>
+</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/* ---------- tiny CSS colouriser ---------- */
+function hlDecl(d) {
+    return d.replace(/([a-z-]+)(\s*:\s*)([^;]*)(;?)/gi, (m, p, c, v, e) =>
+        '<span class="p">' + p + '</span>' + c + '<span class="v">' + v + '</span>' + e);
+}
+function hl(src) {
+    return esc(src).split('\n').map(line => {
+        if (/^\s*\/\*/.test(line)) return '<span class="c">' + line + '</span>';
+        const open = line.indexOf('{');
+        if (open > -1) {
+            const close = line.lastIndexOf('}');
+            const sel = line.slice(0, open);
+            if (close > open) return '<span class="s">' + sel + '</span>{' + hlDecl(line.slice(open + 1, close)) + '}' + line.slice(close + 1);
+            return '<span class="s">' + sel + '</span>{' + line.slice(open + 1);
+        }
+        if (/^\s*\}/.test(line)) return line;
+        return hlDecl(line);
+    }).join('\n');
+}
+document.querySelectorAll('pre[data-css]').forEach(p => { p.innerHTML = hl(p.textContent); });
+
+/* ---------- button groups ---------- */
+function seg(id, cb) {
+    const el = $(id);
+    el.addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+        cb(b.dataset.v);
+    });
+}
+function toggleBtn(btn, target, cls) {
+    btn.addEventListener('click', () => {
+        const on = btn.getAttribute('aria-pressed') !== 'true';
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        target.classList.toggle(cls || 'on', on);
+    });
+}
+
+/* ---------- theme ---------- */
+const root = document.documentElement;
+const themeBtn = $('#theme');
+const dark = matchMedia('(prefers-color-scheme: dark)');
+const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : dark.matches;
+function syncTheme() { themeBtn.textContent = isDark() ? 'Light mode' : 'Dark mode'; }
+themeBtn.addEventListener('click', () => { root.dataset.theme = isDark() ? 'light' : 'dark'; syncTheme(); });
+dark.addEventListener('change', syncTheme);
+syncTheme();
+
+/* ---------- hero helper ---------- */
+$('#helper').addEventListener('click', e => {
+    const open = e.currentTarget.getAttribute('aria-expanded') !== 'true';
+    e.currentTarget.setAttribute('aria-expanded', open ? 'true' : 'false');
+    $('#bubble').hidden = !open;
+});
+
+/* ================= PULSER SCRUBBER ================= */
+const ring = $('#pring');
+const scrub = $('#scrub');
+const pulseSrc = ['.ring {', '  opacity: 0;', '  animation: pulse 1s linear infinite;', '}', '', '@keyframes pulse {', '  0% {', '    opacity: 0;', '  }', '  50% {', '    transform: scale(1.4);', '    opacity: 0.4;', '  }', '}'];
+function pulseCode(t) {
+    // which part of the timeline are we in?
+    return pulseSrc.map((line, i) => {
+        let on = false;
+        if (t < 50) on = i >= 6 && i <= 12;
+        else on = (i >= 9 && i <= 12) || i <= 1;
+        return '<span class="rule' + (on ? ' on' : '') + '">' + (hl(line) || ' ') + '</span>';
+    }).join('');
+}
+let scrubT = 0, scrubPlaying = false, lastFrame = 0;
+function setScrub(t) {
+    scrubT = t;
+    ring.style.animationDelay = -(Math.min(t, 99.9) / 100) + 's';
+    scrub.value = Math.round(t);
+    const cs = getComputedStyle(ring);
+    let scale = 1;
+    const m = cs.transform.match(/matrix\(([^,]+)/);
+    if (m) scale = parseFloat(m[1]);
+    $('#scrub-read').textContent = Math.round(t) + '%: scale ' + scale.toFixed(2) + ', opacity ' + parseFloat(cs.opacity).toFixed(2);
+    $('#pulse-code').innerHTML = pulseCode(t);
+}
+scrub.addEventListener('input', () => { stopScrub(); setScrub(+scrub.value); });
+function frame(now) {
+    if (!scrubPlaying) return;
+    const dt = lastFrame ? now - lastFrame : 0;
+    lastFrame = now;
+    setScrub((scrubT + dt / 10) % 100);
+    requestAnimationFrame(frame);
+}
+function stopScrub() { scrubPlaying = false; $('#scrub-play').textContent = 'Play'; }
+$('#scrub-play').addEventListener('click', () => {
+    if (scrubPlaying) { stopScrub(); return; }
+    scrubPlaying = true;
+    lastFrame = 0;
+    $('#scrub-play').textContent = 'Pause';
+    requestAnimationFrame(frame);
+});
+setScrub(0);
+
+/* ================= ROCKET LAB ================= */
+const rocket = $('#rocket');
+const A = { dur: 2, delay: 0, iter: '1', dir: 'normal', fill: 'none', tf: 'ease', play: 'running' };
+let launched = false, lap = 0;
+function animCode() {
+    return '.rocket {\n' +
+        '  animation-name: fly;\n' +
+        '  animation-duration: ' + A.dur + 's;\n' +
+        '  animation-timing-function: ' + A.tf + ';\n' +
+        '  animation-delay: ' + A.delay + 's;\n' +
+        '  animation-iteration-count: ' + A.iter + ';\n' +
+        '  animation-direction: ' + A.dir + ';\n' +
+        '  animation-fill-mode: ' + A.fill + ';\n' +
+        '  animation-play-state: ' + A.play + ';\n' +
+        '}\n\n' +
+        '/* the same thing as a shorthand */\n' +
+        '.rocket {\n' +
+        '  animation: fly ' + A.dur + 's ' + A.tf + ' ' + A.delay + 's ' + A.iter + ' ' + A.dir + ' ' + A.fill + ' ' + A.play + ';\n' +
+        '}\n\n' +
+        '@keyframes fly {\n' +
+        '  from { left: 0; }\n' +
+        '  to { left: calc(100% - 56px); }\n' +
+        '}';
+}
+function setStatus(t) { $('#a-status').textContent = t; }
+function launch() {
+    const s = rocket.style;
+    s.animation = 'none';
+    void rocket.offsetWidth;
+    s.animation = '';
+    s.animationName = 'fly';
+    s.animationDuration = A.dur + 's';
+    s.animationTimingFunction = A.tf;
+    s.animationDelay = A.delay + 's';
+    s.animationIterationCount = A.iter;
+    s.animationDirection = A.dir;
+    s.animationFillMode = A.fill;
+    s.animationPlayState = A.play;
+    lap = 1;
+    launched = true;
+    $('#launch').textContent = 'Launch again';
+    if (A.delay > 0) {
+        setStatus(A.fill === 'backwards' || A.fill === 'both'
+            ? 'Waiting ' + A.delay + 's at the first keyframe (fill-mode ' + A.fill + ')…'
+            : 'Waiting ' + A.delay + 's at home (no fill-mode for the wait)…');
+    }
+}
+rocket.addEventListener('animationstart', () => {
+    setStatus(A.delay < 0 ? 'Flying! It started ' + (-A.delay) + 's into the timeline.' : 'Flying! Lap 1' + (A.iter === 'infinite' ? '' : ' of ' + A.iter) + '.');
+});
+rocket.addEventListener('animationiteration', () => {
+    lap++;
+    setStatus('Flying! Lap ' + lap + (A.iter === 'infinite' ? '' : ' of ' + A.iter) + '.');
+});
+rocket.addEventListener('animationend', () => {
+    setStatus(A.fill === 'forwards' || A.fill === 'both'
+        ? 'Done! It stays on the last keyframe because of fill-mode ' + A.fill + '.'
+        : 'Done! It jumped back home because fill-mode is ' + A.fill + '.');
+});
+function updateAnim(restart) {
+    $('#anim-code').innerHTML = hl(animCode());
+    drawCurve(A.tf);
+    if (restart && launched) launch();
+}
+$('#launch').addEventListener('click', () => {
+    A.play = 'running';
+    $('#a-pause').setAttribute('aria-pressed', 'false');
+    $('#a-pause').textContent = 'Pause';
+    updateAnim(false);
+    launch();
+});
+$('#a-pause').addEventListener('click', e => {
+    A.play = A.play === 'running' ? 'paused' : 'running';
+    e.currentTarget.setAttribute('aria-pressed', A.play === 'paused' ? 'true' : 'false');
+    e.currentTarget.textContent = A.play === 'paused' ? 'Resume' : 'Pause';
+    rocket.style.animationPlayState = A.play;
+    if (launched) setStatus(A.play === 'paused' ? 'Paused. animation-play-state is paused.' : 'Running again.');
+    updateAnim(false);
+});
+$('#a-dur').addEventListener('input', e => { A.dur = +e.target.value; $('#a-dur-out').textContent = A.dur + 's'; updateAnim(true); });
+$('#a-delay').addEventListener('input', e => { A.delay = +e.target.value; $('#a-delay-out').textContent = A.delay + 's'; updateAnim(true); });
+seg('#a-iter', v => { A.iter = v; updateAnim(true); });
+seg('#a-dir', v => { A.dir = v; updateAnim(true); });
+seg('#a-fill', v => { A.fill = v; updateAnim(true); });
+seg('#a-tf', v => { A.tf = v; updateAnim(true); });
+
+/* speed curve */
+const CURVES = {
+    'linear': [0, 0, 1, 1], 'ease': [0.25, 0.1, 0.25, 1], 'ease-in': [0.42, 0, 1, 1],
+    'ease-out': [0, 0, 0.58, 1], 'ease-in-out': [0.42, 0, 0.58, 1], 'cubic-bezier(.5, -0.6, .5, 1.6)': [0.5, -0.6, 0.5, 1.6]
+};
+const X = x => 30 + x * 170;
+const Y = v => 195 - (v + 0.6) / 2.2 * 180;
+function drawCurve(tf) {
+    let body = '';
+    body += '<line class="cv-guide" x1="' + X(0) + '" x2="' + X(1) + '" y1="' + Y(1) + '" y2="' + Y(1) + '"/>';
+    body += '<line class="cv-axis" x1="' + X(0) + '" x2="' + X(1) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/>';
+    body += '<line class="cv-axis" x1="' + X(0) + '" x2="' + X(0) + '" y1="' + Y(1.5) + '" y2="' + Y(-0.5) + '"/>';
+    body += '<text class="cv-t" x="' + X(1) + '" y="' + (Y(1) - 6) + '" text-anchor="end">finish</text>';
+    body += '<text class="cv-t" x="' + X(1) + '" y="' + (Y(0) + 15) + '" text-anchor="end">time</text>';
+    body += '<text class="cv-t" x="' + X(0) + '" y="' + (Y(0) + 15) + '">start</text>';
+    const st = tf.match(/steps\((\d+),\s*(start|end)\)/);
+    if (st) {
+        const n = +st[1], start = st[2] === 'start';
+        let d = 'M' + X(0) + ' ' + Y(start ? 1 / n : 0);
+        for (let i = 0; i < n; i++) {
+            const lvl = start ? (i + 1) / n : i / n;
+            d += ' L' + X(i / n) + ' ' + Y(lvl) + ' L' + X((i + 1) / n) + ' ' + Y(lvl);
+        }
+        d += ' L' + X(1) + ' ' + Y(1);
+        body += '<path class="cv-line" d="' + d + '"/>';
+    } else {
+        const c = CURVES[tf];
+        body += '<line class="cv-handle" x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(c[0]) + '" y2="' + Y(c[1]) + '"/>';
+        body += '<line class="cv-handle" x1="' + X(1) + '" y1="' + Y(1) + '" x2="' + X(c[2]) + '" y2="' + Y(c[3]) + '"/>';
+        body += '<path class="cv-line" d="M' + X(0) + ' ' + Y(0) + ' C' + X(c[0]) + ' ' + Y(c[1]) + ' ' + X(c[2]) + ' ' + Y(c[3]) + ' ' + X(1) + ' ' + Y(1) + '"/>';
+        body += '<circle class="cv-dot" r="5" cx="' + X(c[0]) + '" cy="' + Y(c[1]) + '"/><circle class="cv-dot" r="5" cx="' + X(c[2]) + '" cy="' + Y(c[3]) + '"/>';
+    }
+    const svg = $('#curve');
+    svg.innerHTML = '<title id="curve-title">Speed curve for ' + esc(tf) + '</title>' + body;
+}
+updateAnim(false);
+
+/* ================= TRANSITION LAB ================= */
+const tbox = $('#tbox');
+const T = { prop: 'all', tf: 'ease', dur: 600, delay: 0 };
+function updateT() {
+    Object.assign(tbox.style, {
+        transitionProperty: T.prop,
+        transitionDuration: T.dur + 'ms',
+        transitionTimingFunction: T.tf,
+        transitionDelay: T.delay + 'ms'
+    });
+    $('#t-code').innerHTML = hl(
+        '.box {\n' +
+        '  transition-property: ' + T.prop + ';\n' +
+        '  transition-duration: ' + T.dur + 'ms;\n' +
+        '  transition-timing-function: ' + T.tf + ';\n' +
+        '  transition-delay: ' + T.delay + 'ms;\n' +
+        '}\n\n' +
+        '/* shorthand */\n' +
+        '.box {\n' +
+        '  transition: ' + T.prop + ' ' + T.dur + 'ms ' + T.tf + ' ' + T.delay + 'ms;\n' +
+        '}\n\n' +
+        '.box:hover {\n' +
+        '  background-color: orange;\n' +
+        '  transform: rotate(10deg) scale(1.3);\n' +
+        '}');
+    const says = {
+        all: 'Both the colour and the transform slide.',
+        'background-color': 'Only the colour slides. The transform jumps.',
+        transform: 'Only the transform slides. The colour jumps.',
+        none: 'Nothing slides. Everything jumps instantly, like CSS normally does.'
+    };
+    $('#t-say').textContent = T.dur === 0 && T.prop !== 'none' ? 'Duration is 0ms, so everything jumps instantly.' : says[T.prop];
+}
+seg('#t-prop', v => { T.prop = v; updateT(); });
+seg('#t-tf', v => { T.tf = v; updateT(); });
+$('#t-dur').addEventListener('input', e => { T.dur = +e.target.value; $('#t-dur-out').textContent = T.dur + 'ms'; updateT(); });
+$('#t-delay').addEventListener('input', e => { T.delay = +e.target.value; $('#t-delay-out').textContent = T.delay + 'ms'; updateT(); });
+toggleBtn($('#t-switch'), tbox);
+updateT();
+
+toggleBtn($('#dots-go'), $('#dots'), 'go');
+toggleBtn($('#words-go'), $('#words'));
+document.querySelectorAll('.gbtn').forEach(b => toggleBtn(b, b));
+const ee = $('#ee');
+function eeToggle() {
+    const on = ee.getAttribute('aria-pressed') !== 'true';
+    ee.setAttribute('aria-pressed', on ? 'true' : 'false');
+    ee.classList.toggle('on', on);
+}
+ee.addEventListener('click', eeToggle);
+ee.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); eeToggle(); } });
+
+/* ================= PRETEND SCREEN ================= */
+const M = { w: 375, h: 740 };
+const frameEl = $('#frame');
+function updateM() {
+    const stage = $('#mstage');
+    const avail = Math.min(stage.clientWidth - 24, 396);
+    const s = avail / 1100;
+    frameEl.style.width = Math.round(M.w * s) + 'px';
+    frameEl.style.height = Math.round(M.h * s) + 'px';
+    frameEl.style.setProperty('--s', s.toFixed(3));
+    const wide = M.w >= 480;
+    const land = M.w > M.h;
+    frameEl.classList.toggle('wide', wide);
+    frameEl.classList.toggle('land', land);
+    $('#f-head').textContent = land ? 'landscape' : 'portrait';
+    $('#m-w-out').textContent = M.w + 'px';
+    $('#m-h-out').textContent = M.h + 'px';
+    const yn = b => '<span class="' + (b ? 'yes' : 'no') + '">' + (b ? 'true' : 'false') + '</span>';
+    $('#m-read').innerHTML = '<span>(min-width: 480px) is ' + yn(wide) + '</span><span>(orientation: landscape) is ' + yn(land) + '</span>';
+    const block = (src, on) => '<span class="rule' + (on ? ' on' : '') + '">' + hl(src) + '</span>';
+    $('#m-code').innerHTML =
+        block('body {\n  background-color: pink;\n}\n#leftsidebar {\n  /* sits on top of #main */\n}', true) + '\n' +
+        block('@media screen and (min-width: 480px) {\n  body {\n    background-color: lightgreen;\n  }\n  #leftsidebar {\n    width: 200px;\n    float: left;\n  }\n  #main {\n    margin-left: 216px;\n  }\n}', wide) + '\n' +
+        block('@media (orientation: landscape) {\n  header {\n    background-color: gold;\n  }\n}', land);
+}
+function clearPresets() { document.querySelectorAll('#m-pre button').forEach(b => b.setAttribute('aria-pressed', 'false')); }
+$('#m-w').addEventListener('input', e => { M.w = +e.target.value; clearPresets(); updateM(); });
+$('#m-h').addEventListener('input', e => { M.h = +e.target.value; clearPresets(); updateM(); });
+seg('#m-pre', v => {
+    const [w, h] = v.split('x').map(Number);
+    M.w = w; M.h = h;
+    $('#m-w').value = w; $('#m-h').value = h;
+    updateM();
+});
+addEventListener('resize', updateM);
+updateM();
+
+/* ================= REAL SCREEN ================= */
+const QUERIES = ['screen', 'print', '(min-width: 480px)', '(max-width: 600px)', '(orientation: landscape)', '(orientation: portrait)', '(prefers-color-scheme: dark)', '(prefers-reduced-motion: reduce)'];
+const mqls = QUERIES.map(q => matchMedia(q));
+function updateReal() {
+    $('#real').innerHTML =
+        '<li><span>Your viewport is</span><b>' + innerWidth + ' × ' + innerHeight + ' px</b></li>' +
+        QUERIES.map((q, i) => '<li><code>@media ' + esc(q) + '</code><b class="' + (mqls[i].matches ? 'yes' : 'no') + '">' + (mqls[i].matches ? '✔ true' : '✘ false') + '</b></li>').join('');
+}
+mqls.forEach(m => m.addEventListener('change', updateReal));
+addEventListener('resize', updateReal);
+updateReal();
+</script>
+</body>
+</html>
