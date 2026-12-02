@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JS Day 2 Playground</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Day 2 of the same workbook.
+   VOICE: a cheerful classroom notebook — encouraging, quick, never babyish
+   IDEA: a sticker-covered JS workbook where every code snippet is a live toy you can run
+   PICTURE: "Jay", a yellow JS-block mascot, next to a real working console in the hero
+   COLOUR and TYPE: JS yellow fields + ink black, coral accent, blue for ES6; Baloo 2 / Nunito / JetBrains Mono
+   LAYOUT: sticky lesson strip, stacked sticker cards with offset shadows, 2-col where it helps, 1-col under 700px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#131317);--ink:light-dark(#17171b,#f2f1ec);--mut:light-dark(#5a5a66,#a9a9b3);
+--y:#f7df1e;--yt:light-dark(#fff7b8,#2a2711);--card:light-dark(#ffffff,#1c1c22);--line:light-dark(#17171b,#43434d);
+--pink:#ff5470;--blue:#3d6bff;--ok:#169a52;--bad:#e5484d;--code:#1a1a21;--soft:light-dark(#f4f4f1,#202027)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(38px,6vw,60px);font-weight:800}
+h2{font-size:clamp(30px,4vw,44px);font-weight:800}
+h3{font-size:22px;font-weight:800;margin-top:1.2em}
+p{margin:.5em 0 .9em;max-width:70ch}
+a{color:inherit;text-decoration-color:var(--pink);text-decoration-thickness:2px;text-underline-offset:3px}
+code{font-family:"JetBrains Mono",monospace;font-size:.88em;background:var(--yt);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.yel{background:var(--y);color:#17171b}
+.yel code{background:#fff6}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.quote{font-weight:800;font-size:19px;border-left:6px solid #17171b;padding-left:14px;margin:14px 0}
+.quote small{display:block;font-weight:700;opacity:.75}
+.xp{margin-top:18px;background:#17171b;border-radius:99px;padding:5px;max-width:460px}
+.xp div{height:16px;border-radius:99px;background:var(--pink);width:0;transition:width .6s}
+.xpl{font-weight:800;font-size:15px;margin-top:6px}
+.stage{position:relative;display:grid;gap:14px}
+.jay{display:flex;gap:12px;align-items:flex-end}
+.jay svg{width:118px;height:118px;flex:none;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
+.bub{background:#fff;color:#17171b;border:3px solid #17171b;border-radius:18px 18px 18px 4px;padding:10px 14px;font-weight:800;box-shadow:4px 4px 0 #17171b}
+/* nav */
+nav.strip{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:3px solid var(--line)}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:thin}
+.scroll a{flex:none;text-decoration:none;font-weight:800;font-size:14px;padding:7px 12px;border-radius:99px;border:2px solid var(--line);white-space:nowrap}
+.scroll a.done{background:var(--y);color:#17171b}
+.scroll a.done::after{content:" ✓"}
+@media(max-width:900px){nav.strip{position:static}}
+/* cards */
+.lesson{border-top:3px solid var(--line)}
+.lesson:nth-of-type(even){background:var(--soft)}
+.tag{display:inline-block;font-weight:800;font-size:14px;background:var(--pink);color:#fff;border-radius:99px;padding:2px 12px;margin-bottom:10px}
+.card{background:var(--card);border:2.5px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:5px 5px 0 var(--line);margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.grid .card{margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.tip,.fix{border-radius:16px;padding:12px 16px 12px 64px;margin:16px 0;position:relative;border:2.5px solid var(--line);font-size:16px}
+.tip{background:var(--yt)}
+.fix{background:light-dark(#ffe7ec,#33191f)}
+.tip::before,.fix::before{position:absolute;left:12px;top:10px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-family:"Baloo 2";border:2.5px solid #17171b}
+.tip::before{content:"J";background:var(--y);color:#17171b}
+.fix::before{content:"!";background:var(--pink);color:#fff}
+.tip b:first-child,.fix b:first-child{display:block}
+ul.tick{padding-left:0;list-style:none}
+ul.tick li{padding-left:28px;position:relative;margin:6px 0}
+ul.tick li::before{content:"";position:absolute;left:4px;top:.55em;width:12px;height:12px;border-radius:4px;background:var(--y);border:2px solid var(--line)}
+details{border:2.5px solid var(--line);border-radius:14px;padding:10px 14px;margin:10px 0;background:var(--card)}
+summary{font-weight:800;cursor:pointer;min-height:28px}
+/* tables */
+.scroll.t{display:block;padding:0;border:2.5px solid var(--line);border-radius:14px;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15.5px;background:var(--card)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1.5px solid light-dark(#e3e3dc,#33333b);vertical-align:top}
+th{background:var(--y);color:#17171b;font-family:"Baloo 2";font-size:17px}
+tr:last-child td{border-bottom:0}
+td code{white-space:nowrap}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1.5px solid light-dark(#e3e3dc,#33333b)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:800}.stack td:empty{display:none}}
+/* code runner */
+.code{background:var(--code);border-radius:16px;border:2.5px solid var(--line);margin:14px 0;overflow:hidden;box-shadow:5px 5px 0 var(--line)}
+.code textarea{display:block;width:100%;resize:none;border:0;background:transparent;color:#f4f1d8;font:14.5px/1.6 "JetBrains Mono",monospace;padding:14px 16px;outline:none;white-space:pre;overflow-x:auto;tab-size:2}
+.code textarea:focus{box-shadow:inset 0 0 0 2px var(--y)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 10px;background:#25252e;border-top:1px solid #3a3a45}
+.bar .lab{color:#b9b9c4;font-size:13px;font-weight:700;margin-right:auto;font-family:"JetBrains Mono",monospace}
+.out{font:14px/1.55 "JetBrains Mono",monospace;color:#d6f5dd;background:#101015;padding:10px 16px;white-space:pre-wrap;border-top:1px dashed #3a3a45;display:none}
+.out.on{display:block}
+.out .e{color:#ff8a98}
+.out .d{color:#7d7d8a}
+button,.btn{font:800 15px Nunito,sans-serif;min-height:40px;padding:6px 14px;border-radius:12px;border:2.5px solid #17171b;background:var(--y);color:#17171b;cursor:pointer;box-shadow:3px 3px 0 #17171b;transition:transform .08s}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #17171b}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.ghost{background:#fff;}
+button.sm{min-height:34px;padding:3px 10px;font-size:13.5px}
+button.pink{background:var(--pink);color:#fff}
+.done-btn{margin-top:18px;font-size:17px;min-height:48px}
+.done-btn.got{background:var(--ok);color:#fff}
+input,select{font:16px Nunito,sans-serif;min-height:44px;padding:6px 12px;border-radius:12px;border:2.5px solid var(--line);background:var(--card);color:var(--ink)}
+input{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.result{font-family:"JetBrains Mono",monospace;font-weight:600;font-size:clamp(18px,3vw,24px);padding:12px 16px;border-radius:14px;background:var(--code);color:#f7df1e;margin-top:12px;overflow-wrap:anywhere}
+.why{font-size:15.5px;color:var(--mut);margin-top:8px}
+.ok{color:var(--ok);font-weight:800}.no{color:var(--bad);font-weight:800}
+/* timeline */
+.tl{list-style:none;padding:0;margin:20px 0;position:relative}
+.tl::before{content:"";position:absolute;left:84px;top:6px;bottom:6px;width:4px;background:var(--line);border-radius:4px}
+.tl li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:34px;margin:0 0 18px;position:relative}
+.tl .yr{font:800 26px "Baloo 2";text-align:right;white-space:nowrap}
+.tl li::after{content:"";position:absolute;left:78px;top:9px;width:16px;height:16px;border-radius:50%;background:var(--y);border:3px solid var(--line)}
+.tl li.big::after{background:var(--pink)}
+.tl b{font-size:18px}
+@media(max-width:600px){.tl::before{left:8px}.tl li{grid-template-columns:minmax(0,1fr);gap:0;padding-left:34px}.tl .yr{text-align:left}.tl li::after{left:2px}}
+/* quiz lines */
+.ql{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1.5px dashed light-dark(#d9d9d2,#3a3a44)}
+.ql code{font-size:15px;flex:1 1 240px;background:transparent;padding:0}
+.ql .ans{font-weight:800;min-width:150px;font-size:15px}
+.ql .note{flex-basis:100%;font-size:14.5px;color:var(--mut);display:none}
+.ql.shown .note{display:block}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:3px 3px 0 var(--line);font-family:"JetBrains Mono",monospace;font-weight:600;font-size:14px}
+.chips button.sel{background:var(--y);color:#17171b}
+.box3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.box3 figure{margin:0;text-align:center;background:var(--card);border:2.5px solid var(--line);border-radius:16px;padding:12px}
+.box3 svg{width:100%;height:120px}
+.box3 figcaption{font-weight:800;font-size:15px}
+.tree{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.pill{display:inline-block;margin:4px;padding:4px 12px;border-radius:99px;border:2px solid var(--line);font-weight:800;font-size:15px;font-family:"JetBrains Mono",monospace;background:var(--card)}
+.pill.y{background:var(--y);color:#17171b}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.vs h4{margin:0;font:800 17px "Baloo 2";display:flex;gap:8px;align-items:center}
+.es5{color:var(--mut)}.es6{color:var(--blue)}
+.qz{max-width:720px}
+.qz .opts{display:grid;gap:10px;margin-top:12px}
+.qz .opts button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:3px 3px 0 var(--line)}
+.qz .opts button.right{background:var(--ok);color:#fff}
+.qz .opts button.wrong{background:var(--bad);color:#fff}
+.runs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.runs div{border:2.5px solid var(--line);border-radius:16px;padding:14px;background:var(--card);text-align:center;font-weight:800}
+.runs span{display:block;font-weight:400;font-size:14.5px;color:var(--mut)}
+.kbd{font:700 14px "JetBrains Mono",monospace;border:2px solid var(--line);border-bottom-width:4px;border-radius:8px;padding:1px 7px;background:var(--card);white-space:nowrap}
+footer{text-align:center;font-weight:700}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
+#confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(max-width:700px){.hero,.two,.vs,.tree{grid-template-columns:minmax(0,1fr)}.box3,.runs{grid-template-columns:minmax(0,1fr)}.box3 svg{height:90px}}
+
+.codelines{font:14.5px/1.55 "JetBrains Mono",monospace;background:var(--code);color:#f4f1d8;border-radius:14px;padding:10px 0;overflow-x:auto;margin:10px 0}
+.codelines div{padding:1px 16px;white-space:pre;border-left:5px solid transparent;transition:background .2s,opacity .2s}
+.codelines div.on{background:#ff547040;border-left-color:var(--pink)}
+.codelines div.yes{background:#169a5240;border-left-color:#169a52}
+.codelines div.no{opacity:.45;text-decoration:line-through;text-decoration-color:#ff8a98}
+.vars{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.vars div{font:600 15px "JetBrains Mono",monospace;padding:6px 12px;border-radius:12px;border:2.5px solid var(--line);background:var(--card)}
+.vars div.new{background:var(--y);color:#17171b}.vars div.used{opacity:.6}
+.vars b{color:var(--pink)}
+.msg{font-weight:800;font-size:17px;min-height:2.6em}
+.console{font:14.5px/1.5 "JetBrains Mono",monospace;background:#101015;color:#d6f5dd;border-radius:14px;padding:10px 14px;min-height:3.5em;white-space:pre-wrap;margin-top:10px}
+.glab{font:700 13px "JetBrains Mono",monospace;color:var(--mut)}
+pre.box{font:14.5px/1.55 "JetBrains Mono",monospace;background:var(--code);color:#f4f1d8;padding:12px 16px;border-radius:14px;overflow-x:auto;margin:8px 0;white-space:pre}
+.loopline span[data-p]{cursor:pointer}
+.sbox{border:3px solid var(--line);border-radius:16px;padding:10px 12px 12px;margin-top:8px;background:var(--card);transition:background .25s,opacity .25s,outline-color .25s;outline:4px solid transparent;outline-offset:2px}
+.sbox.on{background:light-dark(#dff6e8,#17301f);border-color:var(--ok)}
+.sbox.off{opacity:.5}
+.sbox.look{outline-color:var(--pink)}
+.sbox.found{background:var(--y);color:#17171b}
+.sl{display:block;font:800 15px "Baloo 2",Nunito,sans-serif}
+.sv{display:inline-block;font:600 14px "JetBrains Mono",monospace;padding:2px 8px;border-radius:8px;border:2px solid var(--line);margin:4px 4px 0 0;background:var(--card);color:var(--ink)}
+.sv.on{background:var(--pink);color:#fff}
+.result{white-space:pre-wrap}
+#loginForm label{font-weight:800}
+.lvl{display:inline-block;font:800 13px Nunito,sans-serif;padding:2px 10px;border-radius:99px;margin-right:6px;border:2px solid #17171b}
+.lvl.beg{background:#9be7b8;color:#17171b}.lvl.best{background:var(--pink);color:#fff}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="confetti" aria-hidden="true"></div>
+
+<header class="band yel">
+ <div class="wrap hero">
+  <div>
+   <h1>Day 2: Make decisions, repeat, and reuse</h1>
+   <p style="font-size:19px">Yesterday your code ran top to bottom, line by line. Today it learns to <b>choose</b> (if, switch), <b>repeat</b> (for, while) and <b>reuse</b> (functions). Then we peek under the hood at <b>scope</b>, <b>hoisting</b> and the real difference between var, let and const.</p>
+   <div class="quote">"Repetition is the mother of mastery, for it's in revisiting the same knowledge that we deepen our understanding."</div>
+   <div class="xp" role="progressbar" aria-label="Lessons completed" aria-valuemin="0" aria-valuemax="100" id="xpbar"><div id="xpfill"></div></div>
+   <div class="xpl" id="xptext">0 lessons done.</div>
+  </div>
+  <div class="stage">
+   <div class="jay">
+    <svg viewBox="0 0 120 120" aria-label="Jay, the JavaScript mascot">
+     <ellipse cx="60" cy="112" rx="38" ry="6" fill="#17171b" opacity=".25"/>
+     <rect x="18" y="14" width="84" height="88" rx="20" fill="#f7df1e" stroke="#17171b" stroke-width="5"/>
+     <rect x="24" y="18" width="40" height="10" rx="5" fill="#fff" opacity=".55"/>
+     <circle cx="45" cy="52" r="8" fill="#17171b"/><circle cx="75" cy="52" r="8" fill="#17171b"/>
+     <circle cx="48" cy="49" r="2.5" fill="#fff"/><circle cx="78" cy="49" r="2.5" fill="#fff"/>
+     <circle cx="34" cy="68" r="6" fill="#ff5470" opacity=".7"/><circle cx="86" cy="68" r="6" fill="#ff5470" opacity=".7"/>
+     <path d="M47 70 Q60 82 73 70" fill="none" stroke="#17171b" stroke-width="5" stroke-linecap="round"/>
+     <text x="88" y="96" font-family="Baloo 2,sans-serif" font-weight="800" font-size="18" fill="#17171b" text-anchor="end">JS</text>
+     <path d="M18 70 Q4 60 8 46" fill="none" stroke="#17171b" stroke-width="5" stroke-linecap="round"/>
+     <path d="M102 70 Q116 62 112 48" fill="none" stroke="#17171b" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+    <div class="bub">Drag the cart total and watch JS decide!</div>
+   </div>
+   <div class="card" style="margin:0">
+    <label for="heroAmt"><b>Grocery cart total: ₹<span id="heroV">700</span></b></label>
+    <input type="range" id="heroAmt" min="0" max="2000" step="50" value="700" style="width:100%;accent-color:#ff5470;min-height:44px">
+    <div class="codelines" id="heroCode"></div>
+    <div class="result" id="heroOut"></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<nav class="strip" aria-label="Lessons"><div class="scroll" id="navlinks">
+ <a href="#plan">Agenda</a><a href="#ifelse">if / else</a><a href="#switch">switch</a><a href="#forloop">for loop</a><a href="#whileloop">while loop</a><a href="#functions">Functions</a><a href="#fnways">Ways to define</a><a href="#hof">Higher-order functions</a><a href="#scope">Scope</a><a href="#chain">Scope chain</a><a href="#varletconst">var, let, const</a><a href="#hoisting">Hoisting</a><a href="#practice">Practice</a><a href="#quiz">Final quiz</a>
+</div></nav>
+
+<main>
+<!-- AGENDA -->
+<section class="band lesson" id="plan"><div class="wrap">
+ <span class="tag">Lesson 1</span>
+ <h2>Today's agenda</h2>
+ <div class="grid">
+  <div class="card"><h3 style="margin-top:0">Selection / control statements</h3><ul class="tick"><li>if, else if, else</li><li>switch</li></ul></div>
+  <div class="card"><h3 style="margin-top:0">Repeat actions (loops)</h3><ul class="tick"><li>What are loops?</li><li>for loops</li><li>while loops</li></ul></div>
+  <div class="card"><h3 style="margin-top:0">Reusable code (functions)</h3><ul class="tick"><li>What is a function in JavaScript?</li><li>Different ways to define functions</li><li>Higher-order functions and callbacks</li></ul></div>
+  <div class="card"><h3 style="margin-top:0">Deeper view of var, let and const</h3><ul class="tick"><li>Scoping: global, function, block</li><li>Scope chain</li><li>var vs let vs const</li><li>Hoisting</li></ul></div>
+  <div class="card"><h3 style="margin-top:0">Practice problems</h3><ul class="tick"><li>JS practice problems with hints and solutions</li></ul></div>
+ </div>
+ <button class="done-btn" data-id="plan">I've got this</button>
+</div></section>
+
+<!-- IF ELSE -->
+<section class="band lesson" id="ifelse"><div class="wrap">
+ <span class="tag">Lesson 2</span>
+ <h2>Conditional statements: if, else if, else</h2>
+ <p>A <b>conditional statement</b> (also called a control or branching statement) lets a program <b>make decisions</b>: it runs different blocks of code depending on whether a condition is true or false.</p>
+ <div class="card" style="background:var(--yt)">
+  <h3 style="margin-top:0">Example: grocery discounts on Amazon.in</h3>
+  <ul class="tick"><li>Spend <b>more than ₹1000</b> → 10% discount</li><li>Spend <b>more than ₹500</b> → 5% discount</li><li>Spend <b>₹500 or less</b> → no discount</li></ul>
+ </div>
+ <h3>Step 1: just <code>if</code></h3>
+ <p>Runs the block only when the condition is true. If it's false, nothing happens.</p>
+ <div class="code"><textarea spellcheck="false">// User's total grocery spending
+const grocerySpending = 1200; // try 300 too: nothing prints!
+
+if (grocerySpending > 1000) {
+  const discount = 0.10 * grocerySpending;
+  console.log("You get a 10% discount of " + discount + " INR.");
+}</textarea></div>
+ <h3>Step 2: add <code>else if</code></h3>
+ <p>If the first condition is false, JavaScript checks the next one.</p>
+ <div class="code"><textarea spellcheck="false">const grocerySpending = 700;
+
+if (grocerySpending > 1000) {
+  const discount = 0.10 * grocerySpending;
+  console.log("You get a 10% discount of " + discount + " INR.");
+} else if (grocerySpending > 500) {
+  const discount = 0.05 * grocerySpending;
+  console.log("You get a 5% discount of " + discount + " INR.");
+}</textarea></div>
+ <h3>Step 3: finish with <code>else</code></h3>
+ <p><code>else</code> catches everything that didn't match. It has no condition.</p>
+ <div class="code"><textarea spellcheck="false">const grocerySpending = 400;
+
+if (grocerySpending > 1000) {
+  const discount = 0.10 * grocerySpending;
+  console.log("You get a 10% discount of " + discount + " INR.");
+} else if (grocerySpending > 500) {
+  const discount = 0.05 * grocerySpending;
+  console.log("You get a 5% discount of " + discount + " INR.");
+} else {
+  console.log("You don't get a discount.");
+}</textarea></div>
+ <div class="tip"><b>Order matters!</b>JavaScript checks from top to bottom and runs <b>only the first</b> block whose condition is true, then skips the rest. If you checked <code>&gt; 500</code> first, a ₹1200 cart would only get 5%. Use the slider at the top of the page to see which branch runs.</div>
+ <div class="fix"><b>Watch the edges</b>What does exactly ₹1000 get? <code>1000 &gt; 1000</code> is false, so it falls to the 5% branch. Exactly ₹500 gets no discount. Always test the boundary values!</div>
+ <button class="done-btn" data-id="ifelse">I've got this</button>
+</div></section>
+
+<!-- SWITCH -->
+<section class="band lesson" id="switch"><div class="wrap">
+ <span class="tag">Lesson 3</span>
+ <h2>The switch statement</h2>
+ <p><code>switch</code> is another way to handle many conditions. It's neat when you compare <b>one value</b> against a list of possible exact matches.</p>
+ <ol>
+  <li>You give it an expression to evaluate.</li>
+  <li>Its value is compared with each <code>case</code> (using strict equality, like <code>===</code>).</li>
+  <li>If a case matches, its code runs.</li>
+  <li>If nothing matches, the <code>default</code> block runs.</li>
+ </ol>
+ <div class="card">
+  <h3 style="margin-top:0">Shipping time on Amazon.in: pick an option</h3>
+  <div class="chips" id="shipChips"></div>
+  <label class="row" style="margin-top:12px"><input type="checkbox" id="noBreak" style="width:22px;height:22px;min-height:0;accent-color:#ff5470"> Remove all the <code>break</code> statements (see what happens!)</label>
+  <div class="codelines" id="shipCode"></div>
+  <div class="console" id="shipOut"></div>
+  <p class="why" id="shipWhy"></p>
+ </div>
+ <ul class="tick">
+  <li><code>shippingOption</code> holds the user's choice.</li>
+  <li>Each <code>case</code> is one possible option and its delivery time.</li>
+  <li>The matching case's code runs; <code>break</code> then jumps out of the switch.</li>
+  <li>If nothing matches, <code>default</code> runs: "Shipping option not recognized."</li>
+ </ul>
+ <div class="fix"><b>Never forget break</b>Without <code>break</code>, JavaScript keeps going into the next cases ("fall-through") and runs their code too. Tick the box above to see it.</div>
+ <div class="tip"><b>if or switch?</b>Use <code>switch</code> for exact matches of one value ("Standard", "Express"…). Use <code>if</code> for ranges and complex conditions (<code>amount &gt; 1000</code>, <code>age &gt;= 18 &amp;&amp; hasId</code>).</div>
+ <button class="done-btn" data-id="switch">I've got this</button>
+</div></section>
+
+<!-- FOR -->
+<section class="band lesson" id="forloop"><div class="wrap">
+ <span class="tag">Lesson 4</span>
+ <h2>Loops, and the for loop</h2>
+ <p><b>Loops</b> repeat a block of code as long as a condition is true. The two most common are <code>for</code> and <code>while</code>.</p>
+ <div class="two">
+  <div class="card"><h3 style="margin-top:0"><code>for</code> loop</h3><p>Use it when you <b>know how many times</b> to repeat, or you're going through a list of items.</p></div>
+  <div class="card"><h3 style="margin-top:0"><code>while</code> loop</h3><p>Use it when you <b>don't know</b> how many times, but you know the condition that should stop it.</p></div>
+ </div>
+ <div class="loopline">for (<span style="background:#3d6bff55">start</span>; <span style="background:#169a5255">condition</span>; <span style="background:#ff547055">update</span>) {
+  <span style="background:#f7df1e44">// code to repeat</span>
+}</div>
+ <p>1. <b>Start</b> runs once. 2. <b>Condition</b> is checked before every round: true → run the body, false → stop. 3. After each round, <b>update</b> runs, then back to the condition.</p>
+ <h3>Use case: Amazon cart total</h3>
+ <div class="card">
+  <p>Add or remove items and watch the loop add them up, one round at a time.</p>
+  <div class="row" id="cartBtns"></div>
+  <div class="vars" id="cartItems"></div>
+  <div class="row"><button id="cartStep">Step ▶</button><button class="ghost" id="cartReset">Reset</button></div>
+  <div class="vars"><div>i = <b id="cI">–</b></div><div>items[i] = <b id="cItem">–</b></div><div>totalPrice = <b id="cTot">0</b></div></div>
+  <div class="msg" id="cMsg" aria-live="polite">Press Step to start the loop.</div>
+ </div>
+ <div class="code"><textarea spellcheck="false">const items = [10, 20, 30, 40, 50];
+let totalPrice = 0;
+
+for (let i = 0; i < items.length; i++) {
+  totalPrice += items[i];
+}
+
+console.log(`Total price: $${totalPrice}`);</textarea></div>
+ <p>Each round adds one item's price to <code>totalPrice</code>, until every item is processed. Arrays start at index 0, so we loop while <code>i &lt; items.length</code>.</p>
+ <button class="done-btn" data-id="forloop">I've got this</button>
+</div></section>
+
+<!-- WHILE -->
+<section class="band lesson" id="whileloop"><div class="wrap">
+ <span class="tag">Lesson 5</span>
+ <h2>The while loop</h2>
+ <div class="loopline">while (<span style="background:#169a5255">condition</span>) {
+  <span style="background:#f7df1e44">// code to repeat</span>
+  <span style="background:#ff547055">// something must change, or it loops forever!</span>
+}</div>
+ <p>We don't know how many tries a user needs to log in. We only know when to stop: when they succeed, or run out of attempts.</p>
+ <div class="two">
+  <div class="card">
+   <h3 style="margin-top:0">Login simulator (3 attempts)</h3>
+   <p class="why" style="margin-top:0">Demo accounts: <code>user1 / password1</code>, <code>user2 / password2</code>, <code>user3 / password3</code></p>
+   <form id="loginForm" autocomplete="off">
+    <label>Username<input id="lu" style="width:100%" autocomplete="off"></label>
+    <label style="display:block;margin-top:8px">Password<input id="lp" type="password" style="width:100%" autocomplete="off"></label>
+    <div class="row" style="margin-top:12px"><button type="submit">Log in</button><button type="button" class="ghost" id="lReset">Start again</button></div>
+   </form>
+   <div class="vars"><div>attempts = <b id="lAtt">3</b></div><div>loggedIn = <b id="lIn">false</b></div></div>
+   <div class="console" id="lOut"></div>
+  </div>
+  <div>
+   <p>The notes' version uses <code>prompt()</code> to ask for a username and password. <code>prompt</code> works in your browser console, but it's blocked on this page, so the runnable version below pretends the user typed three attempts.</p>
+   <div class="code"><textarea spellcheck="false">// Sample user data
+const users = [
+  { username: "user1", password: "password1" },
+  { username: "user2", password: "password2" },
+  { username: "user3", password: "password3" },
+];
+
+// Pretend these are what the user typed (instead of prompt)
+const typed = [
+  ["user1", "oops"],
+  ["user2", "password2"],
+  ["user3", "password3"],
+];
+
+let loggedIn = false;
+let attempts = 3;
+let k = 0;
+
+while (attempts > 0) {
+  const username = typed[k][0];
+  const password = typed[k][1];
+  k++;
+
+  // Does any user match BOTH username and password?
+  const user = users.find((u) => u.username === username && u.password === password);
+
+  if (user) {
+    loggedIn = true;
+    console.log("Login successful!");
+    break; // exit the loop on success
+  } else {
+    attempts--;
+    console.log(`Login failed. ${attempts} attempts remaining.`);
+  }
+}
+
+if (!loggedIn) {
+  console.log("Login attempts exhausted. Please try again later.");
+}</textarea></div>
+  </div>
+ </div>
+ <div class="tip"><b>Try in your own browser console</b>Paste the original version from your notes (with <code>prompt</code>) into Chrome's console (<span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">J</span>). It will pop up real input boxes.</div>
+ <h3>More while examples</h3>
+ <div class="two">
+  <div><div class="code"><textarea spellcheck="false">// Count digits in a number: we don't know how many!
+let num = 907531;
+let digits = 0;
+while (num > 0) {
+  num = Math.floor(num / 10);  // chop off the last digit
+  digits++;
+}
+console.log("Digits:", digits);</textarea></div></div>
+  <div><div class="code"><textarea spellcheck="false">// Save ₹500 a month: how many months to reach ₹3200?
+let saved = 0;
+let months = 0;
+while (saved < 3200) {
+  saved += 500;
+  months++;
+}
+console.log(months, "months, saved ₹" + saved);</textarea></div></div>
+ </div>
+ <div class="fix"><b>Infinite loop alert</b>If nothing inside the loop changes the condition, it runs forever. Remove <code>attempts--</code> and the login loop never ends. (This page stops runaway loops for you after 2 seconds.)</div>
+ <div class="scroll t"><table class="stack"><thead><tr><th></th><th>for</th><th>while</th></tr></thead><tbody>
+  <tr><td>Best when</td><td>you know the count, or loop over a list</td><td>you only know the stopping condition</td></tr>
+  <tr><td>Real examples</td><td>cart total, print 1 to 10, every product</td><td>login attempts, keep asking until valid, games until "game over"</td></tr>
+  <tr><td>Counter</td><td>built into the brackets</td><td>you manage it yourself</td></tr>
+ </tbody></table></div>
+ <p>Both loops automate repetitive tasks, from e-commerce sites like Amazon and Flipkart to almost any real app.</p>
+ <button class="done-btn" data-id="whileloop">I've got this</button>
+</div></section>
+
+<!-- FUNCTIONS -->
+<section class="band lesson" id="functions"><div class="wrap">
+ <span class="tag">Lesson 6</span>
+ <h2>Functions: reusable pieces of code</h2>
+ <p>A <b>function</b> is a named block of code that does one specific task. Write it once, use it as many times as you like. Think of a juicer: put fruit in (input), get juice out (output).</p>
+ <div class="card">
+  <h3 style="margin-top:0">Anatomy of a function: tap each part</h3>
+  <div class="loopline" id="fnAnat"></div>
+  <p class="msg" id="fnMsg" style="margin-top:10px"></p>
+ </div>
+ <h3>Example: factorial</h3>
+ <div class="code"><textarea spellcheck="false">function calculateFactorial(number) {
+  if (number < 0) {
+    return "Factorial is not defined for negative numbers.";
+  } else if (number === 0 || number === 1) {
+    return 1;
+  } else {
+    let factorial = 1;
+    for (let i = 2; i <= number; i++) {
+      factorial *= i;
+    }
+    return `The factorial of ${number} is ${factorial}.`;
+  }
+}
+
+const result1 = calculateFactorial(5);
+const result2 = calculateFactorial(0);
+const result3 = calculateFactorial(-3);
+
+console.log(result1); // The factorial of 5 is 120.
+console.log(result2); // 1
+console.log(result3); // Factorial is not defined for negative numbers.</textarea></div>
+ <p>The function handles special cases (negative numbers, 0 and 1) with if/else, uses a loop for the real calculation, and <b>returns</b> the result. We call it three times with different numbers.</p>
+ <div class="card">
+  <h3 style="margin-top:0">Function machine</h3>
+  <div class="row"><label>calculateFactorial( <input type="number" id="fmIn" value="5" style="width:90px"> )</label></div>
+  <div class="result" id="fmOut"></div>
+ </div>
+ <div class="tip"><b>Parameter vs argument</b><code>number</code> in the definition is a <b>parameter</b> (a placeholder). <code>5</code> in <code>calculateFactorial(5)</code> is an <b>argument</b> (the real value). And <code>return</code> both sends a value back <b>and</b> stops the function immediately.</div>
+ <p>Next up: the different ways to write a function, and functions that work with other functions.</p>
+ <button class="done-btn" data-id="functions">I've got this</button>
+</div></section>
+
+<!-- WAYS -->
+<section class="band lesson" id="fnways"><div class="wrap">
+ <span class="tag">Lesson 7</span>
+ <h2>Different ways to define a function</h2>
+ <p>JavaScript gives you several ways to write the same function. Here is one job, "add two numbers", written five ways. Run each one!</p>
+ <div class="two">
+  <div><h3>1. Function declaration</h3><p>The classic. Starts with the <code>function</code> keyword and a name.</p>
+  <div class="code"><textarea spellcheck="false">function add(a, b) {
+  return a + b;
+}
+console.log(add(2, 3)); // 5</textarea></div></div>
+  <div><h3>2. Function expression</h3><p>A function stored in a variable. The function itself has no name (it's <b>anonymous</b>).</p>
+  <div class="code"><textarea spellcheck="false">const add = function (a, b) {
+  return a + b;
+};
+console.log(add(2, 3)); // 5</textarea></div></div>
+  <div><h3>3. Arrow function (ES6)</h3><p>Shorter: drop the <code>function</code> keyword and add <code>=&gt;</code> after the parameters.</p>
+  <div class="code"><textarea spellcheck="false">const add = (a, b) => {
+  return a + b;
+};
+console.log(add(2, 3)); // 5</textarea></div></div>
+  <div><h3>4. Arrow function, short form</h3><p>One expression? Remove the <code>{ }</code> and <code>return</code>: the value is returned automatically (<b>implicit return</b>).</p>
+  <div class="code"><textarea spellcheck="false">const add = (a, b) => a + b;
+const square = n => n * n;          // one parameter: brackets optional
+const sayHi = () => "Hi!";          // no parameters: empty ()
+const makeUser = name => ({ name }); // returning an object: wrap it in ( )
+console.log(add(2, 3), square(4), sayHi(), makeUser("Asha"));</textarea></div></div>
+  <div><h3>5. Method (function inside an object)</h3><p>A function stored as an object property is called a <b>method</b>.</p>
+  <div class="code"><textarea spellcheck="false">const calculator = {
+  add(a, b) {            // shorthand method
+    return a + b;
+  },
+  multiply: function (a, b) {  // older style, same thing
+    return a * b;
+  }
+};
+console.log(calculator.add(2, 3), calculator.multiply(2, 3));</textarea></div></div>
+  <div><h3>6. IIFE (runs immediately)</h3><p>An "Immediately Invoked Function Expression": defined and called in one go. Used to run setup code once without leaving variables lying around.</p>
+  <div class="code"><textarea spellcheck="false">(function () {
+  const secret = "only visible in here";
+  console.log("I ran straight away!", secret);
+})();
+
+(() => console.log("Arrow IIFE works too"))();</textarea></div></div>
+ </div>
+ <h3>Which one should I use?</h3>
+ <div class="scroll t"><table class="stack"><thead><tr><th>Style</th><th>Hoisted (call before it's written)?</th><th>Good for</th></tr></thead><tbody>
+  <tr><td>Declaration</td><td class="ok">✔ yes</td><td>main, named helper functions</td></tr>
+  <tr><td>Expression</td><td class="no">✖ no</td><td>storing a function in a variable, passing it around</td></tr>
+  <tr><td>Arrow</td><td class="no">✖ no</td><td>short functions and callbacks: <code>arr.map(x =&gt; x * 2)</code></td></tr>
+  <tr><td>Method</td><td>—</td><td>actions that belong to an object: <code>cart.addItem()</code></td></tr>
+  <tr><td>IIFE</td><td>—</td><td>run-once setup code</td></tr>
+ </tbody></table></div>
+ <p>Proof that only declarations are hoisted:</p>
+ <div class="code"><textarea spellcheck="false">console.log(declared(2)); // works: 4
+
+function declared(n) { return n * 2; }
+
+console.log(arrow(2));    // ReferenceError: can't use before it's defined
+const arrow = n => n * 2;</textarea></div>
+ <div class="tip"><b>One more difference (for later)</b>Arrow functions don't get their own <code>this</code>. That matters when we study objects and classes; for now, think of arrows as the short way to write a function.</div>
+ <button class="done-btn" data-id="fnways">I've got this</button>
+</div></section>
+
+<!-- HOF -->
+<section class="band lesson" id="hof"><div class="wrap">
+ <span class="tag">Lesson 8</span>
+ <h2>Higher-order functions</h2>
+ <p>In JavaScript, functions are <b>values</b>, just like numbers and strings ("first-class functions"). You can store them in variables, pass them into other functions, and return them from functions.</p>
+ <div class="two">
+  <div class="card"><h3 style="margin-top:0">Higher-order function</h3><p>A function that <b>takes a function as an argument</b>, or <b>returns a function</b>, or both.</p></div>
+  <div class="card"><h3 style="margin-top:0">Callback</h3><p>The function you <b>pass in</b>. The higher-order function "calls it back" when it needs it.</p></div>
+ </div>
+ <h3>1. Passing a function in (callbacks)</h3>
+ <div class="code"><textarea spellcheck="false">// operate is a higher-order function: its 3rd argument is a function
+function operate(a, b, operation) {
+  return operation(a, b);
+}
+
+const add = (x, y) => x + y;
+const multiply = (x, y) => x * y;
+
+console.log(operate(4, 5, add));             // 9
+console.log(operate(4, 5, multiply));        // 20
+console.log(operate(4, 5, (x, y) => x - y)); // -1  (callback written inline)</textarea></div>
+ <div class="fix"><b>Pass it, don't call it</b>Write <code>operate(4, 5, add)</code>, not <code>operate(4, 5, add())</code>. With brackets you call <code>add</code> right away and pass its result instead of the function.</div>
+ <h3>2. Returning a function (function factory)</h3>
+ <div class="code"><textarea spellcheck="false">function makeDiscount(percent) {
+  return function (price) {
+    return price - (price * percent) / 100;
+  };
+}
+
+const festiveSale = makeDiscount(20);  // a brand new function!
+const studentOffer = makeDiscount(10);
+
+console.log(festiveSale(1000));  // 800
+console.log(studentOffer(1000)); // 900</textarea></div>
+ <p>The returned function still remembers <code>percent</code> even after <code>makeDiscount</code> has finished. That's the scope chain at work (it's called a <b>closure</b>, and we'll study it later).</p>
+ <h3>3. Built-in higher-order functions on arrays</h3>
+ <div class="scroll t"><table class="stack"><thead><tr><th>Method</th><th>What it does</th><th>Returns</th></tr></thead><tbody>
+  <tr><td><code>forEach(fn)</code></td><td>runs fn for every item</td><td>nothing (undefined)</td></tr>
+  <tr><td><code>map(fn)</code></td><td>transforms every item</td><td>a new array, same length</td></tr>
+  <tr><td><code>filter(fn)</code></td><td>keeps items where fn returns true</td><td>a new, shorter (or equal) array</td></tr>
+  <tr><td><code>reduce(fn, start)</code></td><td>combines all items into one value</td><td>a single value</td></tr>
+  <tr><td><code>find(fn)</code></td><td>first item where fn returns true</td><td>one item, or undefined</td></tr>
+  <tr><td><code>some(fn)</code> / <code>every(fn)</code></td><td>is it true for at least one / for all?</td><td>true or false</td></tr>
+  <tr><td><code>sort(fn)</code></td><td>sorts using your compare function</td><td>the same array, sorted</td></tr>
+ </tbody></table></div>
+ <div class="code"><textarea spellcheck="false">const marks = [72, 95, 48, 88, 35];
+
+marks.forEach((m, i) => console.log(`Student ${i + 1}: ${m}`));
+
+const bonus   = marks.map(m => m + 5);              // add 5 to everyone
+const passed  = marks.filter(m => m >= 50);         // keep passing marks
+const total   = marks.reduce((sum, m) => sum + m, 0);
+const topper  = marks.find(m => m > 90);
+const anyFail = marks.some(m => m < 40);
+const allPass = marks.every(m => m >= 40);
+const sorted  = [...marks].sort((a, b) => b - a);   // highest first (copy, then sort)
+
+console.log("bonus:", bonus);
+console.log("passed:", passed);
+console.log("total:", total, "average:", total / marks.length);
+console.log("topper:", topper, "| anyFail:", anyFail, "| allPass:", allPass);
+console.log("sorted:", sorted);
+console.log("original unchanged:", marks);</textarea></div>
+ <div class="card">
+  <h3 style="margin-top:0">Shopping cart pipeline: filter → map → reduce</h3>
+  <p>Pick a step for each stage and watch the array change. The code updates to match.</p>
+  <div class="glab">1. filter (which items to keep?)</div><div class="chips" id="hfF"></div>
+  <div class="glab" style="margin-top:10px">2. map (change each item into…)</div><div class="chips" id="hfM"></div>
+  <div class="glab" style="margin-top:10px">3. reduce (combine into one value)</div><div class="chips" id="hfR"></div>
+  <div class="two" style="margin-top:14px">
+   <div id="hfStages"></div>
+   <div><div class="glab">Code</div><pre class="box" id="hfCode"></pre></div>
+  </div>
+ </div>
+ <h3>4. Write your own higher-order function</h3>
+ <div class="code"><textarea spellcheck="false">// Repeat any action n times
+function repeat(n, action) {
+  for (let i = 1; i <= n; i++) {
+    action(i);
+  }
+}
+
+repeat(3, i => console.log("Hello #" + i));
+repeat(4, i => console.log("*".repeat(i)));</textarea></div>
+ <div class="tip"><b>You've already met callbacks</b><code>users.find((u) =&gt; ...)</code> in the login example is a higher-order function with a callback. So are <code>setTimeout(fn, 1000)</code> (run fn later) and <code>button.addEventListener("click", fn)</code> (run fn on click), which you'll use with the DOM.</div>
+ <button class="done-btn" data-id="hof">I've got this</button>
+</div></section>
+
+<!-- SCOPE -->
+<section class="band lesson" id="scope"><div class="wrap">
+ <span class="tag">Lesson 9</span>
+ <h2>Scope: where can I use this variable?</h2>
+ <p><b>Scope</b> is the area of your code where a variable can be accessed. JavaScript uses <b>lexical scope</b>: inner code can see variables from outside it, but outer code can't see variables declared inside.</p>
+ <div class="grid">
+  <div class="card"><h3 style="margin-top:0">Global scope</h3><p>Declared <b>outside any function</b>. Only one global scope per page. Usable anywhere, even inside functions.</p></div>
+  <div class="card"><h3 style="margin-top:0">Function (local) scope</h3><p>Declared <b>inside a function</b>. Usable only inside that function. Every call creates a fresh scope.</p></div>
+  <div class="card"><h3 style="margin-top:0">Block scope</h3><p>Declared with <code>let</code> or <code>const</code> <b>inside <code>{ }</code></b> of an if, for, while… Usable only inside those braces. <code>var</code> ignores blocks!</p></div>
+ </div>
+ <div class="card">
+  <h3 style="margin-top:0">Scope explorer: pick a variable and see where it lives</h3>
+  <div class="chips" id="scChips"></div>
+  <div class="two" style="margin-top:14px">
+   <div class="codelines" id="scCode"></div>
+   <div>
+    <div class="sbox" data-b="g"><span class="sl">Global scope</span><span class="sv" data-v="city">city</span>
+     <div class="sbox" data-b="f"><span class="sl">Function scope: trip()</span><span class="sv" data-v="bag">bag</span><span class="sv" data-v="map">map</span>
+      <div class="sbox" data-b="b"><span class="sl">Block scope: if { }</span><span class="sv" data-v="ticket">ticket</span></div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <p class="msg" id="scMsg" aria-live="polite"></p>
+ </div>
+ <div class="code"><textarea spellcheck="false">let city = "Pune";                // global
+
+function trip() {
+  var bag = "snacks";             // function scope
+  if (true) {
+    let ticket = "A12";           // block scope
+    var map = "paper";            // var IGNORES the block
+  }
+  console.log(city, bag, map);    // all fine
+  console.log(ticket);            // ReferenceError!
+}
+trip();</textarea></div>
+ <div class="fix"><b>Correction to the notes</b>The notes say all scopes are created only by functions, never by if/for/while. That was true before ES6, and it's still true for <code>var</code>. But <code>let</code> and <code>const</code> <b>do</b> create block scope inside any <code>{ }</code>, as the example above proves.</div>
+ <button class="done-btn" data-id="scope">I've got this</button>
+</div></section>
+
+<!-- CHAIN -->
+<section class="band lesson" id="chain"><div class="wrap">
+ <span class="tag">Lesson 10</span>
+ <h2>The scope chain</h2>
+ <p>When you use a variable, JavaScript looks for it in the <b>current</b> scope first. Not found? It goes one level <b>out</b>, then the next, all the way to global. Still not found → <code>ReferenceError</code>. This outward path is the <b>scope chain</b>. It's decided by <b>where functions are written</b>, not where they're called.</p>
+ <div class="card">
+  <h3 style="margin-top:0">Lookup animation: from inside city(), find…</h3>
+  <div class="chips" id="chChips"></div>
+  <div class="two" style="margin-top:14px">
+   <div class="codelines" id="chCode"></div>
+   <div>
+    <div class="sbox" data-c="0"><span class="sl">Global</span><span class="sv">planet</span>
+     <div class="sbox" data-c="1"><span class="sl">country()</span><span class="sv">state</span>
+      <div class="sbox" data-c="2"><span class="sl">city()  ← we start here</span><span class="sv">area</span></div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <p class="msg" id="chMsg" aria-live="polite">Pick a variable to look up.</p>
+ </div>
+ <h3>Calling a function doesn't change its chain</h3>
+ <p><code>third()</code> is written in the global scope, so its chain is just <b>third → global</b>. It can't see <code>foo</code> or <code>bar</code>, which live inside <code>first()</code> and <code>second()</code>.</p>
+ <div class="code"><textarea spellcheck="false">let globalVar = "global";
+
+function first() {
+  let foo = "foo";
+  function second() {
+    let bar = "bar";
+  }
+}
+
+function third() {
+  let temp = "temp";
+  console.log(globalVar, temp);  // ✔ only global and temp are visible
+  console.log(foo);              // ✖ ReferenceError
+}
+third();</textarea></div>
+ <p>To use <code>foo</code> and <code>bar</code>, <code>third</code> would have to be <b>written inside</b> <code>second()</code>:</p>
+ <div class="code"><textarea spellcheck="false">let globalVar = "global";
+
+function first() {
+  let foo = "foo";
+  function second() {
+    let bar = "bar";
+    function third() {
+      let temp = "temp";
+      console.log(globalVar, foo, bar, temp); // ✔ everything!
+    }
+    third();
+  }
+  second();
+}
+first();</textarea></div>
+ <button class="done-btn" data-id="chain">I've got this</button>
+</div></section>
+
+<!-- VAR LET CONST -->
+<section class="band lesson" id="varletconst"><div class="wrap">
+ <span class="tag">Lesson 11</span>
+ <h2>var, let and const: the deep dive</h2>
+ <p>In early JavaScript, <code>var</code> was the only way to declare variables. As projects grew, its loose rules caused bugs, so ES6 (2015) added <code>let</code> and <code>const</code>.</p>
+ <div class="scroll t"><table class="stack"><thead><tr><th></th><th>var</th><th>let</th><th>const</th></tr></thead><tbody>
+  <tr><td>Scope</td><td>function (or global)</td><td>block <code>{ }</code></td><td>block <code>{ }</code></td></tr>
+  <tr><td>Update the value?</td><td class="ok">✔ yes</td><td class="ok">✔ yes</td><td class="no">✖ no</td></tr>
+  <tr><td>Redeclare in the same scope?</td><td class="ok">✔ yes (risky!)</td><td class="no">✖ no</td><td class="no">✖ no</td></tr>
+  <tr><td>Hoisted?</td><td>yes, starts as <code>undefined</code></td><td>yes, but unusable until declared (ReferenceError)</td><td>yes, but unusable until declared (ReferenceError)</td></tr>
+  <tr><td>Must give a value at once?</td><td>no</td><td>no</td><td>yes</td></tr>
+  <tr><td>Use it today?</td><td>avoid</td><td>when the value changes</td><td>by default</td></tr>
+ </tbody></table></div>
+
+ <div class="card">
+  <h3 style="margin-top:0">"Can I…?" lab: real JavaScript answers</h3>
+  <div class="row"><div class="chips" id="kwChips"></div></div>
+  <div class="chips" id="actChips" style="margin-top:10px"></div>
+  <div class="two" style="margin-top:12px">
+   <div><div class="glab">Code</div><pre class="box" id="labCode"></pre></div>
+   <div><div class="glab">Result</div><div class="result" id="labRes"></div><p class="why" id="labWhy"></p></div>
+  </div>
+ </div>
+
+ <h3>var</h3>
+ <p><code>var</code> can be global or local (function-scoped). Declared inside a function, it can't be used outside.</p>
+ <div class="code"><textarea spellcheck="false">var welcome = 'Welcome to Sweater Season!'; // globally scoped
+
+function fallActivities() {
+  var activities = 'buy a pumpkin and make Jack O Lantern'; // locally scoped
+  console.log(`You can ${activities}`);
+}
+
+fallActivities();
+console.log(welcome);    // Welcome to Sweater Season!
+console.log(activities); // ReferenceError: activities is not defined</textarea></div>
+ <p>A <code>var</code> can be <b>updated</b> and even <b>redeclared</b>:</p>
+ <div class="code"><textarea spellcheck="false">var welcome = 'Welcome to Sweater Season!';
+console.log(welcome); // Welcome to Sweater Season!
+
+welcome = 'Pumpkin Spice Latte! Halloween! Red Leaves!';  // update
+console.log(welcome);
+
+var welcome = 'Redeclared with no error... uh oh';        // redeclare
+console.log(welcome);</textarea></div>
+ <div class="tip"><b>Why redeclaring is dangerous</b>In a big program you might reuse a name you already used 300 lines earlier. <code>var</code> silently overwrites it, and you spend hours hunting the bug. <code>let</code> and <code>const</code> throw an error immediately instead.</div>
+
+ <h3>let</h3>
+ <p>The preferred way for values that change. Works like <code>var</code>, but it's <b>block-scoped</b>: a block is anything inside <code>{ }</code>.</p>
+ <div class="code"><textarea spellcheck="false">function greetings() {
+  let hello = 'Hello Fall!';
+  console.log(hello); // Hello Fall!
+}
+greetings();
+console.log(hello); // ReferenceError: hello is not defined</textarea></div>
+ <div class="two">
+  <div><p><b>✔ Can update</b></p><div class="code"><textarea spellcheck="false">let welcome = 'Welcome to Sweater Season';
+console.log(welcome);
+welcome = 'Pumpkin Spice Latte! Halloween! Red Leaves!';
+console.log(welcome);</textarea></div></div>
+  <div><p><b>✖ Can't redeclare in the same scope</b></p><div class="code"><textarea spellcheck="false">let welcome = 'Welcome to Sweater Season';
+let welcome = 'Pumpkin Spice Latte!';
+// SyntaxError: Identifier 'welcome' has already been declared</textarea></div></div>
+ </div>
+ <p>The same name in a <b>different scope</b> is fine. They are two separate variables, like two students both named "Charlie Brown" in two different schools.</p>
+ <div class="code"><textarea spellcheck="false">let welcome = 'Welcome to Sweater Season';
+
+function fall() {
+  let welcome = 'Pumpkin Spice Latte! Halloween! Red Leaves!';
+  console.log(welcome); // the inner one
+}
+
+fall();
+console.log(welcome);   // the outer one, untouched</textarea></div>
+ <h3>Function-scoped vs block-scoped, side by side</h3>
+ <div class="two">
+  <div><p><b>var</b>: escapes the for block</p><div class="code"><textarea spellcheck="false">function fallActivities(activity) {
+  for (var i = 0; i < activity.length; i++) {
+    var name = activity[i];
+  }
+  console.log(i);    // 5
+  console.log(name); // Jack O Lantern
+}
+const activity = ['hiking', 'Halloween', 'Pumpkin Patch',
+  'Read Snoopy Fall Comics', 'Jack O Lantern'];
+fallActivities(activity);</textarea></div></div>
+  <div><p><b>let</b>: stays inside the block</p><div class="code"><textarea spellcheck="false">function fallActivities(activity) {
+  for (let i = 0; i < activity.length; i++) {
+    let name = activity[i];
+  }
+  console.log(i);    // ReferenceError: i is not defined
+  console.log(name);
+}
+const activity = ['hiking', 'Halloween', 'Pumpkin Patch',
+  'Read Snoopy Fall Comics', 'Jack O Lantern'];
+fallActivities(activity);</textarea></div></div>
+ </div>
+
+ <h3>const</h3>
+ <p><code>const</code> is block-scoped like <code>let</code>, can't be redeclared like <code>let</code>, and also <b>can't be updated</b> (reassigned).</p>
+ <div class="code"><textarea spellcheck="false">let welcome = 'Welcome to Sweater Season';
+const snoopy = 'Snoopy looks so cute with sweaters!!';
+
+welcome = 'Pumpkin Spice Latte! Halloween! Red Leaves!'; // fine
+console.log(welcome);
+
+snoopy = 'Snoopy looks ugly in sweaters!'; // TypeError: Assignment to constant variable.</textarea></div>
+ <div class="tip"><b>const with objects and arrays</b><code>const</code> stops you from <b>reassigning</b> the variable, but you can still change what's inside: <code>const cart = []; cart.push("pen");</code> works fine. <code>cart = []</code> does not.</div>
+ <button class="done-btn" data-id="varletconst">I've got this</button>
+</div></section>
+
+<!-- HOISTING -->
+<section class="band lesson" id="hoisting"><div class="wrap">
+ <span class="tag">Lesson 12</span>
+ <h2>Hoisting</h2>
+ <p>Before running your code, JavaScript first scans each scope and registers all its declarations. So it behaves as if declarations were moved ("hoisted") to the top. What you get if you use a variable <b>before</b> its line depends on the keyword:</p>
+ <div class="grid">
+  <div class="card"><h3 style="margin-top:0">var</h3><p>Hoisted and set to <code>undefined</code>. No error, just a confusing value.</p></div>
+  <div class="card"><h3 style="margin-top:0">let / const</h3><p>Hoisted but <b>not initialised</b>. Using them early throws a <code>ReferenceError</code>. The zone before the declaration is called the <b>Temporal Dead Zone</b>.</p></div>
+  <div class="card"><h3 style="margin-top:0">function declarations</h3><p>Fully hoisted: you can call the function <b>before</b> the line where it's written.</p></div>
+ </div>
+ <div class="two">
+  <div><p><b>var</b></p><div class="code"><textarea spellcheck="false">function fallActivities() {
+  console.log(activities); // undefined
+  var activities = 'buy a pumpkin and make Jack O Lantern';
+  console.log(`You can ${activities}.`);
+}
+fallActivities();</textarea></div></div>
+  <div><p><b>let</b></p><div class="code"><textarea spellcheck="false">function fallActivities() {
+  console.log(activities); // ReferenceError
+  let activities = 'buy a pumpkin and make Jack O Lantern';
+  console.log(`You can ${activities}.`);
+}
+fallActivities();</textarea></div></div>
+ </div>
+ <p>What JavaScript effectively sees for the <code>var</code> version:</p>
+ <div class="code norun"><textarea spellcheck="false" readonly>function fallActivities() {
+  var activities;              // declaration hoisted, value = undefined
+  console.log(activities);     // undefined
+  activities = 'buy a pumpkin and make Jack O Lantern';  // assignment stays here
+  console.log(`You can ${activities}.`);
+}</textarea></div>
+ <div class="code"><textarea spellcheck="false">// Function declarations are fully hoisted
+sayHi();  // works, even though sayHi is written below!
+
+function sayHi() {
+  console.log("Hi from a hoisted function!");
+}</textarea></div>
+ <h3>Predict the output</h3>
+ <div id="pq"></div>
+ <button class="done-btn" data-id="hoisting">I've got this</button>
+</div></section>
+
+<!-- PRACTICE -->
+<section class="band lesson" id="practice"><div class="wrap">
+ <span class="tag">Lesson 13</span>
+ <h2>JS practice problems</h2>
+ <p>Try each in the live box first. Stuck? Open the hint. Every problem has two solutions, and both are correct:</p>
+ <div class="two"><div class="card" style="margin:0"><span class="lvl beg">Beginner</span><p>Step by step, using only what you've learned so far. Easy to follow line by line.</p></div><div class="card" style="margin:0"><span class="lvl best">Best</span><p>Shorter, faster or more professional. Learn it once the beginner way makes sense.</p></div></div>
+ <div id="tasks"></div>
+ <button class="done-btn" data-id="practice">I've got this</button>
+</div></section>
+
+<!-- QUIZ -->
+<section class="band lesson" id="quiz"><div class="wrap">
+ <span class="tag">Lesson 14</span>
+ <h2>Final boss quiz</h2>
+ <div class="card qz" id="qz"></div>
+ <div class="tip"><b>Before you go</b>Even if you think you've got selection, functions and scoping figured out, revisit them. Re-reading and re-coding is how you truly master them.</div>
+ <button class="done-btn" data-id="quiz">I've got this</button>
+</div></section>
+</main>
+
+<footer class="band yel"><div class="wrap">Day 2 complete! Choose, repeat, reuse: you can now write real programs.</div></footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- printer + runners ---------- */
+function show(v,d){
+  d=d||0;const t=typeof v;
+  if(t==='string')return d?"'"+v+"'":v;
+  if(t==='bigint')return v+'n';
+  if(t==='symbol')return v.toString();
+  if(t==='function')return '[Function: '+(v.name||'anonymous')+']';
+  if(v===null)return 'null';
+  if(v===undefined)return 'undefined';
+  if(Array.isArray(v)){const o=[];for(let i=0;i<v.length;i++)o.push(i in v?show(v[i],d+1):'empty');return '[ '+o.join(', ')+' ]';}
+  if(t==='object'){if(d>2)return '{…}';const k=Object.keys(v);return k.length?'{ '+k.map(x=>x+': '+show(v[x],d+1)).join(', ')+' }':'{}';}
+  return String(v);
+}
+function runSync(code){
+  const out=[];const lg=t=>(...a)=>{out.push([t,a.map(x=>show(x)).join(' ')]);if(out.length>3000)throw new Error('More than 3000 lines printed: is this an infinite loop?');};
+  try{new Function('console',code)({log:lg('l'),info:lg('l'),warn:lg('l'),error:lg('e')});}catch(e){out.push(['e',e.name+': '+e.message]);}
+  return out;
+}
+const WSRC=show.toString()+';'+runSync.toString()+';self.onmessage=function(e){postMessage(runSync(e.data))};';
+let wurl=null;try{wurl=URL.createObjectURL(new Blob([WSRC],{type:'text/javascript'}));}catch(e){}
+function runCode(code){
+  return new Promise(res=>{
+    let w;try{w=new Worker(wurl);}catch(e){res(runSync(code));return;}
+    const t=setTimeout(()=>{w.terminate();res([['e','Stopped after 2 seconds: this looks like an infinite loop. Does something inside the loop change the condition?']]);},2000);
+    w.onmessage=e=>{clearTimeout(t);w.terminate();res(e.data);};
+    w.onerror=e=>{e.preventDefault();clearTimeout(t);w.terminate();res([['e',e.message||'Error']]);};
+    w.postMessage(code);
+  });
+}
+function fit(ta){ta.rows=Math.max(1,ta.value.split('\n').length);}
+function wire(box){
+  if(box.dataset.wired)return;box.dataset.wired=1;
+  const ta=$('textarea',box),orig=ta.value,norun=box.classList.contains('norun');fit(ta);
+  ta.addEventListener('input',()=>fit(ta));
+  const bar=document.createElement('div');bar.className='bar';
+  bar.innerHTML=`<span class="lab">${norun?'read only':'editable · Ctrl+Enter runs'}</span>`+(norun?'':'<button class="sm">Run ▶</button><button class="sm ghost">Reset</button>')+'<button class="sm ghost">Copy</button>';
+  const out=document.createElement('div');out.className='out';out.setAttribute('aria-live','polite');
+  box.append(bar,out);
+  const btns=$$('button',bar),cp=btns[btns.length-1];
+  async function go(){
+    const r=btns[0];r.disabled=true;r.textContent='Running…';
+    const res=await runCode(ta.value);r.disabled=false;r.textContent='Run ▶';
+    out.innerHTML='';if(!res.length)res.push(['d','(ran fine, nothing was printed)']);
+    for(const [t,s] of res){const d=document.createElement('div');if(t!=='l')d.className=t;d.textContent=(t==='l'?'› ':t==='e'?'✖ ':'')+s;out.append(d);}
+    out.classList.add('on');
+  }
+  if(!norun){btns[0].onclick=go;btns[1].onclick=()=>{ta.value=orig;fit(ta);out.classList.remove('on');};}
+  ta.addEventListener('keydown',e=>{
+    if(norun)return;
+    if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end');fit(ta);}
+    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();go();}
+  });
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);cp.textContent='Copied!';}catch(e){ta.select();cp.textContent='Selected: press Ctrl+C';}setTimeout(()=>cp.textContent='Copy',1600);};
+}
+
+/* ---------- confetti + progress ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confetti(n){if(reduce)return;const c=$('#confetti'),cols=['#f7df1e','#ff5470','#3d6bff','#169a52','#17171b'];for(let i=0;i<n;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'vw';p.style.background=cols[i%5];p.style.animationDelay=Math.random()*.5+'s';p.style.animationDuration=1.2+Math.random()+'s';c.append(p);setTimeout(()=>p.remove(),3000);}}
+let done=new Set();try{done=new Set(JSON.parse(localStorage.getItem('jsday2')||'[]'));}catch(e){}
+const doneBtns=$$('.done-btn'),total=doneBtns.length;
+function paint(){
+  for(const b of doneBtns){const g=done.has(b.dataset.id);b.classList.toggle('got',g);b.textContent=g?'Done! (tap to undo)':"I've got this";}
+  for(const a of $$('#navlinks a'))a.classList.toggle('done',done.has(a.hash.slice(1)));
+  const pct=Math.round(done.size/total*100);$('#xpfill').style.width=pct+'%';$('#xpbar').setAttribute('aria-valuenow',pct);
+  $('#xptext').textContent=done.size===total?`All ${total} lessons done. Day 2 champion!`:`${done.size} of ${total} lessons done. Tap "I've got this" at the end of each one.`;
+}
+for(const b of doneBtns)b.onclick=()=>{const id=b.dataset.id;if(done.has(id))done.delete(id);else{done.add(id);confetti(done.size===total?160:40);}try{localStorage.setItem('jsday2',JSON.stringify([...done]));}catch(e){}paint();};
+paint();
+
+/* ---------- hero: discount decider ---------- */
+const HL=['if (grocerySpending > 1000) {','  discount = 0.10 * grocerySpending;','} else if (grocerySpending > 500) {','  discount = 0.05 * grocerySpending;','} else {','  discount = 0;','}'];
+$('#heroCode').innerHTML=HL.map(l=>`<div>${esc(l)}</div>`).join('');
+function hero(){
+  const s=+$('#heroAmt').value;$('#heroV').textContent=s;
+  const L=$$('#heroCode div');L.forEach(d=>d.className='');
+  let pct,msg;
+  if(s>1000){L[0].className='yes';L[1].className='on';pct=10;msg=`${s} > 1000 ✔ → 10% off`;}
+  else if(s>500){L[0].className='no';L[2].className='yes';L[3].className='on';pct=5;msg=`${s} > 1000 ✖, ${s} > 500 ✔ → 5% off`;}
+  else{L[0].className='no';L[2].className='no';L[4].className='yes';L[5].className='on';pct=0;msg=`${s} > 1000 ✖, ${s} > 500 ✖ → else`;}
+  const d=s*pct/100;
+  $('#heroOut').textContent=`${msg}\nDiscount ₹${d}, you pay ₹${s-d}`;
+}
+$('#heroAmt').oninput=hero;hero();
+
+/* ---------- switch ---------- */
+const SH=[['Standard','Your order will arrive in 5-7 business days.'],['Express','Your order will arrive in 2-3 business days.'],['One-Day','Your order will arrive tomorrow.']];
+const SHOPT=['Standard','Express','One-Day','Pickup'];let shSel='Express';
+$('#shipChips').innerHTML=SHOPT.map(o=>`<button data-o="${o}">"${o}"</button>`).join('');
+function ship(){
+  const nb=$('#noBreak').checked,lines=[],idx={};
+  lines.push(`const shippingOption = "${shSel}";`,'','switch (shippingOption) {');
+  SH.forEach(([c,m])=>{idx[c]={case:lines.length};lines.push(`  case "${c}":`);idx[c].log=lines.length;lines.push(`    console.log("${m}");`);if(!nb){idx[c].brk=lines.length;lines.push('    break;');}});
+  const dc=lines.length;lines.push('  default:');const dl=lines.length;lines.push('    console.log("Shipping option not recognized.");','}');
+  $('#shipCode').innerHTML=lines.map(l=>`<div>${esc(l)||' '}</div>`).join('');
+  const L=$$('#shipCode div'),out=[];
+  let start=SH.findIndex(x=>x[0]===shSel);
+  if(start<0){L[dc].className='yes';L[dl].className='on';out.push('Shipping option not recognized.');$('#shipWhy').textContent=`"${shSel}" matches no case, so default runs.`;}
+  else{
+    L[idx[SH[start][0]].case].className='yes';
+    for(let k=start;k<SH.length;k++){const c=SH[k][0];L[idx[c].log].className='on';out.push(SH[k][1]);if(!nb){L[idx[c].brk].className='on';break;}}
+    if(nb){L[dl].className='on';out.push('Shipping option not recognized.');$('#shipWhy').textContent=`Without break, after matching "${shSel}" JavaScript falls through and runs every case below it, even default. Wrong messages!`;}
+    else $('#shipWhy').textContent=`"${shSel}" === "${SH[start][0]}" matches. Its message prints, then break exits the switch.`;
+  }
+  $('#shipOut').textContent=out.join('\n');
+  $$('#shipChips button').forEach(b=>b.classList.toggle('sel',b.dataset.o===shSel));
+}
+$('#shipChips').onclick=e=>{const b=e.target.closest('button');if(b){shSel=b.dataset.o;ship();}};
+$('#noBreak').onchange=ship;ship();
+
+/* ---------- cart for-loop stepper ---------- */
+const PROD=[['Pen',10],['Notebook',20],['Bag',30],['Shoes',40],['Watch',50]];
+let cart=[10,20,30,40,50],ck=-1;
+$('#cartBtns').innerHTML=PROD.map(([n,p])=>`<button class="sm ghost" data-p="${p}">+ ${n} $${p}</button>`).join('')+'<button class="sm pink" id="cartPop">Remove last</button>';
+function cartRender(){
+  $('#cartItems').innerHTML=cart.length?cart.map((p,i)=>`<div class="${i===ck?'new':i<ck?'used':''}">items[${i}] = ${p}</div>`).join(''):'<span class="why" style="margin:0">Cart is empty</span>';
+  const done=ck>=cart.length,tot=cart.slice(0,Math.min(ck+1,cart.length)).reduce((a,b)=>a+b,0);
+  $('#cI').textContent=ck<0?'–':Math.min(ck,cart.length);$('#cItem').textContent=ck>=0&&ck<cart.length?cart[ck]:'–';$('#cTot').textContent=ck<0?0:tot;
+  $('#cMsg').textContent=ck<0?'Press Step to start the loop.':done?`i = ${cart.length}: is ${cart.length} < items.length (${cart.length})? No → loop ends. Total price: $${tot}`:`i = ${ck}: ${ck} < ${cart.length} ✔ → totalPrice += ${cart[ck]} → ${tot}`;
+  $('#cartStep').disabled=done;
+}
+$('#cartBtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='cartPop')cart.pop();else cart.push(+b.dataset.p);ck=-1;cartRender();};
+$('#cartStep').onclick=()=>{ck++;cartRender();if(ck>=cart.length)confetti(20);};
+$('#cartReset').onclick=()=>{ck=-1;cartRender();};cartRender();
+
+/* ---------- login simulator ---------- */
+const USERS=[['user1','password1'],['user2','password2'],['user3','password3']];
+let att=3,inOk=false;
+function lRender(){$('#lAtt').textContent=att;$('#lIn').textContent=inOk;$('#loginForm button[type=submit]').disabled=inOk||att<=0;}
+$('#loginForm').addEventListener('submit',e=>{
+  e.preventDefault();if(inOk||att<=0)return;
+  const u=$('#lu').value.trim(),p=$('#lp').value,o=$('#lOut');
+  if(USERS.some(([a,b])=>a===u&&b===p)){inOk=true;o.textContent+=`› Login successful! Welcome, ${u}. (break: loop ends)\n`;confetti(40);}
+  else{att--;o.textContent+=`› Login failed. ${att} attempts remaining.\n`;if(att===0)o.textContent+='› Login attempts exhausted. Please try again later.\n';}
+  $('#lp').value='';lRender();
+});
+$('#lReset').onclick=()=>{att=3;inOk=false;$('#lOut').textContent='';$('#lu').value='';$('#lp').value='';lRender();};lRender();
+
+/* ---------- function anatomy ---------- */
+const FA={kw:['function','The keyword that says "I am creating a function".'],name:['calculateFactorial','The function\'s name. Use a verb that says what it does, in camelCase.'],param:['number','A parameter: a placeholder for the input. It gets a real value when the function is called.'],body:['// the steps','The body: the code inside { } that runs every time the function is called.'],ret:['return result;','return sends a value back to whoever called the function, and stops the function right there.'],call:['calculateFactorial(5);','Calling (invoking) the function. 5 is the argument: it becomes the value of number.']};
+$('#fnAnat').innerHTML=`<span data-p="kw" tabindex="0" role="button">function</span> <span data-p="name" tabindex="0" role="button">calculateFactorial</span>(<span data-p="param" tabindex="0" role="button">number</span>) {\n  <span data-p="body" tabindex="0" role="button">// the steps</span>\n  <span data-p="ret" tabindex="0" role="button">return result;</span>\n}\n\n<span data-p="call" tabindex="0" role="button">calculateFactorial(5);</span>`;
+function faSel(p){$$('#fnAnat span').forEach(s=>s.classList.toggle('on',s.dataset.p===p));$('#fnMsg').textContent=FA[p][1];}
+$('#fnAnat').onclick=e=>{const s=e.target.closest('span[data-p]');if(s)faSel(s.dataset.p);};
+$('#fnAnat').onkeydown=e=>{if(e.key==='Enter'){const s=e.target.closest('span[data-p]');if(s)faSel(s.dataset.p);}};faSel('name');
+function calculateFactorial(number){if(number<0)return "Factorial is not defined for negative numbers.";else if(number===0||number===1)return 1;let f=1;for(let i=2;i<=number;i++)f*=i;return `The factorial of ${number} is ${f}.`;}
+function fm(){const v=parseInt($('#fmIn').value);$('#fmOut').textContent=Number.isNaN(v)?'Type a whole number':`→ ${show(calculateFactorial(Math.min(v,170)))}`;}
+$('#fmIn').oninput=fm;fm();
+
+/* ---------- scope explorer ---------- */
+const SCL=['let city = "Pune";','','function trip() {','  var bag = "snacks";','  if (true) {','    let ticket = "A12";','    var map = "paper";','  }','}'];
+const SCV={city:{l:0,b:['g','f','b'],m:'city is global: usable everywhere, inside trip() and inside the if block too.'},bag:{l:3,b:['f','b'],m:'bag is declared with var inside trip(): usable anywhere inside the function (including the block), but not outside it.'},map:{l:6,b:['f','b'],m:'Surprise! map is written inside the if block, but var ignores blocks. It belongs to the whole function.'},ticket:{l:5,b:['b'],m:'ticket uses let inside the if block, so it only exists inside those { }. Outside the block → ReferenceError.'}};
+$('#scCode').innerHTML=SCL.map(l=>`<div>${esc(l)||' '}</div>`).join('');
+$('#scChips').innerHTML=Object.keys(SCV).map(k=>`<button data-v="${k}">${k}</button>`).join('');
+function scSel(v){const s=SCV[v];
+  $$('#scChips button').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));
+  $$('#scCode div').forEach((d,i)=>d.classList.toggle('on',i===s.l));
+  $$('#scope .sbox').forEach(b=>{b.classList.toggle('on',s.b.includes(b.dataset.b));b.classList.toggle('off',!s.b.includes(b.dataset.b));});
+  $$('#scope .sv').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  $('#scMsg').textContent=s.m;}
+$('#scChips').onclick=e=>{const b=e.target.closest('button');if(b)scSel(b.dataset.v);};scSel('map');
+
+/* ---------- scope chain ---------- */
+const CHV={area:2,state:1,planet:0,galaxy:-1};let chTimer=null;
+function chCode(v){const L=['let planet = "Earth";','','function country() {','  let state = "Maharashtra";','  function city() {','    let area = "Kothrud";',`    console.log(${v});`,'  }','  city();','}','country();'];$('#chCode').innerHTML=L.map((l,i)=>`<div class="${i===6?'on':''}">${esc(l)||' '}</div>`).join('');}
+$('#chChips').innerHTML=Object.keys(CHV).map(k=>`<button data-v="${k}">${k}</button>`).join('');
+function chRun(v){
+  clearInterval(chTimer);chCode(v);
+  $$('#chChips button').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));
+  const boxes=$$('#chain .sbox'),want=CHV[v],names=['global','country()','city()'];
+  boxes.forEach(b=>b.classList.remove('look','found','miss'));
+  let lvl=2;const msgs=[];
+  const step=()=>{
+    boxes.forEach(b=>b.classList.remove('look'));
+    if(lvl<0){$('#chMsg').innerHTML=`Not in city(), not in country(), not in global… <span class="no">ReferenceError: ${v} is not defined</span>`;clearInterval(chTimer);return;}
+    const b=boxes.find(x=>+x.dataset.c===lvl);
+    if(lvl===want){b.classList.add('found');$('#chMsg').innerHTML=`Found <b>${v}</b> in ${names[lvl]}! ${lvl<2?`It took ${2-lvl} step${2-lvl>1?'s':''} outward along the chain.`:'It was right here.'}`;clearInterval(chTimer);return;}
+    b.classList.add('look','miss');$('#chMsg').textContent=`Looking in ${names[lvl]}… not here, go one level out.`;lvl--;
+  };
+  step();if(chTimer!==null||true)chTimer=setInterval(step,reduce?300:900);
+}
+$('#chChips').onclick=e=>{const b=e.target.closest('button');if(b)chRun(b.dataset.v);};chCode('?');
+
+/* ---------- can-I lab ---------- */
+const ACT={update:['Update the value',k=>`${k} score = 10;\nscore = 20;\nconsole.log(score);`],redeclare:['Redeclare it',k=>`${k} score = 10;\n${k} score = 20;\nconsole.log(score);`],before:['Use it before declaring',k=>`console.log(score);\n${k} score = 10;`],outside:['Use it outside its block',k=>`if (true) {\n  ${k} score = 10;\n}\nconsole.log(score);`],novalue:['Declare without a value',k=>`${k} score;\nconsole.log(score);`]};
+const WHY={update:{var:'var can be updated.',let:'let can be updated.',const:'const can never be reassigned.'},redeclare:{var:'var allows redeclaring. Silent and dangerous.',let:'let refuses a second declaration in the same scope.',const:'const refuses a second declaration in the same scope.'},before:{var:'var is hoisted and starts as undefined.',let:'let is hoisted but stays in the Temporal Dead Zone until its line runs.',const:'const is hoisted but stays in the Temporal Dead Zone until its line runs.'},outside:{var:'var is function-scoped, so it escapes the if block.',let:'let is block-scoped: it only exists inside the { }.',const:'const is block-scoped: it only exists inside the { }.'},novalue:{var:'Allowed: the value is undefined.',let:'Allowed: the value is undefined.',const:'A const must get its value immediately.'}};
+let kw='let',act='update';
+$('#kwChips').innerHTML=['var','let','const'].map(k=>`<button data-k="${k}">${k}</button>`).join('');
+$('#actChips').innerHTML=Object.entries(ACT).map(([a,[l]])=>`<button data-a="${a}">${l}</button>`).join('');
+function lab(){
+  $$('#kwChips button').forEach(b=>b.classList.toggle('sel',b.dataset.k===kw));$$('#actChips button').forEach(b=>b.classList.toggle('sel',b.dataset.a===act));
+  const code=ACT[act][1](kw);$('#labCode').textContent=code;
+  const r=runSync(code),err=r.find(x=>x[0]==='e');
+  $('#labRes').innerHTML=err?`<span style="color:#ff8a98">✖ ${esc(err[1])}</span>`:`<span style="color:#7ee2a8">✔ prints ${esc(r.map(x=>x[1]).join(', '))}</span>`;
+  $('#labWhy').textContent=WHY[act][kw];
+}
+$('#kwChips').onclick=e=>{const b=e.target.closest('button');if(b){kw=b.dataset.k;lab();}};
+$('#actChips').onclick=e=>{const b=e.target.closest('button');if(b){act=b.dataset.a;lab();}};lab();
+
+/* ---------- predict the output ---------- */
+const PQ=[
+ ['console.log(a);\nvar a = 5;',['undefined','5','ReferenceError'],'var is hoisted with the value undefined.'],
+ ['console.log(b);\nlet b = 5;',['undefined','5','ReferenceError'],'let is in the Temporal Dead Zone before its line.'],
+ ['for (var i = 0; i < 3; i++) {}\nconsole.log(i);',['2','3','ReferenceError'],'var i escapes the loop. The loop stopped when i became 3.'],
+ ['let x = 1;\n{\n  let x = 2;\n}\nconsole.log(x);',['1','2','SyntaxError'],'The inner x is a different variable that lives only inside the block.'],
+ ['var y = 1;\n{\n  var y = 2;\n}\nconsole.log(y);',['1','2','SyntaxError'],'var ignores the block, so it is the SAME y, overwritten with 2.'],
+ ['const z = [1, 2];\nz.push(3);\nconsole.log(z.length);',['2','3','TypeError'],'const blocks reassignment, not changing the array\'s contents.'],
+ ['greet();\nfunction greet() {\n  console.log("hi");\n}',['hi','undefined','ReferenceError'],'Function declarations are fully hoisted.'],
+ ['function f() {\n  var secret = 42;\n}\nf();\nconsole.log(secret);',['42','undefined','ReferenceError'],'secret is function-scoped: it doesn\'t exist outside f().']
+];
+const actual=code=>{const r=runSync(code),e=r.find(x=>x[0]==='e');return e?e[1].split(':')[0]:r.map(x=>x[1]).join(', ');};
+let pqs=0,pqn=0;
+$('#pq').innerHTML=PQ.map(([c,o],i)=>`<div class="card"><pre class="box" style="margin-top:0">${esc(c)}</pre><div class="row" data-i="${i}">${o.map(x=>`<button class="sm ghost" data-o="${esc(x)}">${esc(x)}</button>`).join('')}</div><p class="why" id="pqm${i}"></p></div>`).join('')+'<p class="why" id="pqs"></p>';
+$('#pq').onclick=e=>{const b=e.target.closest('button[data-o]');if(!b)return;const row=b.parentElement,i=+row.dataset.i;if(row.dataset.done)return;row.dataset.done=1;
+  const ans=actual(PQ[i][0]),ok=b.dataset.o===ans;pqn++;if(ok)pqs++;
+  $$('button',row).forEach(x=>{x.disabled=true;if(x.dataset.o===ans){x.style.background='var(--ok)';x.style.color='#fff';}else if(x===b){x.style.background='var(--bad)';x.style.color='#fff';}});
+  $('#pqm'+i).innerHTML=`<span class="${ok?'ok':'no'}">${ok?'✔ Correct!':'✖ Not quite.'}</span> Answer: <code>${esc(ans)}</code>. ${esc(PQ[i][2])}`;
+  $('#pqs').textContent=`Score: ${pqs} of ${pqn} answered.`;if(pqn===PQ.length&&pqs===PQ.length)confetti(60);};
+
+/* ---------- practice tasks ---------- */
+const TASKS=[
+ ['Grade calculator (if / else if / else)','Print the grade for given marks: 90+ → A, 75+ → B, 50+ → C, otherwise Fail.',`let marks = 82;
+// your code
+`,'Check the highest grade first: if (marks >= 90) … else if (marks >= 75) …',
+`let marks = 82;
+
+if (marks >= 90) {
+  console.log("Grade: A");
+} else if (marks >= 75) {
+  console.log("Grade: B");
+} else if (marks >= 50) {
+  console.log("Grade: C");
+} else {
+  console.log("Grade: Fail");
+}`,
+`function getGrade(marks) {
+  if (marks >= 90) return "A";
+  if (marks >= 75) return "B";
+  if (marks >= 50) return "C";
+  return "Fail";
+}
+
+console.log("Grade:", getGrade(82));`,
+'A function makes it reusable for any student, and "early return" removes the else chain: once a return runs, the function stops.'],
+ ['Day of the week (switch)','Turn a number 1 to 7 into a day name. Anything else → "Invalid day".',`let day = 3;
+// your code
+`,'switch (day) { case 1: … break; … default: … }',
+`let day = 3;
+
+switch (day) {
+  case 1: console.log("Monday"); break;
+  case 2: console.log("Tuesday"); break;
+  case 3: console.log("Wednesday"); break;
+  case 4: console.log("Thursday"); break;
+  case 5: console.log("Friday"); break;
+  case 6: console.log("Saturday"); break;
+  case 7: console.log("Sunday"); break;
+  default: console.log("Invalid day");
+}`,
+`const days = ["Monday", "Tuesday", "Wednesday", "Thursday",
+              "Friday", "Saturday", "Sunday"];
+let day = 3;
+
+console.log(days[day - 1] ?? "Invalid day");`,
+'An array lookup replaces 7 cases with 1 line. days[day - 1] because arrays start at 0. ?? gives the fallback when the result is undefined (day 0 or 9).'],
+ ['Largest of three','Print the biggest of a, b and c.',`let a = 12, b = 47, c = 29;
+// your code
+`,'Assume the first is the largest, then compare it with the others one by one.',
+`let a = 12, b = 47, c = 29;
+
+let largest = a;          // assume a is the biggest
+if (b > largest) {
+  largest = b;            // b beat it
+}
+if (c > largest) {
+  largest = c;            // c beat it
+}
+console.log(largest);`,
+`let a = 12, b = 47, c = 29;
+
+console.log(Math.max(a, b, c));`,
+'Math.max is built in and works for any number of values. The beginner "largest so far" idea is still worth knowing: it is how you find the max of a whole array with a loop.'],
+ ['Leap year','A year is a leap year if it divides by 4 but not by 100, OR it divides by 400.',`let year = 2024;
+// your code
+`,'Check the special cases first: divisible by 400 → leap. Divisible by 100 → not leap. Divisible by 4 → leap.',
+`let year = 2024;
+let isLeap;
+
+if (year % 400 === 0) {
+  isLeap = true;
+} else if (year % 100 === 0) {
+  isLeap = false;
+} else if (year % 4 === 0) {
+  isLeap = true;
+} else {
+  isLeap = false;
+}
+if (isLeap) {
+  console.log(year, "is a leap year");
+} else {
+  console.log(year, "is not a leap year");
+}`,
+`const isLeap = year => (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+
+console.log(2024, isLeap(2024)); // true
+console.log(1900, isLeap(1900)); // false
+console.log(2000, isLeap(2000)); // true`,
+'The whole rule fits in one boolean expression, which already is true or false, so no if is needed. As an arrow function it is reusable and easy to test.'],
+ ['Sum of even numbers (for)','Add up all even numbers from 1 to n.',`let n = 10;
+// your code
+`,'Loop from 1 to n and only add i when i % 2 === 0.',
+`let n = 10;
+let sum = 0;
+
+for (let i = 1; i <= n; i++) {
+  if (i % 2 === 0) {
+    sum += i;
+  }
+}
+console.log("Sum of evens:", sum); // 30`,
+`let n = 10;
+
+// 2 + 4 + … + 2k = 2(1 + 2 + … + k) = k(k + 1)
+const k = Math.floor(n / 2);
+console.log("Sum of evens:", k * (k + 1)); // 30`,
+'A maths formula needs no loop at all: instant even for n = 1,000,000,000. A middle option is a loop with i += 2, which skips the odd numbers entirely.'],
+ ['FizzBuzz (for + if)','Print 1 to 15, but "Fizz" for multiples of 3, "Buzz" for multiples of 5, "FizzBuzz" for both.',`// your code
+`,'Check "both" FIRST (divisible by 3 AND 5), otherwise the 3 or 5 check catches it.',
+`for (let i = 1; i <= 15; i++) {
+  if (i % 3 === 0 && i % 5 === 0) {
+    console.log("FizzBuzz");
+  } else if (i % 3 === 0) {
+    console.log("Fizz");
+  } else if (i % 5 === 0) {
+    console.log("Buzz");
+  } else {
+    console.log(i);
+  }
+}`,
+`for (let i = 1; i <= 15; i++) {
+  let out = "";
+  if (i % 3 === 0) out += "Fizz";
+  if (i % 5 === 0) out += "Buzz";
+  console.log(out || i);   // empty string is falsy, so print the number
+}`,
+'Building the word means no special "both" case. Adding a new rule (7 → "Bazz") is one extra line instead of rewriting the whole chain.'],
+ ['Reverse a number (while)','Turn 1234 into 4321.',`let num = 1234;
+// your code
+`,'Beginner idea: turn it into a string and read it backwards. Maths idea: num % 10 gives the last digit; Math.floor(num / 10) removes it.',
+`let num = 1234;
+let str = String(num);     // "1234"
+let reversed = "";
+
+for (let i = str.length - 1; i >= 0; i--) {
+  reversed += str[i];      // read from the end
+}
+console.log(Number(reversed)); // 4321`,
+`let num = 1234;
+let reversed = 0;
+
+while (num > 0) {
+  reversed = reversed * 10 + (num % 10);  // add the last digit
+  num = Math.floor(num / 10);             // drop the last digit
+}
+console.log(reversed); // 4321`,
+'The maths way never converts to a string, uses almost no memory, and is the answer interviewers and coding tests expect. (A quick one-liner also exists: Number(String(1234).split("").reverse().join("")).)'],
+ ['Is it prime? (function)','Write isPrime(n) that returns true or false. Test it on a few numbers.',`function isPrime(n) {
+  // your code
+}
+console.log(isPrime(7), isPrime(10), isPrime(1));
+`,'A prime has exactly 2 divisors: 1 and itself. Count them!',
+`function isPrime(n) {
+  let count = 0;
+  for (let i = 1; i <= n; i++) {
+    if (n % i === 0) {
+      count++;           // i divides n
+    }
+  }
+  return count === 2;    // only 1 and n
+}
+console.log(isPrime(7), isPrime(10), isPrime(1)); // true false false`,
+`function isPrime(n) {
+  if (n < 2) return false;
+  for (let i = 2; i * i <= n; i++) {
+    if (n % i === 0) return false;  // found a divisor: stop now
+  }
+  return true;
+}
+console.log(isPrime(7), isPrime(10), isPrime(1)); // true false false`,
+'Divisors come in pairs (2 × 50 = 100), so checking up to √n is enough, and it stops at the first divisor. For n = 1,000,003 that is about 1,000 checks instead of 1,000,003.'],
+ ['Final bill (function + if)','Write finalBill(amount) that applies the grocery discount rules from Lesson 2 and returns the amount to pay.',`function finalBill(amount) {
+  // your code
+}
+console.log(finalBill(1200), finalBill(700), finalBill(400));
+`,'Work out the discount with if / else if / else, then return amount - discount.',
+`function finalBill(amount) {
+  let discount = 0;
+  if (amount > 1000) {
+    discount = 0.10 * amount;
+  } else if (amount > 500) {
+    discount = 0.05 * amount;
+  } else {
+    discount = 0;
+  }
+  let toPay = amount - discount;
+  return toPay;
+}
+console.log(finalBill(1200), finalBill(700), finalBill(400)); // 1080 665 400`,
+`function finalBill(amount) {
+  if (amount > 1000) return amount * 0.90;
+  if (amount > 500) return amount * 0.95;
+  return amount;
+}
+console.log(finalBill(1200), finalBill(700), finalBill(400)); // 1080 665 400`,
+'Paying 90% is the same as "amount minus 10%", so no discount variable is needed. Early returns keep it to three clear lines.'],
+ ['Multiplication table function','Write table(n) that prints the table of n from 1 to 10. Call it for 7.',`function table(n) {
+  // your code
+}
+table(7);
+`,'A for loop inside the function, printing n + " x " + i + " = " + (n * i).',
+`function table(n) {
+  for (let i = 1; i <= 10; i++) {
+    let answer = n * i;
+    console.log(n + " x " + i + " = " + answer);
+  }
+}
+table(7);`,
+`function table(n, upto = 10) {
+  for (let i = 1; i <= upto; i++) {
+    console.log(\`\${n} x \${i} = \${n * i}\`);
+  }
+}
+table(7);      // 1 to 10
+table(3, 5);   // 1 to 5`,
+'Template literals are easier to read than + joins, and a default parameter (upto = 10) makes the function more flexible without breaking table(7).'],
+ ['Evens squared (filter + map)','From [1, 2, 3, 4, 5, 6], keep the even numbers, then square them.',`const nums = [1, 2, 3, 4, 5, 6];
+// your code
+`,'Beginner: a for loop, an if, and push into a new array. Best: filter then map.',
+`const nums = [1, 2, 3, 4, 5, 6];
+const result = [];
+
+for (let i = 0; i < nums.length; i++) {
+  if (nums[i] % 2 === 0) {
+    result.push(nums[i] * nums[i]);
+  }
+}
+console.log(result); // [ 4, 16, 36 ]`,
+`const nums = [1, 2, 3, 4, 5, 6];
+
+const result = nums
+  .filter(n => n % 2 === 0)
+  .map(n => n * n);
+
+console.log(result); // [ 4, 16, 36 ]`,
+'filter and map say WHAT you want (keep evens, square them) instead of HOW to loop. No index, no push, no off-by-one mistakes.'],
+ ['Cart total with reduce','Find the total price of the cart.',`const cart = [
+  { item: "Pen", price: 10 },
+  { item: "Bag", price: 799 },
+  { item: "Bottle", price: 249 },
+];
+// your code
+`,'Beginner: start total at 0 and add each item\'s price in a loop. Best: reduce((sum, p) => sum + p.price, 0).',
+`const cart = [
+  { item: "Pen", price: 10 },
+  { item: "Bag", price: 799 },
+  { item: "Bottle", price: 249 },
+];
+
+let total = 0;
+for (let i = 0; i < cart.length; i++) {
+  total = total + cart[i].price;
+}
+console.log("Total:", total); // 1058`,
+`const cart = [
+  { item: "Pen", price: 10 },
+  { item: "Bag", price: 799 },
+  { item: "Bottle", price: 249 },
+];
+
+const total = cart.reduce((sum, p) => sum + p.price, 0);
+console.log("Total:", total); // 1058`,
+'reduce is made for "combine many values into one". One line, and total can be a const because it is never changed afterwards.'],
+ ['Rewrite as an arrow function','Turn this function declaration into an arrow function.',`function cube(n) {
+  return n * n * n;
+}
+console.log(cube(3));
+`,'Step 1: const cube = (n) => { … }. Step 2: remove { } and return.',
+`const cube = (n) => {
+  return n * n * n;
+};
+console.log(cube(3)); // 27`,
+`const cube = n => n ** 3;
+console.log(cube(3)); // 27`,
+'One parameter needs no brackets, one expression needs no { } or return, and ** is the power operator.']
+];
+
+$('#tasks').innerHTML=TASKS.map(([t,d,start,hint,beg,best,why],i)=>`<div class="card"><h3 style="margin-top:0">${i+1}. ${esc(t)}</h3><p>${esc(d)}</p><div class="code"><textarea spellcheck="false">${esc(start)}</textarea></div><details><summary>Hint</summary><p>${esc(hint)}</p></details><details><summary><span class="lvl beg">Beginner</span> Step-by-step solution</summary><div class="code"><textarea spellcheck="false">${esc(beg)}</textarea></div></details><details><summary><span class="lvl best">Best</span> Shorter, faster solution</summary><div class="code"><textarea spellcheck="false">${esc(best)}</textarea></div><p class="why"><b>Why it's better:</b> ${esc(why)}</p></details></div>`).join('');
+
+
+/* ---------- HOF pipeline ---------- */
+const PRODUCTS=[{name:"Rice 5kg",price:450,cat:"grocery"},{name:"Headphones",price:1999,cat:"electronics"},{name:"Milk",price:60,cat:"grocery"},{name:"T-shirt",price:799,cat:"fashion"},{name:"Charger",price:599,cat:"electronics"},{name:"Biscuits",price:40,cat:"grocery"}];
+const HF={
+ F:[['keep all',null,null],['groceries only','p => p.cat === "grocery"',p=>p.cat==="grocery"],['price over ₹500','p => p.price > 500',p=>p.price>500],['electronics','p => p.cat === "electronics"',p=>p.cat==="electronics"]],
+ M:[['keep as is',null,null,'obj'],['names only','p => p.name',p=>p.name,'str'],['prices only','p => p.price',p=>p.price,'num'],['10% off','p => ({ name: p.name, price: p.price * 0.9 })',p=>({name:p.name,price:p.price*0.9}),'obj']],
+ R:[['no reduce',null],['count items','(count, p) => count + 1',0],['total price','(sum, p) => sum + p.price',0]]
+};
+let hf={F:1,M:0,R:2};
+['F','M','R'].forEach(k=>{$('#hf'+k).innerHTML=HF[k].map((o,i)=>`<button data-i="${i}">${esc(o[0])}</button>`).join('');$('#hf'+k).onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){hf[k]=+b.dataset.i;hfRender();}};});
+const chip=x=>typeof x==='object'?`${x.name} ₹${+x.price.toFixed(2)}`:typeof x==='number'?`₹${x}`:x;
+function hfRender(){
+  const f=HF.F[hf.F],m=HF.M[hf.M],kind=m[3];
+  if(kind==='str'&&hf.R===2)hf.R=1;
+  let arr=PRODUCTS.slice();const st=[['products',arr]];
+  if(f[2]){arr=arr.filter(f[2]);st.push(['.filter(…)',arr]);}
+  if(m[2]){arr=arr.map(m[2]);st.push(['.map(…)',arr]);}
+  let r=HF.R[hf.R],code='const result = products';
+  if(f[1])code+=`\n  .filter(${f[1]})`;
+  if(m[1])code+=`\n  .map(${m[1]})`;
+  let final=null;
+  if(r[1]){
+    let rc=r[1];if(hf.R===2&&kind==='num')rc='(sum, price) => sum + price';
+    code+=`\n  .reduce(${rc}, 0)`;
+    final=hf.R===1?arr.length:arr.reduce((s,x)=>s+(typeof x==='number'?x:x.price),0);
+    final=+final.toFixed(2);
+  }
+  code+=';\nconsole.log(result);';
+  ['F','M','R'].forEach(k=>$$('#hf'+k+' button').forEach((b,i)=>{b.classList.toggle('sel',i===hf[k]);b.disabled=k==='R'&&i===2&&kind==='str';}));
+  $('#hfStages').innerHTML=st.map(([l,a])=>`<div class="glab">${esc(l)} → ${a.length} item${a.length===1?'':'s'}</div><div class="vars">${a.map(x=>`<div>${esc(chip(x))}</div>`).join('')||'<span class="why" style="margin:0">empty array</span>'}</div>`).join('')+(final!==null?`<div class="glab">.reduce(…) → one value</div><div class="result">${hf.R===1?final+' items':'₹'+final}</div>`:'');
+  $('#hfCode').textContent=code;
+}
+hfRender();
+
+/* wire every code box */
+$$('.code').forEach(b=>wire(b));
+
+/* ---------- final quiz ---------- */
+const QZ=[
+ ['With the grocery rules (>1000 → 10%, >500 → 5%), what does a cart of exactly ₹1000 get?',['10%','5%','No discount','Error'],1,'1000 > 1000 is false, so it falls to the next check: 1000 > 500 is true.'],
+ ['What happens if you forget break in a switch case?',['Syntax error','Only that case runs','It falls through and runs the following cases too','The switch restarts'],2,'Without break, execution continues into the next cases.'],
+ ['Which loop fits "keep asking until the password is right"?',['for','while','switch','if'],1,'You don\'t know how many tries it will take, only when to stop.'],
+ ['What does this print?\nfor (var i = 0; i < 3; i++) {}\nconsole.log(i);',['2','3','undefined','ReferenceError'],1,'var escapes the block; the loop ended when i reached 3.'],
+ ['What happens?\nlet a = 1;\nlet a = 2;',['a becomes 2','SyntaxError: already declared','a stays 1','undefined'],1,'let cannot be redeclared in the same scope.'],
+ ['What happens?\nconst pi = 3.14;\npi = 3;',['pi becomes 3','TypeError: Assignment to constant variable','Nothing','SyntaxError'],1,'const cannot be reassigned.'],
+ ['What prints?\nconsole.log(x);\nvar x = 7;',['7','undefined','ReferenceError','null'],1,'var is hoisted and starts as undefined.'],
+ ['Which keyword does NOT create block scope?',['let','const','var','None of them'],2,'var is function-scoped and ignores { } blocks.'],
+ ['Can an inner function use a variable declared in its outer function?',['Yes, through the scope chain','No, never','Only with var','Only if it is global'],0,'Inner scopes can look outward. Outer scopes can\'t look inward.'],
+ ['Which is a correct arrow function that returns a + b?',['const add = (a, b) => { a + b }','const add = (a, b) => a + b;','const add = a, b => a + b;','function add => a + b'],1,'Without { } the value is returned automatically. With { } you must write return.'],
+ ['What does [1, 2, 3].map(n => n * 2) give?',['[1, 2, 3]','[2, 4, 6]','12','6'],1,'map transforms every item and returns a new array.'],
+ ['What does return do?',['Prints a value','Sends a value back and stops the function','Restarts the function','Declares a variable'],1,'It hands a value back to the caller and ends the function immediately.']
+];
+let qi=0,qs=0;
+function qRender(){
+  const box=$('#qz');
+  if(qi>=QZ.length){box.innerHTML=`<h3 style="margin-top:0">You scored ${qs} / ${QZ.length}</h3><p>${qs===QZ.length?'Perfect! Jay is doing a happy dance.':qs>=7?'Great job! Review the ones you missed.':'Good start. Scroll up, play with the examples, then try again.'}</p><button id="qagain">Play again</button>`;$('#qagain').onclick=()=>{qi=0;qs=0;qRender();};if(qs===QZ.length)confetti(160);return;}
+  const [q,opts]=QZ[qi],parts=q.split('\n'),head=parts.shift();
+  box.innerHTML=`<p class="why" style="margin-top:0">Question ${qi+1} of ${QZ.length} · Score ${qs}</p><h3 style="margin-top:0">${esc(head)}</h3>${parts.length?`<pre class="box">${esc(parts.join('\n'))}</pre>`:''}<div class="opts">${opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div><p class="why" id="qexp"></p>`;
+}
+$('#qz').addEventListener('click',e=>{
+  const b=e.target.closest('.opts button');if(!b||b.disabled)return;
+  const [,,ans,exp]=QZ[qi],pick=+b.dataset.i;
+  $$('#qz .opts button').forEach((x,i)=>{x.disabled=true;if(i===ans)x.classList.add('right');else if(i===pick)x.classList.add('wrong');});
+  if(pick===ans)qs++;
+  $('#qexp').textContent=(pick===ans?'Correct! ':'Not quite. ')+exp;
+  const n=document.createElement('button');n.textContent=qi===QZ.length-1?'See my score':'Next question';n.style.marginTop='10px';n.onclick=()=>{qi++;qRender();};$('#qz').append(n);
+});
+qRender();
+}
+</script>
+</body>
+</html>
