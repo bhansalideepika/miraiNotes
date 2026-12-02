@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loops and Patterns</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the same cheerful JS workbook as Day 1: encouraging, hands-on, never babyish
+   IDEA: a pattern factory: loops are machines that stamp out stars row by row
+   PICTURE: a live star pyramid in the hero that grows as you drag the slider; steppers that show i and j moving
+   COLOUR and TYPE: JS yellow + ink black, coral accent, blue for the inner loop; Baloo 2 / Nunito / JetBrains Mono
+   LAYOUT: sticky lesson strip, sticker cards with offset shadows, two columns where code meets output, one column under 700px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#131317);--ink:light-dark(#17171b,#f2f1ec);--mut:light-dark(#5a5a66,#a9a9b3);
+--y:#f7df1e;--yt:light-dark(#fff7b8,#2a2711);--card:light-dark(#ffffff,#1c1c22);--line:light-dark(#17171b,#43434d);
+--pink:#ff5470;--blue:#3d6bff;--ok:#169a52;--bad:#e5484d;--code:#1a1a21;--soft:light-dark(#f4f4f1,#202027)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(38px,6vw,60px);font-weight:800}
+h2{font-size:clamp(30px,4vw,44px);font-weight:800}
+h3{font-size:22px;font-weight:800;margin-top:1.2em}
+p{margin:.5em 0 .9em;max-width:70ch}
+a{color:inherit;text-decoration-color:var(--pink);text-decoration-thickness:2px;text-underline-offset:3px}
+code{font-family:"JetBrains Mono",monospace;font-size:.88em;background:var(--yt);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.yel{background:var(--y);color:#17171b}
+.yel code{background:#fff6}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.xp{margin-top:18px;background:#17171b;border-radius:99px;padding:5px;max-width:460px}
+.xp div{height:16px;border-radius:99px;background:var(--pink);width:0;transition:width .6s}
+.xpl{font-weight:800;font-size:15px;margin-top:6px}
+.factory{background:#17171b;color:var(--y);border-radius:22px;padding:18px;box-shadow:6px 6px 0 #00000055;border:3px solid #17171b}
+.factory pre{margin:0;font:600 clamp(15px,2.2vw,20px)/1.35 "JetBrains Mono",monospace;min-height:13.5em;display:grid;place-items:center;white-space:pre}
+.factory label{color:#fff;font-weight:800;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.factory input[type=range]{flex:1;accent-color:var(--pink);min-height:44px}
+.jay{display:flex;gap:12px;align-items:flex-end;margin-top:16px}
+.jay svg{width:84px;height:84px;flex:none;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-3deg)}}
+.bub{background:#fff;color:#17171b;border:3px solid #17171b;border-radius:18px 18px 18px 4px;padding:8px 14px;font-weight:800;box-shadow:4px 4px 0 #17171b}
+nav.strip{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:3px solid var(--line)}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:thin}
+.scroll a{flex:none;text-decoration:none;font-weight:800;font-size:14px;padding:7px 12px;border-radius:99px;border:2px solid var(--line);white-space:nowrap}
+.scroll a.done{background:var(--y);color:#17171b}
+.scroll a.done::after{content:" ✓"}
+@media(max-width:900px){nav.strip{position:static}}
+.lesson{border-top:3px solid var(--line)}
+.lesson:nth-of-type(even){background:var(--soft)}
+.tag{display:inline-block;font-weight:800;font-size:14px;background:var(--pink);color:#fff;border-radius:99px;padding:2px 12px;margin-bottom:10px}
+.card{background:var(--card);border:2.5px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:5px 5px 0 var(--line);margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.grid .card{margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.tip,.fix{border-radius:16px;padding:12px 16px 12px 64px;margin:16px 0;position:relative;border:2.5px solid var(--line);font-size:16px}
+.tip{background:var(--yt)}
+.fix{background:light-dark(#ffe7ec,#33191f)}
+.tip::before,.fix::before{position:absolute;left:12px;top:10px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-family:"Baloo 2";border:2.5px solid #17171b}
+.tip::before{content:"J";background:var(--y);color:#17171b}
+.fix::before{content:"!";background:var(--pink);color:#fff}
+.tip b:first-child,.fix b:first-child{display:block}
+ul.tick{padding-left:0;list-style:none}
+ul.tick li{padding-left:28px;position:relative;margin:6px 0}
+ul.tick li::before{content:"";position:absolute;left:4px;top:.55em;width:12px;height:12px;border-radius:4px;background:var(--y);border:2px solid var(--line)}
+details{border:2.5px solid var(--line);border-radius:14px;padding:10px 14px;margin:10px 0;background:var(--card)}
+summary{font-weight:800;cursor:pointer;min-height:28px}
+.scroll.t{display:block;padding:0;border:2.5px solid var(--line);border-radius:14px;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15.5px;background:var(--card)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1.5px solid light-dark(#e3e3dc,#33333b);vertical-align:top}
+th{background:var(--y);color:#17171b;font-family:"Baloo 2";font-size:17px}
+tr:last-child td{border-bottom:0}
+td.n{text-align:right;font-family:"JetBrains Mono",monospace}
+.code{background:var(--code);border-radius:16px;border:2.5px solid var(--line);margin:14px 0;overflow:hidden;box-shadow:5px 5px 0 var(--line)}
+.code textarea{display:block;width:100%;resize:none;border:0;background:transparent;color:#f4f1d8;font:14.5px/1.6 "JetBrains Mono",monospace;padding:14px 16px;outline:none;white-space:pre;overflow-x:auto;tab-size:2}
+.code textarea:focus{box-shadow:inset 0 0 0 2px var(--y)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 10px;background:#25252e;border-top:1px solid #3a3a45}
+.bar .lab{color:#b9b9c4;font-size:13px;font-weight:700;margin-right:auto;font-family:"JetBrains Mono",monospace}
+.out{font:14px/1.45 "JetBrains Mono",monospace;color:#d6f5dd;background:#101015;padding:10px 16px;white-space:pre;overflow-x:auto;border-top:1px dashed #3a3a45;display:none;max-height:340px;overflow-y:auto}
+.out.on{display:block}
+.out .e{color:#ff8a98;white-space:pre-wrap}
+.out .d{color:#7d7d8a}
+button{font:800 15px Nunito,sans-serif;min-height:40px;padding:6px 14px;border-radius:12px;border:2.5px solid #17171b;background:var(--y);color:#17171b;cursor:pointer;box-shadow:3px 3px 0 #17171b;transition:transform .08s}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #17171b}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.ghost{background:#fff}
+button.sm{min-height:34px;padding:3px 10px;font-size:13.5px}
+button.pink{background:var(--pink);color:#fff}
+.done-btn{margin-top:18px;font-size:17px;min-height:48px}
+.done-btn.got{background:var(--ok);color:#fff}
+input,select{font:16px Nunito,sans-serif;min-height:44px;padding:6px 12px;border-radius:12px;border:2.5px solid var(--line);background:var(--card);color:var(--ink)}
+input[type=number]{width:90px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.why{font-size:15.5px;color:var(--mut);margin-top:8px}
+.ok{color:var(--ok);font-weight:800}.no{color:var(--bad);font-weight:800}
+/* cycle + stepper */
+.cycle{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.cycle span.st{font-weight:800;padding:8px 14px;border-radius:12px;border:2.5px solid var(--line);background:var(--card);transition:background .2s,transform .2s}
+.cycle span.st.on{background:var(--pink);color:#fff;transform:scale(1.08)}
+.cycle .ar{font-weight:800;color:var(--mut)}
+.loopline{font:600 clamp(14px,2.2vw,18px)/1.6 "JetBrains Mono",monospace;background:var(--code);color:#f4f1d8;padding:14px 16px;border-radius:14px;overflow-x:auto;white-space:pre}
+.loopline span{padding:2px 4px;border-radius:6px;transition:background .2s}
+.loopline span.on{background:var(--pink);color:#fff}
+.vars{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.vars div{font:600 16px "JetBrains Mono",monospace;padding:6px 12px;border-radius:12px;border:2.5px solid var(--line);background:var(--card)}
+.vars b{color:var(--pink)}
+.msg{font-weight:800;font-size:17px;min-height:2.6em}
+.console{font:14.5px/1.45 "JetBrains Mono",monospace;background:#101015;color:#d6f5dd;border-radius:14px;padding:10px 14px;min-height:5.5em;white-space:pre;overflow-x:auto}
+.codelines{font:14.5px/1.55 "JetBrains Mono",monospace;background:var(--code);color:#f4f1d8;border-radius:14px;padding:10px 0;overflow-x:auto}
+.codelines div{padding:1px 16px;white-space:pre;border-left:5px solid transparent}
+.codelines div.on{background:#ff547033;border-left-color:var(--pink)}
+.gridviz{display:grid;gap:6px;margin:12px 0;max-width:340px}
+.gridviz i{aspect-ratio:1;border-radius:10px;border:2.5px dashed light-dark(#c9c9c0,#45454f);display:grid;place-items:center;font:800 20px "JetBrains Mono",monospace;font-style:normal;transition:background .2s}
+.gridviz i.f{background:var(--y);color:#17171b;border-style:solid;border-color:var(--line)}
+.gridviz i.cur{outline:4px solid var(--pink);outline-offset:1px}
+.glab{font:700 13px "JetBrains Mono",monospace;color:var(--mut)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:3px 3px 0 var(--line);font-size:14px}
+.chips button.sel{background:var(--y);color:#17171b}
+pre.pat{font:600 17px/1.35 "JetBrains Mono",monospace;background:#101015;color:var(--y);padding:16px;border-radius:14px;overflow-x:auto;margin:0;min-height:8em}
+.rule{font-weight:800;font-size:17px;background:var(--yt);border:2.5px solid var(--line);border-radius:14px;padding:10px 14px;margin:12px 0}
+.ch-status{font-weight:800;margin:6px 0}
+.qz{max-width:720px}
+.qz .opts{display:grid;gap:10px;margin-top:12px}
+.qz .opts button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:3px 3px 0 var(--line)}
+.qz .opts button.right{background:var(--ok);color:#fff}
+.qz .opts button.wrong{background:var(--bad);color:#fff}
+.qz pre{font:15px/1.5 "JetBrains Mono",monospace;background:var(--code);color:#f4f1d8;padding:12px 14px;border-radius:12px;overflow-x:auto}
+footer{text-align:center;font-weight:700}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
+#confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(max-width:700px){.hero,.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div id="confetti" aria-hidden="true"></div>
+
+<header class="band yel">
+ <div class="wrap hero">
+  <div>
+   <h1>For loops and patterns</h1>
+   <p style="font-size:19px">Make the computer repeat work for you. Then use loops inside loops to draw stars, numbers and letters in any shape you like. Every grey code box is live: edit it and press <b>Run</b>.</p>
+   <div class="xp" role="progressbar" aria-label="Lessons completed" aria-valuemin="0" aria-valuemax="100" id="xpbar"><div id="xpfill"></div></div>
+   <div class="xpl" id="xptext">0 lessons done.</div>
+   <div class="jay">
+    <svg viewBox="0 0 120 120" aria-label="Jay, the JavaScript mascot"><ellipse cx="60" cy="112" rx="38" ry="6" fill="#17171b" opacity=".25"/><rect x="18" y="14" width="84" height="88" rx="20" fill="#f7df1e" stroke="#17171b" stroke-width="5"/><rect x="24" y="18" width="40" height="10" rx="5" fill="#fff" opacity=".55"/><circle cx="45" cy="52" r="8" fill="#17171b"/><circle cx="75" cy="52" r="8" fill="#17171b"/><circle cx="48" cy="49" r="2.5" fill="#fff"/><circle cx="78" cy="49" r="2.5" fill="#fff"/><circle cx="34" cy="68" r="6" fill="#ff5470" opacity=".7"/><circle cx="86" cy="68" r="6" fill="#ff5470" opacity=".7"/><path d="M47 70 Q60 82 73 70" fill="none" stroke="#17171b" stroke-width="5" stroke-linecap="round"/><text x="88" y="96" font-family="Baloo 2,sans-serif" font-weight="800" font-size="18" fill="#17171b" text-anchor="end">JS</text></svg>
+    <div class="bub">Drag the slider: one loop rule, any size!</div>
+   </div>
+  </div>
+  <div class="factory">
+   <pre id="heroPat" aria-live="polite"></pre>
+   <label for="heroN">Rows: <span id="heroNv">5</span><input type="range" id="heroN" min="1" max="9" value="5"></label>
+  </div>
+ </div>
+</header>
+
+<nav class="strip" aria-label="Lessons"><div class="scroll" id="navlinks">
+ <a href="#why">Why loops</a><a href="#anatomy">How a for loop works</a><a href="#examples">Loop examples</a><a href="#breakcontinue">break and continue</a><a href="#mistakes">Common mistakes</a><a href="#nested">Nested loops</a><a href="#secret">Pattern method</a><a href="#patterns">Pattern explorer</a><a href="#challenges">Challenges</a><a href="#quiz">Quiz</a>
+</div></nav>
+
+<main>
+<!-- WHY -->
+<section class="band lesson" id="why"><div class="wrap">
+ <span class="tag">Lesson 1</span>
+ <h2>Why do we need loops?</h2>
+ <p>Imagine printing the numbers 1 to 5. Without a loop you copy and paste the same line again and again. Now imagine 1 to 1000!</p>
+ <div class="two">
+  <div><h3>Without a loop</h3>
+  <div class="code"><textarea spellcheck="false">console.log(1);
+console.log(2);
+console.log(3);
+console.log(4);
+console.log(5);
+// ...and 995 more lines for 1000?!</textarea></div></div>
+  <div><h3>With a loop</h3>
+  <div class="code"><textarea spellcheck="false">for (let i = 1; i <= 5; i++) {
+  console.log(i);
+}
+// change 5 to 1000 and Run. Same 3 lines!</textarea></div></div>
+ </div>
+ <div class="tip"><b>A loop = "repeat this"</b>A loop runs the same block of code again and again while a condition stays true. Each time round is called an <b>iteration</b>.</div>
+ <p>Real-life loops are everywhere: showing every product on Amazon, sending a message to every friend in a group, checking every answer in a test.</p>
+ <button class="done-btn" data-id="why">I've got this</button>
+</div></section>
+
+<!-- ANATOMY -->
+<section class="band lesson" id="anatomy"><div class="wrap">
+ <span class="tag">Lesson 2</span>
+ <h2>How a for loop works</h2>
+ <p>A <code>for</code> loop has three parts inside the brackets, separated by semicolons, and a body inside <code>{ }</code>:</p>
+ <div class="loopline">for (<span style="background:#3d6bff55">let i = 1</span>; <span style="background:#169a5255">i &lt;= 5</span>; <span style="background:#ff547055">i++</span>) {
+  <span style="background:#f7df1e44">console.log(i);</span>
+}</div>
+ <div class="grid" style="margin-top:16px">
+  <div class="card"><b>1. Start (initialisation)</b><p><code>let i = 1</code> creates the counter. Runs <b>only once</b>, at the very beginning.</p></div>
+  <div class="card"><b>2. Check (condition)</b><p><code>i &lt;= 5</code> is tested <b>before every round</b>. True → run the body. False → the loop ends.</p></div>
+  <div class="card"><b>3. Do (body)</b><p>The code inside <code>{ }</code>. Runs once per round.</p></div>
+  <div class="card"><b>4. Update</b><p><code>i++</code> changes the counter <b>after every round</b>, then we go back to Check.</p></div>
+ </div>
+
+ <div class="card">
+  <h3 style="margin-top:0">Loop stepper: watch it run, one step at a time</h3>
+  <div class="row">
+   <label>Start <input type="number" id="s1" value="1"></label>
+   <label>End <input type="number" id="s2" value="5"></label>
+   <label>Update <select id="s3"><option value="1">i++</option><option value="2">i += 2</option><option value="-1">i--</option><option value="-2">i -= 2</option></select></label>
+  </div>
+  <div class="loopline" id="lsCode" style="margin-top:12px"></div>
+  <div class="cycle" id="lsCycle"><span class="st" data-k="init">1 Start</span><span class="ar">→</span><span class="st" data-k="check">2 Check</span><span class="ar">→</span><span class="st" data-k="body">3 Do</span><span class="ar">→</span><span class="st" data-k="update">4 Update</span><span class="ar">↺ back to Check</span></div>
+  <div class="vars"><div>i = <b id="lsI">–</b></div><div>round: <b id="lsR">0</b></div></div>
+  <div class="msg" id="lsMsg" aria-live="polite">Press Step to begin.</div>
+  <div class="row"><button id="lsStep">Step ▶</button><button class="ghost" id="lsPlay">Play</button><button class="ghost" id="lsReset">Reset</button></div>
+  <h3 style="font-size:17px">Console</h3>
+  <div class="console" id="lsOut"></div>
+ </div>
+ <div class="tip"><b><code>i++</code> is short for <code>i = i + 1</code></b>You can update by any amount: <code>i += 2</code> jumps by 2, <code>i--</code> counts down.</div>
+ <button class="done-btn" data-id="anatomy">I've got this</button>
+</div></section>
+
+<!-- EXAMPLES -->
+<section class="band lesson" id="examples"><div class="wrap">
+ <span class="tag">Lesson 3</span>
+ <h2>Loop examples to try</h2>
+ <div class="two">
+  <div><h3>Count 1 to 10</h3><div class="code"><textarea spellcheck="false">for (let i = 1; i <= 10; i++) {
+  console.log(i);
+}</textarea></div></div>
+  <div><h3>Count down (reverse)</h3><div class="code"><textarea spellcheck="false">for (let i = 10; i >= 1; i--) {
+  console.log(i);
+}
+console.log("Blast off!");</textarea></div></div>
+  <div><h3>Even numbers (jump by 2)</h3><div class="code"><textarea spellcheck="false">for (let i = 2; i <= 20; i += 2) {
+  console.log(i);
+}</textarea></div></div>
+  <div><h3>Sum of 1 to 100</h3><div class="code"><textarea spellcheck="false">let sum = 0;
+for (let i = 1; i <= 100; i++) {
+  sum += i;   // sum = sum + i
+}
+console.log("Sum =", sum);</textarea></div></div>
+  <div><h3>Multiplication table</h3><div class="code"><textarea spellcheck="false">let num = 5;
+for (let i = 1; i <= 10; i++) {
+  console.log(`${num} x ${i} = ${num * i}`);
+}</textarea></div></div>
+  <div><h3>Factorial (5! = 5 × 4 × 3 × 2 × 1)</h3><div class="code"><textarea spellcheck="false">let n = 5;
+let fact = 1;
+for (let i = 1; i <= n; i++) {
+  fact *= i;
+}
+console.log(`${n}! =`, fact);</textarea></div></div>
+  <div><h3>Every letter of a word</h3><div class="code"><textarea spellcheck="false">let word = "HELLO";
+for (let i = 0; i < word.length; i++) {
+  console.log(i, word[i]);
+}
+// strings start at index 0, so we use i < length</textarea></div></div>
+  <div><h3>Every item in an array</h3><div class="code"><textarea spellcheck="false">let marks = [78, 91, 64, 85];
+let total = 0;
+for (let i = 0; i < marks.length; i++) {
+  total += marks[i];
+}
+console.log("Total:", total);
+console.log("Average:", total / marks.length);</textarea></div></div>
+ </div>
+ <button class="done-btn" data-id="examples">I've got this</button>
+</div></section>
+
+<!-- BREAK CONTINUE -->
+<section class="band lesson" id="breakcontinue"><div class="wrap">
+ <span class="tag">Lesson 4</span>
+ <h2>break and continue</h2>
+ <div class="two">
+  <div class="card"><h3 style="margin-top:0"><code>break</code>: stop the whole loop</h3><p>Jump out of the loop immediately, even if the condition is still true.</p>
+  <div class="code"><textarea spellcheck="false">// Find the first number above 50 that divides by 7
+for (let i = 51; i <= 100; i++) {
+  if (i % 7 === 0) {
+    console.log("Found it:", i);
+    break;   // no need to keep looking
+  }
+}</textarea></div></div>
+  <div class="card"><h3 style="margin-top:0"><code>continue</code>: skip this round</h3><p>Skip the rest of the body for this round only, then carry on with the next one.</p>
+  <div class="code"><textarea spellcheck="false">// Print 1 to 10 but skip 4 (an "unlucky" number)
+for (let i = 1; i <= 10; i++) {
+  if (i === 4) {
+    continue;  // jump straight to i++
+  }
+  console.log(i);
+}</textarea></div></div>
+ </div>
+ <div class="tip"><b>Easy way to remember</b><code>break</code> = leave the party. <code>continue</code> = skip one song, keep dancing.</div>
+ <button class="done-btn" data-id="breakcontinue">I've got this</button>
+</div></section>
+
+<!-- MISTAKES -->
+<section class="band lesson" id="mistakes"><div class="wrap">
+ <span class="tag">Lesson 5</span>
+ <h2>Common loop mistakes (run them!)</h2>
+ <p>Don't worry, this page stops runaway loops for you.</p>
+ <div class="two">
+  <div class="card"><h3 style="margin-top:0">1. Off by one</h3><p>Wanted 1 to 5 but used <code>&lt;</code>, so 5 is missing. Fix: <code>i &lt;= 5</code>.</p>
+  <div class="code"><textarea spellcheck="false">for (let i = 1; i < 5; i++) {
+  console.log(i);
+}</textarea></div></div>
+  <div class="card"><h3 style="margin-top:0">2. Infinite loop</h3><p>The update goes the wrong way (<code>i--</code>), so <code>i &lt;= 5</code> is true forever. Fix: <code>i++</code>.</p>
+  <div class="code"><textarea spellcheck="false">for (let i = 1; i <= 5; i--) {
+  console.log(i);
+}</textarea></div></div>
+  <div class="card"><h3 style="margin-top:0">3. Semicolon after the brackets</h3><p>The <code>;</code> ends the loop with an empty body, so the block runs only once. Fix: remove the <code>;</code>.</p>
+  <div class="code"><textarea spellcheck="false">for (let i = 1; i <= 3; i++); {
+  console.log("Hi");
+}</textarea></div></div>
+  <div class="card"><h3 style="margin-top:0">4. Commas instead of semicolons</h3><p>The three parts must be separated by <code>;</code>. Fix: <code>for (let i = 1; i &lt;= 3; i++)</code>.</p>
+  <div class="code"><textarea spellcheck="false">for (let i = 1, i <= 3, i++) {
+  console.log(i);
+}</textarea></div></div>
+ </div>
+ <button class="done-btn" data-id="mistakes">I've got this</button>
+</div></section>
+
+<!-- NESTED -->
+<section class="band lesson" id="nested"><div class="wrap">
+ <span class="tag">Lesson 6</span>
+ <h2>Nested loops: a loop inside a loop</h2>
+ <p>The <b>outer loop</b> (<code>i</code>) picks the <b>row</b>. For each row, the <b>inner loop</b> (<code>j</code>) runs completely, filling the <b>columns</b>. Like a clock: the minute hand (j) goes all the way round for every single move of the hour hand (i).</p>
+ <div class="code"><textarea spellcheck="false">for (let i = 1; i <= 3; i++) {
+  for (let j = 1; j <= 4; j++) {
+    console.log(`i = ${i}, j = ${j}`);
+  }
+}
+// outer runs 3 times x inner runs 4 times = 12 lines</textarea></div>
+ <div class="card">
+  <h3 style="margin-top:0">Nested loop stepper: watch a pattern being built</h3>
+  <div class="row">
+   <div class="chips" id="nvMode"><button data-m="sq">Square</button><button data-m="tri" class="sel">Right triangle</button><button data-m="inv">Inverted triangle</button></div>
+   <label>n = <input type="number" id="nvN" value="4" min="2" max="6"></label>
+  </div>
+  <div class="two" style="margin-top:14px">
+   <div><div class="codelines" id="nvCode"></div>
+    <div class="vars"><div>i = <b id="nvI">–</b></div><div>j = <b id="nvJ">–</b></div><div>row = <b id="nvRow">""</b></div></div>
+    <div class="msg" id="nvMsg" aria-live="polite">Press Step to begin.</div>
+    <div class="row"><button id="nvStep">Step ▶</button><button class="ghost" id="nvPlay">Play</button><button class="ghost" id="nvReset">Reset</button></div>
+   </div>
+   <div><div class="glab">Grid: row = i, column = j</div><div class="gridviz" id="nvGrid"></div>
+    <div class="glab">Console</div><div class="console" id="nvOut"></div></div>
+  </div>
+ </div>
+ <div class="tip"><b>Why <code>let row = ""</code>?</b><code>console.log</code> always prints a new line. So we build the whole row as a string first, adding one star at a time, and print it once the inner loop finishes.</div>
+ <button class="done-btn" data-id="nested">I've got this</button>
+</div></section>
+
+<!-- SECRET -->
+<section class="band lesson" id="secret"><div class="wrap">
+ <span class="tag">Lesson 7</span>
+ <h2>The 4-step method to crack any pattern</h2>
+ <div class="grid">
+  <div class="card"><b>1. Count the rows</b><p>That's your outer loop: <code>for (let i = 1; i &lt;= n; i++)</code>.</p></div>
+  <div class="card"><b>2. Split each row into parts</b><p>Spaces? Stars? Numbers? Each part gets its own inner loop.</p></div>
+  <div class="card"><b>3. Write a table</b><p>For each row number <code>i</code>, count how many of each part. Find the rule in terms of <code>i</code> and <code>n</code>.</p></div>
+  <div class="card"><b>4. Build and print</b><p>Add each part to <code>row</code>, then <code>console.log(row)</code>.</p></div>
+ </div>
+ <h3>Worked example: pyramid with n = 4</h3>
+ <div class="two">
+  <pre class="pat" id="secPat"></pre>
+  <div class="scroll t"><table><thead><tr><th>Row (i)</th><th style="text-align:right">Spaces</th><th style="text-align:right">Stars</th></tr></thead><tbody id="secTab"></tbody></table>
+   <p class="rule" style="margin-top:0">Spaces = n − i &nbsp;·&nbsp; Stars = i</p></div>
+ </div>
+ <p>Each star is printed as <code>"* "</code> (a star plus a space, 2 characters wide), and each leading space is 1 character. So every missing star shifts the row by half a star, which centres the pyramid.</p>
+ <div class="code"><textarea spellcheck="false">let n = 4;
+for (let i = 1; i <= n; i++) {
+  let row = "";
+  for (let s = 1; s <= n - i; s++) {   // part 1: spaces
+    row += " ";
+  }
+  for (let j = 1; j <= i; j++) {       // part 2: stars
+    row += "* ";
+  }
+  console.log(row);
+}</textarea></div>
+ <button class="done-btn" data-id="secret">I've got this</button>
+</div></section>
+
+<!-- PATTERNS -->
+<section class="band lesson" id="patterns"><div class="wrap">
+ <span class="tag">Lesson 8</span>
+ <h2>Pattern explorer: 14 classic patterns</h2>
+ <p>Pick a pattern, change the size and symbol, read the rule, then study (and edit!) the code.</p>
+ <div class="chips" id="pxList"></div>
+ <div class="row" style="margin-top:14px">
+  <label>Rows n = <input type="number" id="pxN" value="5" min="1" max="9"></label>
+  <label>Symbol <select id="pxC"><option>*</option><option>#</option><option>@</option><option>$</option><option>o</option></select></label>
+ </div>
+ <div class="rule" id="pxRule"></div>
+ <div class="two">
+  <div><div class="glab">Output</div><pre class="pat" id="pxOut"></pre></div>
+  <div><div class="glab">Code</div><div class="code" id="pxCode"><textarea spellcheck="false"></textarea></div></div>
+ </div>
+ <button class="done-btn" data-id="patterns">I've got this</button>
+</div></section>
+
+<!-- CHALLENGES -->
+<section class="band lesson" id="challenges"><div class="wrap">
+ <span class="tag">Lesson 9</span>
+ <h2>Challenges: Jay checks your answer</h2>
+ <p>Write code that prints exactly the target output, then press <b>Run</b>. Spaces at the end of a line don't matter.</p>
+ <div id="chList"></div>
+ <p class="why" id="chScore"></p>
+ <button class="done-btn" data-id="challenges">I've got this</button>
+</div></section>
+
+<!-- QUIZ -->
+<section class="band lesson" id="quiz"><div class="wrap">
+ <span class="tag">Lesson 10</span>
+ <h2>Final boss quiz</h2>
+ <div class="card qz" id="qz"></div>
+ <button class="done-btn" data-id="quiz">I've got this</button>
+</div></section>
+</main>
+
+<footer class="band yel"><div class="wrap">Loops mastered? Try making your own pattern, like a heart, a letter or an arrow!</div></footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- value printer ---------- */
+function show(v,d){
+  d=d||0;const t=typeof v;
+  if(t==='string')return d?"'"+v+"'":v;
+  if(t==='bigint')return v+'n';
+  if(t==='symbol')return v.toString();
+  if(t==='function')return '[Function: '+(v.name||'anonymous')+']';
+  if(v===null)return 'null';
+  if(v===undefined)return 'undefined';
+  if(Array.isArray(v)){const o=[];for(let i=0;i<v.length;i++)o.push(i in v?show(v[i],d+1):'empty');return '[ '+o.join(', ')+' ]';}
+  if(t==='object'){if(d>2)return '{…}';const k=Object.keys(v);return k.length?'{ '+k.map(x=>x+': '+show(v[x],d+1)).join(', ')+' }':'{}';}
+  return String(v);
+}
+function runSync(code){
+  const out=[];const lg=t=>(...a)=>{out.push([t,a.map(x=>show(x)).join(' ')]);if(out.length>3000)throw new Error('More than 3000 lines printed: is this an infinite loop? Check the condition and the update.');};
+  try{new Function('console',code)({log:lg('l'),info:lg('l'),warn:lg('l'),error:lg('e')});}catch(e){out.push(['e',e.name+': '+e.message]);}
+  return out;
+}
+/* run student code in a worker so infinite loops can be stopped */
+const WSRC=show.toString()+';'+runSync.toString()+';self.onmessage=function(e){postMessage(runSync(e.data))};';
+let wurl=null;try{wurl=URL.createObjectURL(new Blob([WSRC],{type:'text/javascript'}));}catch(e){}
+function runCode(code){
+  return new Promise(res=>{
+    let w;try{w=new Worker(wurl);}catch(e){res(runSync(code));return;}
+    const t=setTimeout(()=>{w.terminate();res([['e','Stopped after 2 seconds: this looks like an infinite loop. Check the condition and the update!']]);},2000);
+    w.onmessage=e=>{clearTimeout(t);w.terminate();res(e.data);};
+    w.onerror=e=>{e.preventDefault();clearTimeout(t);w.terminate();res([['e',e.message||'Error']]);};
+    w.postMessage(code);
+  });
+}
+
+/* ---------- code boxes ---------- */
+function fit(ta){ta.rows=Math.max(1,ta.value.split('\n').length);}
+function wire(box,onOut){
+  if(box.dataset.wired)return;box.dataset.wired=1;
+  const ta=$('textarea',box);box._orig=ta.value;fit(ta);
+  ta.addEventListener('input',()=>fit(ta));
+  const bar=document.createElement('div');bar.className='bar';
+  bar.innerHTML='<span class="lab">editable · Ctrl+Enter runs</span><button class="sm">Run ▶</button><button class="sm ghost">Reset</button><button class="sm ghost">Copy</button>';
+  const out=document.createElement('div');out.className='out';out.setAttribute('aria-live','polite');
+  box.append(bar,out);
+  const [r,re,cp]=$$('button',bar);
+  async function go(){
+    r.disabled=true;r.textContent='Running…';
+    const res=await runCode(ta.value);
+    r.disabled=false;r.textContent='Run ▶';
+    out.innerHTML='';
+    if(!res.length)res.push(['d','(ran fine, nothing was printed)']);
+    for(const [t,s] of res){const d=document.createElement('div');if(t!=='l')d.className=t;d.textContent=t==='e'?'✖ '+s:s;out.append(d);}
+    out.classList.add('on');
+    if(onOut)onOut(res);
+  }
+  r.onclick=go;
+  re.onclick=()=>{ta.value=box._orig;fit(ta);out.classList.remove('on');};
+  ta.addEventListener('keydown',e=>{
+    if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end');fit(ta);}
+    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();go();}
+  });
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);cp.textContent='Copied!';}catch(e){ta.select();cp.textContent='Selected: press Ctrl+C';}setTimeout(()=>cp.textContent='Copy',1600);};
+}
+
+/* ---------- confetti + progress ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confetti(n){
+  if(reduce)return;const c=$('#confetti'),cols=['#f7df1e','#ff5470','#3d6bff','#169a52','#17171b'];
+  for(let i=0;i<n;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'vw';p.style.background=cols[i%5];p.style.animationDelay=Math.random()*.5+'s';p.style.animationDuration=1.2+Math.random()+'s';c.append(p);setTimeout(()=>p.remove(),3000);}
+}
+let done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem('jsloops')||'[]'));}catch(e){}
+const doneBtns=$$('.done-btn'),total=doneBtns.length;
+function paint(){
+  for(const b of doneBtns){const g=done.has(b.dataset.id);b.classList.toggle('got',g);b.textContent=g?'Done! (tap to undo)':"I've got this";}
+  for(const a of $$('#navlinks a'))a.classList.toggle('done',done.has(a.hash.slice(1)));
+  const pct=Math.round(done.size/total*100);$('#xpfill').style.width=pct+'%';$('#xpbar').setAttribute('aria-valuenow',pct);
+  $('#xptext').textContent=done.size===total?`All ${total} lessons done. Loop legend!`:`${done.size} of ${total} lessons done. Tap "I've got this" at the end of each one.`;
+}
+for(const b of doneBtns)b.onclick=()=>{
+  const id=b.dataset.id;if(done.has(id))done.delete(id);else{done.add(id);confetti(done.size===total?160:40);}
+  try{localStorage.setItem('jsloops',JSON.stringify([...done]));}catch(e){}
+  paint();
+};
+paint();
+
+/* ---------- patterns ---------- */
+const T=(body,pre)=>(n,c)=>`let n = ${n};
+${pre||''}for (let i = 1; i <= n; i++) {
+  let row = "";
+${body(c)}
+  console.log(row);
+}`;
+const stars=(lim,c)=>`  for (let j = 1; j <= ${lim}; j++) {
+    row += "${c} ";
+  }`;
+const spaces=(lim,w)=>`  for (let s = 1; s <= ${lim}; s++) {
+    row += "${w}";
+  }`;
+const P=[
+ {id:'square',name:'Square',rule:'Every row has n symbols. Inner loop: j <= n',code:T(c=>stars('n',c))},
+ {id:'tri',name:'Right triangle',rule:'Row i has i symbols. Inner loop: j <= i',code:T(c=>stars('i',c))},
+ {id:'inv',name:'Inverted triangle',rule:'Row i has n − i + 1 symbols (5, 4, 3, 2, 1)',code:T(c=>stars('n - i + 1',c))},
+ {id:'right',name:'Right-aligned triangle',rule:'Row i: n − i blanks (2 characters each, same width as "* "), then i symbols',code:T(c=>spaces('n - i','  ')+'\n'+stars('i',c))},
+ {id:'pyr',name:'Pyramid',rule:'Row i: n − i single spaces, then i symbols. Half-width spaces centre it',code:T(c=>spaces('n - i',' ')+'\n'+stars('i',c))},
+ {id:'ipyr',name:'Inverted pyramid',rule:'Row i: i − 1 spaces, then n − i + 1 symbols',code:T(c=>spaces('i - 1',' ')+'\n'+stars('n - i + 1',c))},
+ {id:'dia',name:'Diamond',rule:'A pyramid of n rows, then an upside-down pyramid of n − 1 rows (second loop counts down)',code:(n,c)=>`let n = ${n};
+// top half: a normal pyramid
+for (let i = 1; i <= n; i++) {
+  let row = "";
+  for (let s = 1; s <= n - i; s++) row += " ";
+  for (let j = 1; j <= i; j++) row += "${c} ";
+  console.log(row);
+}
+// bottom half: count i back down
+for (let i = n - 1; i >= 1; i--) {
+  let row = "";
+  for (let s = 1; s <= n - i; s++) row += " ";
+  for (let j = 1; j <= i; j++) row += "${c} ";
+  console.log(row);
+}`},
+ {id:'hollow',name:'Hollow square',rule:'Print the symbol only on the edges: first or last row (i is 1 or n), or first or last column (j is 1 or n). Otherwise print blanks',code:T(c=>`  for (let j = 1; j <= n; j++) {
+    if (i === 1 || i === n || j === 1 || j === n) {
+      row += "${c} ";
+    } else {
+      row += "  ";
+    }
+  }`)},
+ {id:'num',name:'Number triangle',rule:'Row i prints 1 to i. Print j (the column number)',code:T(()=>`  for (let j = 1; j <= i; j++) {
+    row += j + " ";
+  }`)},
+ {id:'rep',name:'Repeated numbers',rule:'Row i prints the number i, i times. Print i (the row number)',code:T(()=>`  for (let j = 1; j <= i; j++) {
+    row += i + " ";
+  }`)},
+ {id:'floyd',name:"Floyd's triangle",rule:'Row i has i numbers. A counter made outside both loops keeps counting up: 1, 2 3, 4 5 6…',code:T(()=>`  for (let j = 1; j <= i; j++) {
+    row += num + " ";
+    num++;
+  }`,'let num = 1;\n')},
+ {id:'alpha',name:'Alphabet triangle',rule:'Row i prints the letters A to the i-th letter. 65 is the character code for "A", so 64 + j gives A, B, C…',code:T(()=>`  for (let j = 1; j <= i; j++) {
+    row += String.fromCharCode(64 + j) + " ";
+  }`)},
+ {id:'bin',name:'0-1 triangle',rule:'Row i has i digits. (i + j + 1) % 2 gives 1 when i + j is even, otherwise 0',code:T(()=>`  for (let j = 1; j <= i; j++) {
+    row += (i + j + 1) % 2 + " ";
+  }`)},
+ {id:'pal',name:'Number pyramid',rule:'Row i: n − i blanks, count up 1 to i, then back down to 1 (e.g. 1 2 3 2 1)',code:T(()=>`  for (let s = 1; s <= n - i; s++) {
+    row += "  ";
+  }
+  for (let j = 1; j <= i; j++) {      // count up
+    row += j + " ";
+  }
+  for (let j = i - 1; j >= 1; j--) {  // count down
+    row += j + " ";
+  }`)}
+];
+const patText=code=>runSync(code).map(x=>x[1]).join('\n');
+
+/* hero pyramid */
+function hero(){const n=+$('#heroN').value;$('#heroNv').textContent=n;$('#heroPat').textContent=patText(P[4].code(n,'*'));}
+$('#heroN').oninput=hero;hero();
+
+/* secret table */
+$('#secPat').textContent=patText(P[4].code(4,'*'));
+$('#secTab').innerHTML=[1,2,3,4].map(i=>`<tr><td>${i}</td><td class="n">${4-i}</td><td class="n">${i}</td></tr>`).join('');
+
+/* explorer */
+let pxSel=1;
+$('#pxList').innerHTML=P.map((p,i)=>`<button data-i="${i}">${esc(p.name)}</button>`).join('');
+const pxBox=$('#pxCode');wire(pxBox);
+function px(){
+  let n=Math.min(9,Math.max(1,parseInt($('#pxN').value)||1));
+  const p=P[pxSel],code=p.code(n,$('#pxC').value);
+  $$('#pxList button').forEach((b,i)=>b.classList.toggle('sel',i===pxSel));
+  $('#pxRule').textContent=p.rule;
+  $('#pxOut').textContent=patText(code);
+  const ta=$('textarea',pxBox);ta.value=code;pxBox._orig=code;fit(ta);$('.out',pxBox).classList.remove('on');
+}
+$('#pxList').onclick=e=>{const b=e.target.closest('button');if(!b)return;pxSel=+b.dataset.i;px();};
+$('#pxN').oninput=px;$('#pxC').onchange=px;px();
+
+/* ---------- single loop stepper ---------- */
+let ls={steps:[],k:-1,timer:null};
+function lsBuild(){
+  const a=parseInt($('#s1').value)||0,b=parseInt($('#s2').value)||0,st=+$('#s3').value;
+  const op=st>0?'<=':'>=',upd=st===1?'i++':st===-1?'i--':st>0?'i += '+st:'i -= '+(-st);
+  $('#lsCode').innerHTML=`for (<span data-k="init">let i = ${a}</span>; <span data-k="check">i ${op} ${b}</span>; <span data-k="update">${upd}</span>) {\n  <span data-k="body">console.log(i);</span>\n}`;
+  const S=[];let i=a,r=0;
+  S.push({k:'init',i,r,msg:`Start: create i and set it to ${a}. This happens only once.`});
+  for(let g=0;g<40;g++){
+    const ok=st>0?i<=b:i>=b;
+    S.push({k:'check',i,r,msg:`Check: is ${i} ${op} ${b}? ${ok?'Yes ✔ so run the body.':'No ✖ so the loop ends. Done!'}`,end:!ok});
+    if(!ok)break;
+    r++;S.push({k:'body',i,r,msg:`Do: print ${i}.`,print:i});
+    const ni=i+st;S.push({k:'update',i:ni,r,msg:`Update: ${upd} so i goes from ${i} to ${ni}.`});i=ni;
+    if(g===39)S.push({k:'check',i,r,msg:'Stopping the demo after 40 rounds: this loop would go on for a long time!',end:true});
+  }
+  ls.steps=S;ls.k=-1;lsRender();
+}
+function lsRender(){
+  const s=ls.steps[ls.k];
+  $$('#lsCode span, #lsCycle .st').forEach(x=>x.classList.toggle('on',!!s&&x.dataset.k===s.k));
+  $('#lsI').textContent=s?s.i:'–';$('#lsR').textContent=s?s.r:0;
+  $('#lsMsg').textContent=s?s.msg:'Press Step to begin.';
+  $('#lsOut').textContent=ls.steps.slice(0,ls.k+1).filter(x=>'print' in x).map(x=>x.print).join('\n');
+  const end=ls.k>=ls.steps.length-1;$('#lsStep').disabled=end;
+  if(end)lsStop();
+}
+function lsStop(){clearInterval(ls.timer);ls.timer=null;$('#lsPlay').textContent='Play';}
+$('#lsStep').onclick=()=>{ls.k++;lsRender();};
+$('#lsPlay').onclick=()=>{if(ls.timer){lsStop();return;}if(ls.k>=ls.steps.length-1)ls.k=-1;$('#lsPlay').textContent='Pause';ls.timer=setInterval(()=>{ls.k++;lsRender();},700);};
+$('#lsReset').onclick=()=>{lsStop();ls.k=-1;lsRender();};
+['#s1','#s2','#s3'].forEach(s=>$(s).onchange=()=>{lsStop();lsBuild();});
+lsBuild();
+
+/* ---------- nested loop stepper ---------- */
+const NV={sq:['n',(i,n)=>n],tri:['i',(i)=>i],inv:['n - i + 1',(i,n)=>n-i+1]};
+let nv={m:'tri',steps:[],k:-1,timer:null,n:4};
+function nvBuild(){
+  const n=nv.n=Math.min(6,Math.max(2,parseInt($('#nvN').value)||4));const [le,lf]=NV[nv.m];
+  const lines=[`let n = ${n};`,'for (let i = 1; i <= n; i++) {','  let row = "";',`  for (let j = 1; j <= ${le}; j++) {`,'    row += "* ";','  }','  console.log(row);','}'];
+  $('#nvCode').innerHTML=lines.map(l=>`<div>${esc(l)}</div>`).join('');
+  const S=[];
+  for(let i=1;i<=n;i++){
+    S.push({l:1,i,msg:`Outer loop: i = ${i}. Is ${i} <= ${n}? Yes, start row ${i}.`});
+    let row='';S.push({l:2,i,row,msg:'Start with an empty row string.'});
+    const lim=lf(i,n);
+    for(let j=1;j<=lim;j++){
+      S.push({l:3,i,j,row,msg:`Inner loop: j = ${j}. Is ${j} <= ${le}${le==='n'||le==='i'?'':' ('+lim+')'}? Yes.`});
+      row+='* ';S.push({l:4,i,j,row,fill:[i,j],msg:`Add a star at row ${i}, column ${j}.`});
+    }
+    S.push({l:3,i,j:lim+1,row,msg:`j = ${lim+1}. Is ${lim+1} <= ${lim}? No, so the inner loop ends.`});
+    S.push({l:6,i,row,print:row,msg:`Print row ${i}, then go back to the outer loop.`});
+  }
+  S.push({l:1,i:n+1,msg:`i = ${n+1}. Is ${n+1} <= ${n}? No. The pattern is finished!`});
+  nv.steps=S;nv.k=-1;
+  $('#nvGrid').style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
+  $('#nvGrid').innerHTML=Array.from({length:n*n},(_,x)=>`<i data-r="${Math.floor(x/n)+1}" data-c="${x%n+1}"></i>`).join('');
+  nvRender();
+}
+function nvRender(){
+  const s=nv.steps[nv.k];
+  $$('#nvCode div').forEach((d,i)=>d.classList.toggle('on',!!s&&i===s.l));
+  $('#nvI').textContent=s?s.i:'–';$('#nvJ').textContent=s&&s.j?s.j:'–';$('#nvRow').textContent=s&&s.row!==undefined?JSON.stringify(s.row):'""';
+  $('#nvMsg').textContent=s?s.msg:'Press Step to begin.';
+  const done=nv.steps.slice(0,nv.k+1),fills=new Set(done.filter(x=>x.fill).map(x=>x.fill.join(',')));
+  $$('#nvGrid i').forEach(c=>{const key=c.dataset.r+','+c.dataset.c,f=fills.has(key);c.classList.toggle('f',f);c.textContent=f?'*':'';c.classList.toggle('cur',!!(s&&s.fill&&s.fill.join(',')===key));});
+  $('#nvOut').textContent=done.filter(x=>'print' in x).map(x=>x.print).join('\n');
+  const end=nv.k>=nv.steps.length-1;$('#nvStep').disabled=end;if(end)nvStop();
+}
+function nvStop(){clearInterval(nv.timer);nv.timer=null;$('#nvPlay').textContent='Play';}
+$('#nvStep').onclick=()=>{nv.k++;nvRender();};
+$('#nvPlay').onclick=()=>{if(nv.timer){nvStop();return;}if(nv.k>=nv.steps.length-1)nv.k=-1;$('#nvPlay').textContent='Pause';nv.timer=setInterval(()=>{nv.k++;nvRender();},450);};
+$('#nvReset').onclick=()=>{nvStop();nv.k=-1;nvRender();};
+$('#nvMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;nv.m=b.dataset.m;$$('#nvMode button').forEach(x=>x.classList.toggle('sel',x===b));nvStop();nvBuild();};
+$('#nvN').onchange=()=>{nvStop();nvBuild();};
+nvBuild();
+
+/* ---------- challenges ---------- */
+const CH=[
+ ['Count 1 to 10','Print the numbers 1 to 10, one per line.',`for (let i = 1; i <= 10; i++) {
+  console.log(i);
+}`,'Start at 1, go while i <= 10, add 1 each time.'],
+ ['Table of 7','Print the 7 times table from 7 x 1 to 7 x 10.',`for (let i = 1; i <= 10; i++) {
+  console.log(\`7 x \${i} = \${7 * i}\`);
+}`,'Use a template literal: `7 x ${i} = ${7 * i}`'],
+ ['Odd numbers','Print the odd numbers from 1 to 15.',`for (let i = 1; i <= 15; i += 2) {
+  console.log(i);
+}`,'Start at 1 and jump by 2 (i += 2).'],
+ ['Right triangle (n = 4)','Each star is "* " (star + space).',P[1].code(4,'*'),'Outer loop for rows, inner loop j <= i.'],
+ ['Number triangle (n = 5)','Print 1, then 1 2, then 1 2 3…',P[8].code(5),'Inner loop adds j + " " to the row.'],
+ ['Inverted triangle (n = 5)','Start with 5 stars and lose one each row.',P[2].code(5,'*'),'Inner loop: j <= n - i + 1.'],
+ ['Pyramid (n = 4)','Centre the stars using single spaces in front.',P[4].code(4,'*'),'Two inner loops: n - i spaces, then i stars.'],
+ ['Hollow square (n = 5)','Stars on the border only.',P[7].code(5,'*'),'Use if: i === 1 || i === n || j === 1 || j === n'],
+];
+const norm=s=>s.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n+$/,'');
+const solved=new Set();
+$('#chList').innerHTML=CH.map(([t,d],i)=>`<div class="card"><h3 style="margin-top:0">${i+1}. ${esc(t)}</h3><p>${esc(d)}</p>
+ <div class="two"><div><div class="glab">Target output</div><pre class="pat">${esc(patText(CH[i][2]))}</pre></div>
+ <div><div class="glab">Your code</div><div class="code ch" data-i="${i}"><textarea spellcheck="false">// write your loop here\n</textarea></div><div class="ch-status" id="chs${i}" aria-live="polite"></div></div></div>
+ <details><summary>Hint</summary><p>${esc(CH[i][3])}</p></details>
+ <details><summary>Show a solution</summary><div class="code sol"><textarea spellcheck="false">${esc(CH[i][2])}</textarea></div></details></div>`).join('');
+function chScore(){$('#chScore').textContent=`Challenges solved: ${solved.size} of ${CH.length}`;}
+for(const box of $$('#chList .code.ch')){
+  const i=+box.dataset.i,want=norm(patText(CH[i][2]));
+  wire(box,res=>{
+    const got=norm(res.filter(x=>x[0]==='l').map(x=>x[1]).join('\n')),st=$('#chs'+i);
+    if(res.some(x=>x[0]==='e')){st.innerHTML='<span class="no">✖ Your code has an error. Read the red message above.</span>';return;}
+    if(got===want){st.innerHTML='<span class="ok">✔ Perfect match! Challenge solved.</span>';if(!solved.has(i)){solved.add(i);confetti(solved.size===CH.length?160:40);}}
+    else{const g=got.split('\n'),w=want.split('\n');let k=0;while(k<w.length&&g[k]===w[k])k++;
+      st.innerHTML=`<span class="no">✖ Not yet.</span> Line ${k+1} should be <code>${esc(w[k]===undefined?'(nothing more)':w[k]||'(empty)')}</code> but you printed <code>${esc(g[k]===undefined?'(nothing)':g[k]||'(empty)')}</code>.`;}
+    chScore();
+  });
+}
+$$('#chList .code.sol').forEach(b=>wire(b));
+chScore();
+
+/* wire every remaining static code box */
+$$('.code').forEach(b=>wire(b));
+
+/* ---------- quiz ---------- */
+const QZ=[
+ ['How many times does this loop run?','for (let i = 0; i < 5; i++) { }',['4','5','6','Forever'],1,'i takes the values 0, 1, 2, 3, 4: that\'s 5 rounds.'],
+ ['What does this print?','for (let i = 1; i <= 3; i++) {\n  console.log(i * 2);\n}',['1 2 3','2 4 6','2 3 4','6'],1,'i is 1, 2, 3, so i * 2 is 2, 4, 6.'],
+ ['Which part of a for loop runs only once?','for (A; B; C) { D }',['A: the start','B: the check','C: the update','D: the body'],0,'Initialisation runs once at the very start. The check runs before every round.'],
+ ['What does this print?','for (let i = 10; i > 0; i -= 3) {\n  console.log(i);\n}',['10 7 4 1','10 7 4','9 6 3','10 7 4 1 -2'],0,'10, 7, 4, 1. Next would be -2, but -2 > 0 is false.'],
+ ['The outer loop runs 3 times and the inner loop runs 4 times. How many times does the inner body run in total?','',['7','4','12','3'],2,'For each of the 3 outer rounds, the inner loop runs 4 times: 3 × 4 = 12.'],
+ ['In a right triangle pattern, what is the inner loop condition?','',['j <= n','j <= i','j < 1','i <= j'],1,'Row 1 has 1 star, row 2 has 2… so row i has i stars: j <= i.'],
+ ['What does break do?','',['Skips one round','Ends the loop completely','Restarts the loop','Pauses for a second'],1,'break exits the loop immediately. continue only skips the current round.'],
+ ['What is printed?','for (let i = 1; i <= 5; i++) {\n  if (i === 3) continue;\n  console.log(i);\n}',['1 2','1 2 4 5','1 2 3 4 5','3'],1,'continue skips the console.log only when i is 3.'],
+ ['Why do we build a row string before printing in patterns?','',['Strings are faster','console.log always starts a new line','Loops can\'t print numbers','It is required by JavaScript'],1,'Each console.log prints on a new line, so we collect a whole row first and print it once.'],
+ ['For a pyramid with n = 5, how many spaces come before the stars on row 2?','',['2','3','5','1'],1,'Spaces = n − i = 5 − 2 = 3.']
+];
+let qi=0,qs=0;
+function qRender(){
+  const box=$('#qz');
+  if(qi>=QZ.length){box.innerHTML=`<h3 style="margin-top:0">You scored ${qs} / ${QZ.length}</h3><p>${qs===QZ.length?'Perfect! You are a loop legend.':qs>=7?'Great job! Review the ones you missed.':'Good start. Play with the steppers above and try again.'}</p><button id="qagain">Play again</button>`;$('#qagain').onclick=()=>{qi=0;qs=0;qRender();};if(qs===QZ.length)confetti(160);return;}
+  const [q,code,opts]=QZ[qi];
+  box.innerHTML=`<p class="why" style="margin-top:0">Question ${qi+1} of ${QZ.length} · Score ${qs}</p><h3 style="margin-top:0">${esc(q)}</h3>${code?`<pre>${esc(code)}</pre>`:''}<div class="opts">${opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div><p class="why" id="qexp"></p>`;
+}
+$('#qz').addEventListener('click',e=>{
+  const b=e.target.closest('.opts button');if(!b||b.disabled)return;
+  const ans=QZ[qi][3],exp=QZ[qi][4],pick=+b.dataset.i;
+  $$('#qz .opts button').forEach((x,i)=>{x.disabled=true;if(i===ans)x.classList.add('right');else if(i===pick)x.classList.add('wrong');});
+  if(pick===ans)qs++;
+  $('#qexp').textContent=(pick===ans?'Correct! ':'Not quite. ')+exp;
+  const n=document.createElement('button');n.textContent=qi===QZ.length-1?'See my score':'Next question';n.style.marginTop='10px';n.onclick=()=>{qi++;qRender();};$('#qz').append(n);
+});
+qRender();
+}
+</script>
+</body>
+</html>
