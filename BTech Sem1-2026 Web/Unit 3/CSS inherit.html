@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSS inherit</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: same cheerful classroom notebook as the JS Day 1 page, one quick card
+   IDEA: a family tree: styles pass from parent to child
+   PICTURE: a live parent box whose child copies (or ignores) its styles as you toggle
+   COLOUR and TYPE: CSS blue field, ink black, JS-yellow highlights; Baloo 2 / Nunito / JetBrains Mono
+   LAYOUT: one column, max 760px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131317);--ink:light-dark(#17171b,#f2f1ec);--mut:light-dark(#5a5a66,#a9a9b3);--b:#2965f1;--y:#f7df1e;--yt:light-dark(#fff7b8,#2a2711);--card:light-dark(#fff,#1c1c22);--line:light-dark(#17171b,#43434d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--b);color:#fff;padding:clamp(28px,5vw,52px) max(5vw,16px)}
+.wrap{max-width:760px;margin:0 auto}
+h1{font:800 clamp(34px,6vw,50px)/1.05 "Baloo 2",sans-serif;margin:0 0 8px}
+h2{font:800 24px/1.1 "Baloo 2",sans-serif;margin:26px 0 8px}
+p{margin:.4em 0 .8em}
+main{padding:8px max(5vw,16px) 48px}
+code{font:500 .88em "JetBrains Mono",monospace;background:var(--yt);padding:1px 6px;border-radius:6px}
+pre{background:#1a1a21;color:#f4f1d8;font:14.5px/1.6 "JetBrains Mono",monospace;padding:14px 16px;border-radius:14px;border:2.5px solid var(--line);box-shadow:4px 4px 0 var(--line);overflow-x:auto;margin:12px 0}
+.demo{border:2.5px solid var(--line);border-radius:16px;box-shadow:4px 4px 0 var(--line);background:var(--card);padding:16px;margin:12px 0}
+.parent{color:#d6336c;font-weight:800;border:3px dashed #d6336c;padding:14px;border-radius:12px}
+.child{border:3px solid var(--line);padding:10px 12px;border-radius:10px;margin-top:8px;color:var(--ink);font-weight:400}
+.child.inh{color:inherit;font-weight:inherit;border:inherit}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+button{font:800 15px Nunito,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2.5px solid #17171b;background:var(--y);color:#17171b;cursor:pointer;box-shadow:3px 3px 0 #17171b}
+button[aria-pressed=false]{background:#fff}
+button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.cols div{border:2.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+.cols b{font:800 18px "Baloo 2",sans-serif}
+ul{margin:6px 0 0;padding-left:20px}
+table{border-collapse:collapse;width:100%;background:var(--card);border:2.5px solid var(--line);border-radius:14px;overflow:hidden;font-size:15.5px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1.5px solid light-dark(#e3e3dc,#33333b)}
+th{background:var(--y);color:#17171b}
+@media(max-width:560px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <h1>CSS <code style="background:#fff3;color:#fff">inherit</code></h1>
+ <p>Children copy some styles from their parent automatically. <code style="background:#fff3;color:#fff">inherit</code> lets you copy any style on purpose.</p>
+</div></header>
+<main><div class="wrap">
+
+ <h2>1. Inheritance happens by itself</h2>
+ <p>Set a text style on a parent, and every element inside it gets that style too.</p>
+<pre>body { color: navy; font-family: Arial; }
+/* every p, span, li inside body is now navy Arial */</pre>
+
+ <div class="cols">
+  <div><b>Inherited by default</b><ul><li>color</li><li>font-family, font-size, font-weight</li><li>line-height, text-align</li><li>letter-spacing, visibility, cursor</li><li>list-style</li></ul></div>
+  <div><b>Not inherited</b><ul><li>margin, padding</li><li>border</li><li>background</li><li>width, height</li><li>display, position</li></ul></div>
+ </div>
+ <p style="color:var(--mut);font-size:15.5px">Rule of thumb: <b>text</b> styles pass down; <b>box</b> styles don't.</p>
+
+ <h2>2. Force it with <code>inherit</code></h2>
+ <p>Use <code>inherit</code> to make a child take its parent's value, even for a property that normally doesn't pass down, or that some other rule changed.</p>
+<pre>.parent { color: crimson; border: 3px dashed crimson; }
+.child  { color: inherit; border: inherit; }</pre>
+
+ <div class="demo">
+  <div class="row"><button id="t" aria-pressed="false">Child uses inherit: OFF</button></div>
+  <div class="parent">I'm the parent: pink, bold, dashed border
+   <div class="child" id="c">I'm the child</div>
+  </div>
+ </div>
+
+ <h2>3. Its cousins</h2>
+ <table>
+  <tr><th>Keyword</th><th>Means</th></tr>
+  <tr><td><code>inherit</code></td><td>Copy the parent's value</td></tr>
+  <tr><td><code>initial</code></td><td>Use CSS's built-in default (e.g. <code>color</code> → black)</td></tr>
+  <tr><td><code>unset</code></td><td>Act like <code>inherit</code> for text styles, <code>initial</code> for the rest</td></tr>
+ </table>
+
+ <h2>Common real use</h2>
+ <p>Buttons and inputs don't inherit fonts by default, so they look different from your page. One line fixes it:</p>
+<pre>button, input, select, textarea { font: inherit; color: inherit; }</pre>
+</div></main>
+<script>
+{
+const b=document.getElementById('t'),c=document.getElementById('c');
+b.onclick=()=>{const on=c.classList.toggle('inh');b.setAttribute('aria-pressed',on);b.textContent='Child uses inherit: '+(on?'ON':'OFF');c.textContent=on?"I'm the child: now I copy pink, bold and the border!":"I'm the child";};
+}
+</script>
+</body>
+</html>
