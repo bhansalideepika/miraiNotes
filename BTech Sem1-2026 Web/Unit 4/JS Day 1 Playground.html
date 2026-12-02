@@ -19,6 +19,7 @@
 --pink:#ff5470;--blue:#3d6bff;--ok:#169a52;--bad:#e5484d;--code:#1a1a21;--soft:light-dark(#f4f4f1,#202027)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+*,textarea,input,select,button{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0,"dlig" 0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -1008,10 +1009,10 @@ $('#lx').onclick=()=>{LX=!LX;logic()};$('#ly').onclick=()=>{LY=!LY;logic()};logi
 
 /* ---------- tell me the output ---------- */
 const OQ=[
- {t:'Task 1',s:'',l:[['5==5',''],['5!=5',''],['6=="6"','"6" is converted to 6 before comparing.'],['6!==7','6 and 7 are different, so "not strictly equal" is true.'],['"a"=="a"',''],['"a"!="a"','']]},
- {t:'Task 2',s:'var geek = 5;\nvar a = "Mirai";\nvar b = geek;',l:[['a==b','"Mirai" becomes NaN, and NaN equals nothing.'],['a!=b',''],['a===b','Different types (string vs number).'],['a!==b','']]},
- {t:'Task 3',s:'var ram = "web development";',l:[['5==5',''],['5===5',''],['"mirai"=="mirai"',''],['5=="5"','"5" is converted to 5.'],['ram == "ram"','ram holds "web development", not the text "ram".'],['5=="ram"','"ram" becomes NaN.']]},
- {t:'Task 4',s:'var a = 5;\nvar b = 6;\nvar c = "6";\nvar d = -2;\nvar e = "m";',l:[['b==c','"6" becomes 6.'],['b===c','number vs string.'],['a>=c','"6" becomes 6, and 5 >= 6 is false.'],['d<=a','-2 <= 5.']]}
+ {t:'Task 1',s:'',l:[['5 == 5',''],['5 != 5',''],['6 == "6"','"6" is converted to 6 before comparing.'],['6 !== 7','6 and 7 are different, so "not strictly equal" is true.'],['"a" == "a"',''],['"a" != "a"','']]},
+ {t:'Task 2',s:'var geek = 5;\nvar a = "Mirai";\nvar b = geek;',l:[['a == b','"Mirai" becomes NaN, and NaN equals nothing.'],['a != b',''],['a === b','Different types (string vs number).'],['a !== b','']]},
+ {t:'Task 3',s:'var ram = "web development";',l:[['5 == 5',''],['5 === 5',''],['"mirai" == "mirai"',''],['5 == "5"','"5" is converted to 5.'],['ram == "ram"','ram holds "web development", not the text "ram".'],['5 == "ram"','"ram" becomes NaN.']]},
+ {t:'Task 4',s:'var a = 5;\nvar b = 6;\nvar c = "6";\nvar d = -2;\nvar e = "m";',l:[['b == c','"6" becomes 6.'],['b === c','number vs string.'],['a >= c','"6" becomes 6, and 5 >= 6 is false.'],['d <= a','-2 <= 5.']]}
 ];
 let oqScore=0,oqTotal=0;
 $('#outq').innerHTML=OQ.map((q,qi)=>`<div class="card"><h3 style="margin-top:0">${q.t}</h3>${q.s?`<pre style="margin:0 0 8px;font:14px/1.5 JetBrains Mono,monospace">${esc(q.s)}</pre>`:''}${q.l.map(([ex,n],li)=>{oqTotal++;return `<div class="ql" data-q="${qi}" data-l="${li}"><code>console.log(${esc(ex)})</code><span class="row"><button class="sm" data-g="true">true</button><button class="sm pink" data-g="false">false</button></span><span class="ans"></span><span class="note">${esc(n)}</span></div>`}).join('')}</div>`).join('')+`<p class="why" id="oqs"></p>`;
@@ -1072,7 +1073,7 @@ $('#cvin').oninput=conv;conv();
 /* ---------- ES5 vs ES6 ---------- */
 const ES=[
  ['Variables','<code>var</code> only: function-scoped, can be redeclared','<code>let</code> and <code>const</code>: block-scoped, safer'],
- ['Functions','<code>function add(a,b){ return a+b }</code>','Arrow functions <code>const add = (a,b) =&gt; a+b</code>'],
+ ['Functions','<code>function add(a, b) { return a + b }</code>','Arrow functions <code>const add = (a, b) =&gt; a + b</code>'],
  ['Strings','Glue with <code>+</code>: <code>"Hi " + name</code>','Template literals <code>`Hi ${name}`</code>, multi-line too'],
  ['Default values','<code>b = b || 1</code> inside the function','<code>function f(a, b = 1)</code>'],
  ['Unpacking values','<code>var x = obj.x; var y = obj.y</code>','Destructuring <code>const {x, y} = obj</code>'],
