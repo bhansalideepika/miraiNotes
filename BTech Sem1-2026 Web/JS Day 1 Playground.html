@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JS Day 1 Playground</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a cheerful classroom notebook — encouraging, quick, never babyish
+   IDEA: a sticker-covered JS workbook where every code snippet is a live toy you can run
+   PICTURE: "Jay", a yellow JS-block mascot, next to a real working console in the hero
+   COLOUR and TYPE: JS yellow fields + ink black, coral accent, blue for ES6; Baloo 2 / Nunito / JetBrains Mono
+   LAYOUT: sticky lesson strip, stacked sticker cards with offset shadows, 2-col where it helps, 1-col under 700px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#131317);--ink:light-dark(#17171b,#f2f1ec);--mut:light-dark(#5a5a66,#a9a9b3);
+--y:#f7df1e;--yt:light-dark(#fff7b8,#2a2711);--card:light-dark(#ffffff,#1c1c22);--line:light-dark(#17171b,#43434d);
+--pink:#ff5470;--blue:#3d6bff;--ok:#169a52;--bad:#e5484d;--code:#1a1a21;--soft:light-dark(#f4f4f1,#202027)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(38px,6vw,60px);font-weight:800}
+h2{font-size:clamp(30px,4vw,44px);font-weight:800}
+h3{font-size:22px;font-weight:800;margin-top:1.2em}
+p{margin:.5em 0 .9em;max-width:70ch}
+a{color:inherit;text-decoration-color:var(--pink);text-decoration-thickness:2px;text-underline-offset:3px}
+code{font-family:"JetBrains Mono",monospace;font-size:.88em;background:var(--yt);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.yel{background:var(--y);color:#17171b}
+.yel code{background:#fff6}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.quote{font-weight:800;font-size:19px;border-left:6px solid #17171b;padding-left:14px;margin:14px 0}
+.quote small{display:block;font-weight:700;opacity:.75}
+.xp{margin-top:18px;background:#17171b;border-radius:99px;padding:5px;max-width:460px}
+.xp div{height:16px;border-radius:99px;background:var(--pink);width:0;transition:width .6s}
+.xpl{font-weight:800;font-size:15px;margin-top:6px}
+.stage{position:relative;display:grid;gap:14px}
+.jay{display:flex;gap:12px;align-items:flex-end}
+.jay svg{width:118px;height:118px;flex:none;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
+.bub{background:#fff;color:#17171b;border:3px solid #17171b;border-radius:18px 18px 18px 4px;padding:10px 14px;font-weight:800;box-shadow:4px 4px 0 #17171b}
+/* nav */
+nav.strip{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:3px solid var(--line)}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:thin}
+.scroll a{flex:none;text-decoration:none;font-weight:800;font-size:14px;padding:7px 12px;border-radius:99px;border:2px solid var(--line);white-space:nowrap}
+.scroll a.done{background:var(--y);color:#17171b}
+.scroll a.done::after{content:" ✓"}
+@media(max-width:900px){nav.strip{position:static}}
+/* cards */
+.lesson{border-top:3px solid var(--line)}
+.lesson:nth-of-type(even){background:var(--soft)}
+.tag{display:inline-block;font-weight:800;font-size:14px;background:var(--pink);color:#fff;border-radius:99px;padding:2px 12px;margin-bottom:10px}
+.card{background:var(--card);border:2.5px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:5px 5px 0 var(--line);margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.grid .card{margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.tip,.fix{border-radius:16px;padding:12px 16px 12px 64px;margin:16px 0;position:relative;border:2.5px solid var(--line);font-size:16px}
+.tip{background:var(--yt)}
+.fix{background:light-dark(#ffe7ec,#33191f)}
+.tip::before,.fix::before{position:absolute;left:12px;top:10px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-family:"Baloo 2";border:2.5px solid #17171b}
+.tip::before{content:"J";background:var(--y);color:#17171b}
+.fix::before{content:"!";background:var(--pink);color:#fff}
+.tip b:first-child,.fix b:first-child{display:block}
+ul.tick{padding-left:0;list-style:none}
+ul.tick li{padding-left:28px;position:relative;margin:6px 0}
+ul.tick li::before{content:"";position:absolute;left:4px;top:.55em;width:12px;height:12px;border-radius:4px;background:var(--y);border:2px solid var(--line)}
+details{border:2.5px solid var(--line);border-radius:14px;padding:10px 14px;margin:10px 0;background:var(--card)}
+summary{font-weight:800;cursor:pointer;min-height:28px}
+/* tables */
+.scroll.t{display:block;padding:0;border:2.5px solid var(--line);border-radius:14px;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15.5px;background:var(--card)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1.5px solid light-dark(#e3e3dc,#33333b);vertical-align:top}
+th{background:var(--y);color:#17171b;font-family:"Baloo 2";font-size:17px}
+tr:last-child td{border-bottom:0}
+td code{white-space:nowrap}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1.5px solid light-dark(#e3e3dc,#33333b)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:800}.stack td:empty{display:none}}
+/* code runner */
+.code{background:var(--code);border-radius:16px;border:2.5px solid var(--line);margin:14px 0;overflow:hidden;box-shadow:5px 5px 0 var(--line)}
+.code textarea{display:block;width:100%;resize:none;border:0;background:transparent;color:#f4f1d8;font:14.5px/1.6 "JetBrains Mono",monospace;padding:14px 16px;outline:none;white-space:pre;overflow-x:auto;tab-size:2}
+.code textarea:focus{box-shadow:inset 0 0 0 2px var(--y)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 10px;background:#25252e;border-top:1px solid #3a3a45}
+.bar .lab{color:#b9b9c4;font-size:13px;font-weight:700;margin-right:auto;font-family:"JetBrains Mono",monospace}
+.out{font:14px/1.55 "JetBrains Mono",monospace;color:#d6f5dd;background:#101015;padding:10px 16px;white-space:pre-wrap;border-top:1px dashed #3a3a45;display:none}
+.out.on{display:block}
+.out .e{color:#ff8a98}
+.out .d{color:#7d7d8a}
+button,.btn{font:800 15px Nunito,sans-serif;min-height:40px;padding:6px 14px;border-radius:12px;border:2.5px solid #17171b;background:var(--y);color:#17171b;cursor:pointer;box-shadow:3px 3px 0 #17171b;transition:transform .08s}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #17171b}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.ghost{background:#fff;}
+button.sm{min-height:34px;padding:3px 10px;font-size:13.5px}
+button.pink{background:var(--pink);color:#fff}
+.done-btn{margin-top:18px;font-size:17px;min-height:48px}
+.done-btn.got{background:var(--ok);color:#fff}
+input,select{font:16px Nunito,sans-serif;min-height:44px;padding:6px 12px;border-radius:12px;border:2.5px solid var(--line);background:var(--card);color:var(--ink)}
+input{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.result{font-family:"JetBrains Mono",monospace;font-weight:600;font-size:clamp(18px,3vw,24px);padding:12px 16px;border-radius:14px;background:var(--code);color:#f7df1e;margin-top:12px;overflow-wrap:anywhere}
+.why{font-size:15.5px;color:var(--mut);margin-top:8px}
+.ok{color:var(--ok);font-weight:800}.no{color:var(--bad);font-weight:800}
+/* timeline */
+.tl{list-style:none;padding:0;margin:20px 0;position:relative}
+.tl::before{content:"";position:absolute;left:84px;top:6px;bottom:6px;width:4px;background:var(--line);border-radius:4px}
+.tl li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:34px;margin:0 0 18px;position:relative}
+.tl .yr{font:800 26px "Baloo 2";text-align:right;white-space:nowrap}
+.tl li::after{content:"";position:absolute;left:78px;top:9px;width:16px;height:16px;border-radius:50%;background:var(--y);border:3px solid var(--line)}
+.tl li.big::after{background:var(--pink)}
+.tl b{font-size:18px}
+@media(max-width:600px){.tl::before{left:8px}.tl li{grid-template-columns:minmax(0,1fr);gap:0;padding-left:34px}.tl .yr{text-align:left}.tl li::after{left:2px}}
+/* quiz lines */
+.ql{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1.5px dashed light-dark(#d9d9d2,#3a3a44)}
+.ql code{font-size:15px;flex:1 1 240px;background:transparent;padding:0}
+.ql .ans{font-weight:800;min-width:150px;font-size:15px}
+.ql .note{flex-basis:100%;font-size:14.5px;color:var(--mut);display:none}
+.ql.shown .note{display:block}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:3px 3px 0 var(--line);font-family:"JetBrains Mono",monospace;font-weight:600;font-size:14px}
+.chips button.sel{background:var(--y);color:#17171b}
+.box3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.box3 figure{margin:0;text-align:center;background:var(--card);border:2.5px solid var(--line);border-radius:16px;padding:12px}
+.box3 svg{width:100%;height:120px}
+.box3 figcaption{font-weight:800;font-size:15px}
+.tree{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.pill{display:inline-block;margin:4px;padding:4px 12px;border-radius:99px;border:2px solid var(--line);font-weight:800;font-size:15px;font-family:"JetBrains Mono",monospace;background:var(--card)}
+.pill.y{background:var(--y);color:#17171b}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.vs h4{margin:0;font:800 17px "Baloo 2";display:flex;gap:8px;align-items:center}
+.es5{color:var(--mut)}.es6{color:var(--blue)}
+.qz{max-width:720px}
+.qz .opts{display:grid;gap:10px;margin-top:12px}
+.qz .opts button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:3px 3px 0 var(--line)}
+.qz .opts button.right{background:var(--ok);color:#fff}
+.qz .opts button.wrong{background:var(--bad);color:#fff}
+.runs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.runs div{border:2.5px solid var(--line);border-radius:16px;padding:14px;background:var(--card);text-align:center;font-weight:800}
+.runs span{display:block;font-weight:400;font-size:14.5px;color:var(--mut)}
+.kbd{font:700 14px "JetBrains Mono",monospace;border:2px solid var(--line);border-bottom-width:4px;border-radius:8px;padding:1px 7px;background:var(--card);white-space:nowrap}
+footer{text-align:center;font-weight:700}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
+#confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(max-width:700px){.hero,.two,.vs,.tree{grid-template-columns:minmax(0,1fr)}.box3,.runs{grid-template-columns:minmax(0,1fr)}.box3 svg{height:90px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="confetti" aria-hidden="true"></div>
+
+<header class="band yel">
+ <div class="wrap hero">
+  <div>
+   <h1>Day 1: Say hello to JavaScript</h1>
+   <p style="font-size:19px">You can already build great-looking pages with HTML and CSS. Today you learn the language that makes them <b>move, react and think</b>. These are your notes and your playground: every grey code box below is live, so edit it and press <b>Run</b>.</p>
+   <div class="quote">"People don't care about what you do, they care about what you build."<small>Mark Zuckerberg</small></div>
+   <div class="xp" role="progressbar" aria-label="Lessons completed" aria-valuemin="0" aria-valuemax="100" id="xpbar"><div id="xpfill"></div></div>
+   <div class="xpl" id="xptext">0 of 15 lessons done. Tap "I've got this" at the end of each one.</div>
+  </div>
+  <div class="stage">
+   <div class="jay">
+    <svg viewBox="0 0 120 120" aria-label="Jay, the JavaScript mascot">
+     <ellipse cx="60" cy="112" rx="38" ry="6" fill="#17171b" opacity=".25"/>
+     <rect x="18" y="14" width="84" height="88" rx="20" fill="#f7df1e" stroke="#17171b" stroke-width="5"/>
+     <rect x="24" y="18" width="40" height="10" rx="5" fill="#fff" opacity=".55"/>
+     <circle cx="45" cy="52" r="8" fill="#17171b"/><circle cx="75" cy="52" r="8" fill="#17171b"/>
+     <circle cx="48" cy="49" r="2.5" fill="#fff"/><circle cx="78" cy="49" r="2.5" fill="#fff"/>
+     <circle cx="34" cy="68" r="6" fill="#ff5470" opacity=".7"/><circle cx="86" cy="68" r="6" fill="#ff5470" opacity=".7"/>
+     <path d="M47 70 Q60 82 73 70" fill="none" stroke="#17171b" stroke-width="5" stroke-linecap="round"/>
+     <text x="88" y="96" font-family="Baloo 2,sans-serif" font-weight="800" font-size="18" fill="#17171b" text-anchor="end">JS</text>
+     <path d="M18 70 Q4 60 8 46" fill="none" stroke="#17171b" stroke-width="5" stroke-linecap="round"/>
+     <path d="M102 70 Q116 62 112 48" fill="none" stroke="#17171b" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+    <div class="bub">Hi, I'm Jay! Press Run and watch me talk.</div>
+   </div>
+   <div class="code"><textarea spellcheck="false">// Your very first JavaScript! Change the text and Run again.
+console.log('Hello, World!')
+console.log('HAPPY', 'NEW', 'YEAR', 2026)</textarea></div>
+  </div>
+ </div>
+</header>
+
+<nav class="strip" aria-label="Lessons"><div class="scroll" id="navlinks">
+ <a href="#plan">Agenda</a><a href="#story">JS story</a><a href="#what">What JS does</a><a href="#runs">Where it runs</a><a href="#console">console.log</a><a href="#comments">Comments</a><a href="#variables">Variables</a><a href="#types">Data types</a><a href="#operators">Operators</a><a href="#conversion">Type conversion</a><a href="#equality">== vs ===</a><a href="#es6">ES5 vs ES6</a><a href="#practice">Practice</a><a href="#quiz">Final quiz</a><a href="#homework">Homework</a>
+</div></nav>
+
+<main>
+<!-- AGENDA -->
+<section class="band lesson" id="plan"><div class="wrap">
+ <span class="tag">Lesson 1</span>
+ <h2>Today's agenda</h2>
+ <div class="grid">
+  <div class="card"><h3 style="margin-top:0">Curriculum talk</h3><ul class="tick"><li>Curriculum overview</li><li>The platform we use</li><li>Projects you will create</li><li>Intent: this module is about <b>JavaScript for browsers</b></li></ul></div>
+  <div class="card"><h3 style="margin-top:0">Intro to JS</h3><ul class="tick"><li>What is JavaScript?</li><li>What JavaScript can do</li><li>Where does JS code run?</li><li><code>console.log</code></li></ul></div>
+  <div class="card"><h3 style="margin-top:0">Building blocks</h3><ul class="tick"><li>Comments: single and multi-line</li><li>Variables: declare, initialise, change, naming rules</li><li>Data types: 7 primitives + objects</li></ul></div>
+  <div class="card"><h3 style="margin-top:0">Making things happen</h3><ul class="tick"><li>Operators: arithmetic, assignment, comparison, logical</li><li>Type conversion: implicit and explicit</li><li><code>==</code> vs <code>===</code></li></ul></div>
+ </div>
+ <div class="tip"><b>Why are we here?</b>HTML and CSS make pages look good. JavaScript makes them <i>dynamic</i>. Think of Amazon: filtering products, sorting by price, searching, adding to cart, signing in and signing up. All of that is JavaScript.</div>
+ <p>Quick overview video: <a href="https://www.instagram.com/reel/C6WGvJupxti/">JS overview reel on Instagram</a></p>
+ <button class="done-btn" data-id="plan">I've got this</button>
+</div></section>
+
+<!-- STORY -->
+<section class="band lesson" id="story"><div class="wrap">
+ <span class="tag">Lesson 2</span>
+ <h2>The JavaScript story: who made it, and when</h2>
+ <div class="two">
+  <div>
+   <p>JavaScript was created by <b>Brendan Eich</b> in <b>1995</b> while he worked at <b>Netscape Communications</b>, the company behind the Netscape Navigator browser (co-founded by Marc Andreessen and Jim Clark). Netscape wanted a simple scripting language that anyone could drop into a web page.</p>
+   <p>Eich wrote the first version in about <b>10 days</b> in May 1995. Its name changed twice: <b>Mocha → LiveScript → JavaScript</b>. The final name was a marketing move to ride the popularity of Sun's Java language.</p>
+   <div class="tip"><b>Fun fact</b>JavaScript is <i>not</i> Java. They are as related as "car" and "carpet". Same first letters, totally different things.</div>
+   <p>Brendan Eich later co-founded <b>Mozilla</b> (makers of Firefox) and the <b>Brave</b> browser. The official name of the language standard is <b>ECMAScript</b>, managed by Ecma International. "JavaScript" is the everyday name.</p>
+   <div class="card" style="background:var(--yt)"><h3 style="margin-top:0">ECMA full form</h3><p style="font-size:19px;margin-bottom:.4em"><b>E</b>uropean <b>C</b>omputer <b>M</b>anufacturers <b>A</b>ssociation</p><p style="margin:0">Founded in 1961 in Geneva, Switzerland, to create standards for computers. In 1994 it renamed itself <b>Ecma International</b> to show it works worldwide, so today "Ecma" is a name, not an abbreviation. Its committee <b>TC39</b> decides what goes into each new version of JavaScript, and the standard document is called <b>ECMA-262</b>.</p></div>
+  </div>
+  <ol class="tl" id="timeline"></ol>
+ </div>
+ <button class="done-btn" data-id="story">I've got this</button>
+</div></section>
+
+<!-- WHAT -->
+<section class="band lesson" id="what"><div class="wrap">
+ <span class="tag">Lesson 3</span>
+ <h2>What is JavaScript, and what can you do with it?</h2>
+ <p><b>JavaScript is a programming language that lets you build complex features on web pages.</b> It makes pages dynamic, and it can even load new content into a page without reloading it.</p>
+ <p>For a long time JS only made web pages interactive. After big investment from companies like Google and Facebook, plus a huge community, you can now build almost anything with it:</p>
+ <div class="grid">
+  <div class="card"><h3 style="margin-top:0">Frontend</h3><p>Google, Amazon, Netflix: nearly every website uses JS for its dynamic UI.</p></div>
+  <div class="card"><h3 style="margin-top:0">Backend</h3><p>Every website needs a server. With Node.js, that server can be written in JS.</p></div>
+  <div class="card"><h3 style="margin-top:0">Mobile apps</h3><p>Instagram, Facebook, Tesla and Microsoft apps use React Native. <a href="https://reactnative.dev/showcase">See the showcase</a></p></div>
+  <div class="card"><h3 style="margin-top:0">Desktop apps</h3><p>Discord, Notion and Figma's desktop apps run on Electron. <a href="https://www.electronjs.org/apps">See Electron apps</a></p></div>
+ </div>
+ <h3>In this module: JavaScript in the browser can…</h3>
+ <ul class="tick">
+  <li>Change existing HTML into new HTML using the <b>DOM</b> (an object in JavaScript)</li>
+  <li>React to the user's actions (events like clicks and key presses)</li>
+  <li>Send requests to remote servers, download and upload files</li>
+  <li>Get and set cookies, ask the visitor questions, show messages</li>
+ </ul>
+ <div class="card" style="background:var(--yt)">
+  <h3 style="margin-top:0">Trends: JS is everywhere</h3>
+  <p>JavaScript has been the most-used language in the Stack Overflow Developer Survey for over a decade, and companies like Netflix, YouTube, Walmart and Google build around it. Learn JS and you can work as a <b>frontend</b>, <b>backend</b> or <b>full-stack</b> developer.</p>
+  <p><a href="https://survey.stackoverflow.co/2023/#most-popular-technologies-language">Stack Overflow Developer Survey 2023: most popular languages</a></p>
+ </div>
+ <button class="done-btn" data-id="what">I've got this</button>
+</div></section>
+
+<!-- RUNS -->
+<section class="band lesson" id="runs"><div class="wrap">
+ <span class="tag">Lesson 4</span>
+ <h2>Where does JavaScript code run?</h2>
+ <p>JS was designed to run only inside browsers. Every browser has its own <b>engine</b> that executes JavaScript:</p>
+ <div class="runs">
+  <div>V8<span>Chrome, Edge, Node.js</span></div>
+  <div>SpiderMonkey<span>Firefox</span></div>
+  <div>JavaScriptCore<span>Safari</span></div>
+ </div>
+ <p>Then a clever engineer, <b>Ryan Dahl</b>, took Chrome's open-source V8 engine and embedded it in a C++ program called <b>Node</b>. Now JS could run <i>outside</i> the browser too.</p>
+ <div class="fix"><b>Small correction to the notes</b>Chrome and its V8 engine came out in 2008. Ryan Dahl released Node.js a year later, in <b>2009</b>.</div>
+ <p><b>Summary:</b> JavaScript runs inside and outside the browser. Browsers and Node provide the <b>runtime environment</b> for JS code.</p>
+ <div class="two">
+  <div class="card">
+   <h3 style="margin-top:0">Run JS in the browser</h3>
+   <p>Open Chrome, open Developer Tools, choose the <b>Console</b> tab and type code. Press Enter to run it.</p>
+   <p>Windows / Linux: <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">I</span> (or <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">J</span> to jump straight to Console)</p>
+   <p>Mac: <span class="kbd">Cmd</span> + <span class="kbd">Option</span> + <span class="kbd">J</span></p>
+  </div>
+  <div class="card">
+   <h3 style="margin-top:0">Run JS outside the browser</h3>
+   <ul class="tick">
+    <li>An editor to write code: VS Code (most companies use it), Sublime or Atom. <a href="https://code.visualstudio.com/">Get VS Code</a></li>
+    <li>A runtime to execute it: Node.js. <a href="https://nodejs.org/en">Get Node.js</a></li>
+   </ul>
+   <div class="code norun"><textarea spellcheck="false" readonly>1. Create a file:   index.js
+2. Open the VS Code terminal (Ctrl + `)
+3. Run:             node index.js</textarea></div>
+  </div>
+ </div>
+ <button class="done-btn" data-id="runs">I've got this</button>
+</div></section>
+
+<!-- CONSOLE -->
+<section class="band lesson" id="console"><div class="wrap">
+ <span class="tag">Lesson 5</span>
+ <h2>Printing anything: console.log</h2>
+ <p>Time to fire up the code engines. <code>console.log()</code> is a built-in function. You pass it data (an <b>argument</b>) and it shows that data as output.</p>
+ <div class="code"><textarea spellcheck="false">console.log('Hello, World!')</textarea></div>
+ <h3>Multiple arguments</h3>
+ <p><code>console.log()</code> can take many parameters separated by commas: <code>console.log(param1, param2, param3)</code>. It prints them with a space between each.</p>
+ <div class="code"><textarea spellcheck="false">console.log('Hello', 'World', '!')
+console.log('HAPPY', 'NEW', 'YEAR', 2020)
+console.log('My age is', 20, 'and I love', 'JS')</textarea></div>
+ <div class="tip"><b>Congratulations!</b>You just wrote your first JavaScript code. Try printing your own name and favourite number above.</div>
+ <button class="done-btn" data-id="console">I've got this</button>
+</div></section>
+
+<!-- COMMENTS -->
+<section class="band lesson" id="comments"><div class="wrap">
+ <span class="tag">Lesson 6</span>
+ <h2>Comments: notes JavaScript ignores</h2>
+ <p>Comments make code readable and let you leave remarks. JavaScript does <b>not</b> execute them.</p>
+ <div class="two">
+  <div><h3>Single-line: starts with <code>//</code></h3>
+  <div class="code"><textarea spellcheck="false">// This is the first comment
+// This is the second comment
+// I am a single line comment
+console.log('Only this line runs!') // comments can sit at the end too</textarea></div></div>
+  <div><h3>Multi-line: between <code>/*</code> and <code>*/</code></h3>
+  <div class="code"><textarea spellcheck="false">/*
+ This is a multiline comment
+ Multiline comments can take multiple lines
+ JavaScript is the language of the web
+*/
+console.log('Comments were skipped')</textarea></div></div>
+ </div>
+ <div class="tip"><b>Pro shortcut</b>In VS Code, select lines and press <span class="kbd">Ctrl</span> + <span class="kbd">/</span> (<span class="kbd">Cmd</span> + <span class="kbd">/</span> on Mac) to comment or uncomment them.</div>
+ <button class="done-btn" data-id="comments">I've got this</button>
+</div></section>
+
+<!-- VARIABLES -->
+<section class="band lesson" id="variables"><div class="wrap">
+ <span class="tag">Lesson 7</span>
+ <h2>Variables: labelled boxes for your data</h2>
+ <p>In programming, a <b>variable</b> stores data. In <code>let x = 5;</code>, <code>x</code> is the variable and it is storing <code>5</code>.</p>
+ <h3>Declare variables</h3>
+ <p>Use the keywords <code>var</code>, <code>let</code> or <code>const</code>. We'll compare them properly in upcoming classes.</p>
+ <div class="code"><textarea spellcheck="false">var i;
+let j;
+console.log(i, j) // both undefined: declared, but no value yet</textarea></div>
+ <div class="fix"><b>Watch out: const needs a value</b>The notes show <code>const k;</code>, but that line is actually an error. A <code>const</code> must be given its value right away. Run this to see:</div>
+ <div class="code"><textarea spellcheck="false">const k;
+// Fix it: const k = 10;</textarea></div>
+ <h3>Initialise variables</h3>
+ <p>Use the assignment operator <code>=</code> to give a variable a value, either later or at declaration time. You can also declare several at once.</p>
+ <div class="code"><textarea spellcheck="false">let x;
+x = 10;            // assigned later
+let y = 10;        // initialised during declaration
+let a = 5, b = 6, c = 7;   // several in one statement
+let nothing;
+console.log(x, y, a, b, c)
+console.log(nothing) // undefined: used without a value</textarea></div>
+ <h3>Change the value</h3>
+ <div class="code"><textarea spellcheck="false">// 5 is assigned to variable x
+let x = 5;
+console.log(x); // 5
+
+// value of variable x is changed
+x = 3;
+console.log(x); // 3</textarea></div>
+ <h3>Rules for naming variables</h3>
+ <div class="grid">
+  <div class="card"><b>1. Start with a letter, <code>_</code> or <code>$</code></b><p><code>a</code>, <code>_a</code>, <code>$a</code> are valid.</p></div>
+  <div class="card"><b>2. Can't start with a number</b><p><code>1a</code> is invalid.</p></div>
+  <div class="card"><b>3. Case-sensitive</b><p><code>x</code> and <code>X</code> are different variables.</p></div>
+  <div class="card"><b>4. No keywords</b><p><code>let new = 5</code> is an error because <code>new</code> is a keyword.</p></div>
+ </div>
+ <div class="code"><textarea spellcheck="false">let x = "Hello";
+let X = 5;
+console.log(x); // Hello
+console.log(X); // 5</textarea></div>
+ <div class="card">
+  <h3 style="margin-top:0">Name checker: is it allowed?</h3>
+  <label for="vname">Type a variable name</label>
+  <input id="vname" value="firstName" autocomplete="off" spellcheck="false">
+  <div class="result" id="vres"></div>
+ </div>
+ <div class="tip"><b>Style tip: camelCase</b>Multi-word names are usually written in camelCase: <code>firstName</code>, <code>annualSalary</code>, <code>isLoggedIn</code>.</div>
+ <button class="done-btn" data-id="variables">I've got this</button>
+</div></section>
+
+<!-- TYPES -->
+<section class="band lesson" id="types"><div class="wrap">
+ <span class="tag">Lesson 8</span>
+ <h2>Data types: the right container for the right thing</h2>
+ <p>Would you store milk in a basket, or fruit in a bottle? We use different containers for different things. A bottle holds only liquids. Likewise a <b>string</b> variable like <code>studentName</code> holds text and a <b>number</b> variable like <code>studentAge</code> holds numbers. <b>The type of data a value holds is its data type.</b></p>
+ <div class="box3">
+  <figure><svg viewBox="0 0 120 120"><rect x="36" y="38" width="48" height="70" rx="6" fill="#3d6bff" stroke="currentColor" stroke-width="3"/><path d="M44 38 L40 8 M60 38 L62 4 M76 38 L82 10" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M40 8l-3-6M62 4v-3M82 10l2-6" stroke="#ff5470" stroke-width="5" stroke-linecap="round"/></svg><figcaption>Pencil holder → pencils only</figcaption></figure>
+  <figure><svg viewBox="0 0 120 120"><rect x="50" y="6" width="20" height="14" rx="3" fill="currentColor"/><path d="M46 22h28l6 14v66a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8V36z" fill="#9bd8ff" stroke="currentColor" stroke-width="3"/><path d="M41 62h38v40a8 8 0 0 1-8 8H49a8 8 0 0 1-8-8z" fill="#3d9bff" opacity=".7"/></svg><figcaption>Bottle → liquids only</figcaption></figure>
+  <figure><svg viewBox="0 0 120 120"><circle cx="44" cy="52" r="14" fill="#ff5470"/><circle cx="66" cy="48" r="14" fill="#f7df1e" stroke="currentColor" stroke-width="2"/><circle cx="82" cy="58" r="12" fill="#169a52"/><path d="M16 60h88l-10 46H26z" fill="#c98a3d" stroke="currentColor" stroke-width="3"/><path d="M30 70v30M46 70v30M62 70v30M78 70v30M94 70l-3 30" stroke="currentColor" stroke-width="2"/></svg><figcaption>Basket → fruit, not milk</figcaption></figure>
+ </div>
+ <div class="tree">
+  <div class="card"><h3 style="margin-top:0">Primitive (7)</h3><p>Simple, single values.</p><span class="pill y">Number</span><span class="pill y">BigInt</span><span class="pill y">String</span><span class="pill y">Boolean</span><span class="pill y">Null</span><span class="pill y">Undefined</span><span class="pill y">Symbol</span></div>
+  <div class="card"><h3 style="margin-top:0">Non-primitive</h3><p>Collections of values. Arrays and functions are objects too.</p><span class="pill">Object</span><span class="pill">Array</span><span class="pill">Function</span></div>
+ </div>
+ <div class="card">
+  <h3 style="margin-top:0">typeof explorer: tap a value</h3>
+  <p>The <code>typeof</code> operator tells you a value's type. Tap any chip.</p>
+  <div class="chips" id="tchips"></div>
+  <div class="result" id="tres">typeof 42 → "number"</div>
+  <div class="why" id="twhy"></div>
+ </div>
+
+ <h3>Number</h3>
+ <p>Integers and floating-point numbers (decimals and exponentials). A number can also be <code>Infinity</code>, <code>-Infinity</code> and <code>NaN</code> (Not a Number).</p>
+ <div class="code"><textarea spellcheck="false">const number1 = 3;
+const number2 = 3.433;
+const number3 = 3e5;   // 3 * 10^5
+console.log(number1, number2, number3)
+
+console.log(3 / 0);      // Infinity
+console.log(-3 / 0);     // -Infinity
+console.log("abc" / 3);  // NaN: strings can't be divided by numbers
+console.log(typeof NaN)  // "number"... surprise!</textarea></div>
+
+ <h3>String</h3>
+ <p>Stores text, wrapped in quotes: single <code>'Hello'</code>, double <code>"Hello"</code> or backticks <code>`Hello`</code>. Single and double quotes work the same. Backticks let you drop variables or expressions inside with <code>${...}</code>.</p>
+ <div class="code"><textarea spellcheck="false">const name = 'ram';
+const name1 = "hari";
+const result = `The names are ${name} and ${name1}`;
+console.log(result)
+
+var greeting = "Hello, world!";
+var message = 'This is a string.';
+console.log(greeting, message)
+console.log(`2 + 3 = ${2 + 3}`)</textarea></div>
+
+ <h3>Boolean</h3>
+ <p>Only two values: <code>true</code> or <code>false</code>. Every comparison returns a boolean.</p>
+ <div class="code"><textarea spellcheck="false">let isLightOn = true
+let isRaining = false
+let isHungry = false
+let isMarried = true
+let truValue = 4 > 3    // true
+let falseValue = 4 < 3  // false
+console.log(truValue, falseValue)</textarea></div>
+
+ <div class="two">
+  <div>
+   <h3>Undefined</h3>
+   <p>A variable that is declared but not assigned a value is <code>undefined</code>. You can assign <code>undefined</code> yourself, but it's not recommended: use <code>null</code> for "empty" or "unknown".</p>
+   <div class="code"><textarea spellcheck="false">let name;
+console.log(name); // undefined
+
+let name2 = undefined; // allowed, not recommended
+console.log(name2);</textarea></div>
+  </div>
+  <div>
+   <h3>Null</h3>
+   <p>A special value meaning <b>empty or unknown</b>. It's a reserved keyword, and you assign it on purpose. Note: <code>null</code> is not the same as <code>NULL</code> or <code>Null</code>.</p>
+   <div class="code"><textarea spellcheck="false">let empty = null
+console.log(empty) // null, means no value
+let life = null;
+console.log(life); // null</textarea></div>
+  </div>
+ </div>
+
+ <h3>undefined vs null</h3>
+ <div class="scroll t"><table class="stack"><thead><tr><th></th><th>undefined</th><th>null</th></tr></thead><tbody>
+  <tr><td>Meaning</td><td>"No value has been given yet"</td><td>"Intentionally empty"</td></tr>
+  <tr><td>Who sets it?</td><td>JavaScript, automatically</td><td>You, on purpose</td></tr>
+  <tr><td><code>typeof</code></td><td><code>"undefined"</code></td><td><code>"object"</code> (a famous old bug)</td></tr>
+  <tr><td><code>==</code> / <code>===</code></td><td colspan="2"><code>null == undefined</code> is true, <code>null === undefined</code> is false</td></tr>
+ </tbody></table></div>
+ <p>Three common places JavaScript gives you <code>undefined</code>:</p>
+ <div class="code"><textarea spellcheck="false">// 1) Declared without a value
+let name;
+console.log(name); // undefined
+
+// 2) A missing value in an array
+let numArray = [1, 2, , 4];
+console.log(numArray);            // [ 1, 2, empty, 4 ]
+console.log(typeof numArray[2]);  // "undefined"
+
+// 3) A function with no return statement
+let add = (a, b) => {
+  let c = a + b;
+  // return c;
+}
+let sum = add(2, 3);
+console.log(sum); // undefined, because return is commented out</textarea></div>
+
+ <div class="two">
+  <div>
+   <h3>BigInt</h3>
+   <p>Added in ES2020 (ES11) for whole numbers too big for <code>Number</code>, which loses precision past about 9 quadrillion (<code>Number.MAX_SAFE_INTEGER</code>). Add an <code>n</code> to the end, or use <code>BigInt()</code>.</p>
+   <div class="code"><textarea spellcheck="false">const bigIntValue = 123456789012345678901234567890123456789012345678n;
+const anotherBigInt = BigInt(42);
+console.log(bigIntValue, anotherBigInt)
+console.log(9007199254740993)   // Number gets it wrong!
+console.log(9007199254740993n)  // BigInt is exact</textarea></div>
+  </div>
+  <div>
+   <h3>Symbol</h3>
+   <p>Introduced in ES2015 (ES6). A Symbol is an immutable, <b>always-unique</b> primitive value.</p>
+   <div class="code"><textarea spellcheck="false">// two symbols with the same description
+let value1 = Symbol('hello');
+let value2 = Symbol('hello');
+console.log(value1 === value2) // false: every Symbol is unique</textarea></div>
+   <p>More: <a href="https://playcode.io/javascript/symbols">playcode.io on Symbols</a></p>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3 style="margin-top:0">Where are Symbols used?</h3>
+  <ul class="tick">
+   <li><b>Unique object keys:</b> a Symbol key can never clash with another key, even one with the same name. Useful when adding data to objects that other code also uses.</li>
+   <li><b>Hidden properties:</b> Symbol keys are skipped by <code>for...in</code>, <code>Object.keys()</code> and <code>JSON.stringify()</code>.</li>
+   <li><b>Unique constants:</b> values like <code>STATUS.ACTIVE</code> that can't be matched by mistake with a plain string.</li>
+   <li><b>Built-in symbols:</b> JavaScript itself uses ones like <code>Symbol.iterator</code>, which makes <code>for...of</code> work.</li>
+  </ul>
+  <div class="code"><textarea spellcheck="false">// 1) Unique keys that never clash
+const id = Symbol('id');
+const student = { name: "Asha", [id]: 101 };   // [id] uses the symbol as the key
+console.log(student[id]);  // 101
+
+const otherId = Symbol('id');  // same description, still a different key
+student[otherId] = "X-55";
+console.log(student[id], student[otherId]);  // 101 X-55: no clash
+
+// 2) Hidden from normal loops and JSON
+console.log(Object.keys(student));      // [ 'name' ]
+console.log(JSON.stringify(student));   // {"name":"Asha"}
+
+// 3) Unique constants
+const STATUS = { ACTIVE: Symbol('active'), BLOCKED: Symbol('blocked') };
+let userStatus = STATUS.ACTIVE;
+console.log(userStatus === STATUS.ACTIVE);  // true
+console.log(userStatus === "active");       // false: no accidental match</textarea></div>
+ </div>
+
+ <h3>Object (non-primitive)</h3>
+ <p>An unordered collection of <b>key: value</b> pairs. Each pair is a <b>property</b>. Keys are strings; values can be anything: strings, numbers, arrays, even functions. The usual way to make one is the object literal <code>{}</code>. We'll go deeper in upcoming classes.</p>
+ <div class="code"><textarea spellcheck="false">// Create a new object
+let person = {};
+
+// Add properties using dot notation
+person.name = "John";
+person.age = 30;
+
+// Access properties
+console.log(person.name); // John
+
+// Update properties
+person.name = "Jane";
+person.age = 35;
+console.log(person)
+
+// Delete properties
+delete person.age;
+console.log(person)</textarea></div>
+ <p>Read more: <a href="https://javascript.info/types">javascript.info: Data types</a></p>
+ <button class="done-btn" data-id="types">I've got this</button>
+</div></section>
+
+<!-- OPERATORS -->
+<section class="band lesson" id="operators"><div class="wrap">
+ <span class="tag">Lesson 9</span>
+ <h2>Operators: symbols that do work</h2>
+ <p>An <b>operator</b> is a special symbol that performs an operation on <b>operands</b> (values and variables). In <code>2 + 3</code>, <code>+</code> is the operator, 2 and 3 are operands.</p>
+
+ <h3>1. Arithmetic operators</h3>
+ <div class="two">
+  <div class="scroll t"><table><thead><tr><th>Operator</th><th>Name</th><th>Example</th></tr></thead><tbody>
+   <tr><td><code>+</code></td><td>Addition</td><td><code>x + y</code></td></tr>
+   <tr><td><code>-</code></td><td>Subtraction</td><td><code>x - y</code></td></tr>
+   <tr><td><code>*</code></td><td>Multiplication</td><td><code>x * y</code></td></tr>
+   <tr><td><code>/</code></td><td>Division</td><td><code>x / y</code></td></tr>
+   <tr><td><code>%</code></td><td>Remainder</td><td><code>x % y</code></td></tr>
+   <tr><td><code>++</code></td><td>Increment (+1)</td><td><code>++x</code> or <code>x++</code></td></tr>
+   <tr><td><code>--</code></td><td>Decrement (−1)</td><td><code>--x</code> or <code>x--</code></td></tr>
+   <tr><td><code>**</code></td><td>Exponentiation (power)</td><td><code>x ** y</code></td></tr>
+  </tbody></table></div>
+  <div class="card" style="margin-top:14px">
+   <h3 style="margin-top:0">Arithmetic machine</h3>
+   <div class="row"><label style="flex:1">x <input id="ax" type="number" value="17"></label><label style="flex:1">y <input id="ay" type="number" value="5"></label></div>
+   <div class="scroll t"><table id="atab"></table></div>
+  </div>
+ </div>
+ <div class="code"><textarea spellcheck="false">// ++ before vs after: when does the +1 happen?
+let a = 5;
+console.log(a++); // 5  (prints first, then adds 1)
+console.log(a);   // 6
+let b = 5;
+console.log(++b); // 6  (adds 1 first, then prints)</textarea></div>
+
+ <h3>2. Assignment operators</h3>
+ <div class="scroll t"><table><thead><tr><th>Operator</th><th>Name</th><th>Example</th><th>Same as</th></tr></thead><tbody>
+  <tr><td><code>=</code></td><td>Assignment</td><td><code>a = 7</code></td><td></td></tr>
+  <tr><td><code>+=</code></td><td>Addition assignment</td><td><code>a += 5</code></td><td><code>a = a + 5</code></td></tr>
+  <tr><td><code>-=</code></td><td>Subtraction assignment</td><td><code>a -= 2</code></td><td><code>a = a - 2</code></td></tr>
+  <tr><td><code>*=</code></td><td>Multiplication assignment</td><td><code>a *= 3</code></td><td><code>a = a * 3</code></td></tr>
+  <tr><td><code>/=</code></td><td>Division assignment</td><td><code>a /= 2</code></td><td><code>a = a / 2</code></td></tr>
+  <tr><td><code>%=</code></td><td>Remainder assignment</td><td><code>a %= 2</code></td><td><code>a = a % 2</code></td></tr>
+  <tr><td><code>**=</code></td><td>Exponentiation assignment</td><td><code>a **= 2</code></td><td><code>a = a ** 2</code></td></tr>
+ </tbody></table></div>
+ <div class="code"><textarea spellcheck="false">let a = 7;
+a += 5;  console.log(a); // 12
+a -= 2;  console.log(a); // 10
+a *= 3;  console.log(a); // 30
+a /= 2;  console.log(a); // 15
+a %= 2;  console.log(a); // 1
+a = 4; a **= 2; console.log(a); // 16</textarea></div>
+
+ <h3>3. Comparison operators (always return true or false)</h3>
+ <div class="scroll t"><table class="stack"><thead><tr><th>Operator</th><th>Name</th><th>Returns true when…</th><th>Example</th></tr></thead><tbody>
+  <tr><td><code>==</code></td><td>Equal to</td><td>values are equal (after converting types)</td><td><code>x == y</code></td></tr>
+  <tr><td><code>!=</code></td><td>Not equal to</td><td>values are not equal</td><td><code>x != y</code></td></tr>
+  <tr><td><code>===</code></td><td>Strict equal to</td><td>values are equal <b>and</b> the same type</td><td><code>x === y</code></td></tr>
+  <tr><td><code>!==</code></td><td>Strict not equal to</td><td>values differ, <b>or</b> types differ</td><td><code>x !== y</code></td></tr>
+  <tr><td><code>&gt;</code></td><td>Greater than</td><td>left is bigger than right</td><td><code>x &gt; y</code></td></tr>
+  <tr><td><code>&gt;=</code></td><td>Greater than or equal</td><td>left is bigger or equal</td><td><code>x &gt;= y</code></td></tr>
+  <tr><td><code>&lt;</code></td><td>Less than</td><td>left is smaller than right</td><td><code>x &lt; y</code></td></tr>
+  <tr><td><code>&lt;=</code></td><td>Less than or equal</td><td>left is smaller or equal</td><td><code>x &lt;= y</code></td></tr>
+ </tbody></table></div>
+ <p>We'll dig into <code>==</code> vs <code>===</code> at the end of the session.</p>
+
+ <h3>4. Logical operators</h3>
+ <div class="scroll t"><table class="stack"><thead><tr><th>Operator</th><th>Name</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+  <tr><td><code>&amp;&amp;</code></td><td>Logical AND</td><td>true only if <b>both</b> are true</td><td><code>x &amp;&amp; y</code></td></tr>
+  <tr><td><code>||</code></td><td>Logical OR</td><td>true if <b>either</b> is true; false only if both are false</td><td><code>x || y</code></td></tr>
+  <tr><td><code>!</code></td><td>Logical NOT</td><td>flips true to false and false to true</td><td><code>!(x == y)</code></td></tr>
+ </tbody></table></div>
+ <div class="card">
+  <h3 style="margin-top:0">Logic switchboard</h3>
+  <div class="row"><button class="ghost" id="lx">x = true</button><button class="ghost" id="ly">y = false</button></div>
+  <div class="result" id="lres"></div>
+ </div>
+
+ <h3>Tell me the output</h3>
+ <p>Guess <b>true</b> or <b>false</b> for each line. Jay checks your answer using real JavaScript.</p>
+ <div id="outq"></div>
+ <button class="done-btn" data-id="operators">I've got this</button>
+</div></section>
+
+<!-- CONVERSION -->
+<section class="band lesson" id="conversion"><div class="wrap">
+ <span class="tag">Lesson 10</span>
+ <h2>Type conversion: changing a value's type</h2>
+ <p>Type conversion means <b>converting a value from one type to another</b>, for example a string into a number so you can do maths with it.</p>
+ <div class="two">
+  <div class="card"><h3 style="margin-top:0">Implicit = Coercion</h3><p>JavaScript converts the type <b>automatically</b>, behind your back.</p><code>"5" * 2 // 10</code></div>
+  <div class="card"><h3 style="margin-top:0">Explicit = Type casting</h3><p><b>You</b> convert the type on purpose, with built-in functions.</p><code>Number("5") * 2 // 10</code></div>
+ </div>
+
+ <h3>Implicit coercion</h3>
+ <p>Some operations don't really make sense, like adding a number to a word. Instead of throwing an error, JavaScript <b>coerces</b> one value to fit the other so the operation can continue.</p>
+ <div class="code"><textarea spellcheck="false">let sum = 35 + "hello"
+console.log(sum)         // 35hello
+console.log(typeof sum)  // string
+
+let times = 35 * "hello"
+console.log(times)       // NaN</textarea></div>
+ <ul class="tick">
+  <li><b>With <code>+</code></b> and a string, the number becomes a string and they are glued together (concatenation). Turning <code>15</code> into <code>"15"</code> always works, while turning <code>"hello"</code> into a number gives <code>NaN</code>, so joining strings makes more sense.</li>
+  <li><b>With <code>* - /</code></b> there's no string version of the operation, so the string becomes a number. <code>"hello"</code> becomes <code>NaN</code>, and anything times <code>NaN</code> is <code>NaN</code>.</li>
+ </ul>
+ <div class="code"><textarea spellcheck="false">let string = ""
+let number = 40
+let boolean = true
+console.log(!string)
+// true: "" is coerced to false, then ! flips it
+console.log(boolean + string)
+// "true": boolean coerced to the string "true", joined with ""
+console.log(40 + true)
+// 41: true is coerced to the number 1, then added</textarea></div>
+
+ <div class="card">
+  <h3 style="margin-top:0">Coercion lab: mix any two values</h3>
+  <div class="row">
+   <select id="ca" aria-label="Left value"></select>
+   <select id="cop" aria-label="Operator"></select>
+   <select id="cb" aria-label="Right value"></select>
+  </div>
+  <div class="result" id="cres"></div>
+  <div class="why" id="cwhy"></div>
+ </div>
+
+ <h3>Truthy and falsy values</h3>
+ <p>When JS needs a boolean (in <code>if</code>, <code>!</code>, <code>&amp;&amp;</code>, <code>||</code>) it coerces values. Only <b>8 values are falsy</b>; everything else is truthy:</p>
+ <p><span class="pill y">false</span><span class="pill y">0</span><span class="pill y">-0</span><span class="pill y">0n</span><span class="pill y">""</span><span class="pill y">null</span><span class="pill y">undefined</span><span class="pill y">NaN</span></p>
+ <div class="card">
+  <h3 style="margin-top:0">Truthy or falsy? Game</h3>
+  <div class="result" id="tfv" style="text-align:center;font-size:30px"></div>
+  <div class="row" style="justify-content:center;margin-top:12px"><button id="tfT">Truthy</button><button class="pink" id="tfF">Falsy</button></div>
+  <p class="why" id="tfmsg" style="text-align:center">Score: 0</p>
+ </div>
+
+ <h3>Explicit conversion (type casting)</h3>
+ <p>You convert values yourself with built-in functions: <code>Number()</code>, <code>String()</code>, <code>Boolean()</code>, <code>parseInt()</code>, <code>parseFloat()</code>.</p>
+ <div class="code"><textarea spellcheck="false">// Number to string
+let number = 30
+let numberConvert = String(number)
+console.log(numberConvert, typeof numberConvert) // "30" string
+
+// Number to boolean
+console.log(Boolean(30), typeof Boolean(30)) // true boolean
+
+// Boolean to string
+let boolean = false
+console.log(String(boolean), typeof String(boolean)) // "false" string
+
+// String to number
+console.log(Number("42"), parseInt("42px"), parseFloat("3.14abc"), Number("abc"))
+
+// Boolean to number
+console.log(Number(true), Number(false)) // 1 0</textarea></div>
+ <div class="card">
+  <h3 style="margin-top:0">Converter: type anything</h3>
+  <label for="cvin">Your text (it starts life as a string)</label>
+  <input id="cvin" value="42px" autocomplete="off" spellcheck="false">
+  <div class="scroll t"><table id="cvtab"></table></div>
+ </div>
+ <button class="done-btn" data-id="conversion">I've got this</button>
+</div></section>
+
+<!-- EQUALITY -->
+<section class="band lesson" id="equality"><div class="wrap">
+ <span class="tag">Lesson 11</span>
+ <h2>== vs ===: loose vs strict equality</h2>
+ <p>Video: <a href="https://www.instagram.com/reel/C5TJngbpDlP/">== vs === reel on Instagram</a></p>
+ <div class="vs">
+  <div class="card">
+   <h3 style="margin-top:0"><code>==</code> loose equality</h3>
+   <ul class="tick"><li>Checks values only</li><li>Does <b>type coercion</b> first: converts operands to a common type</li><li>Can give surprising answers</li></ul>
+   <div class="code"><textarea spellcheck="false">console.log("5" == 5)     // true: "5" → 5
+console.log(1 == true)    // true: true → 1
+console.log(0 == false)   // true: false → 0
+console.log(false == "")  // true: both → 0
+console.log(null == undefined) // true</textarea></div>
+  </div>
+  <div class="card">
+   <h3 style="margin-top:0"><code>===</code> strict equality</h3>
+   <ul class="tick"><li>Checks value <b>and</b> type</li><li><b>No</b> coercion</li><li>No unexpected answers</li></ul>
+   <div class="code"><textarea spellcheck="false">console.log("5" === 5)    // false: string vs number
+console.log(1 === true)   // false: number vs boolean
+console.log(10 === 10)    // true: same type, same value
+console.log(false === "") // false
+console.log(null === undefined) // false</textarea></div>
+  </div>
+ </div>
+ <div class="fix"><b>How does false == "" really work?</b>The notes say the empty string becomes a boolean. Actually, <code>==</code> turns <b>both</b> sides into numbers: <code>false</code> → <code>0</code> and <code>""</code> → <code>0</code>. Then <code>0 == 0</code> is true.</div>
+ <div class="scroll t"><table class="stack"><thead><tr><th>#</th><th>==</th><th>===</th></tr></thead><tbody>
+  <tr><td>1</td><td>Compares two operands</td><td>Compares two operands</td></tr>
+  <tr><td>2</td><td>Returns true if the values are equal after conversion</td><td>Returns true only if same type <b>and</b> same value</td></tr>
+  <tr><td>3</td><td>If types differ, converts one operand to match</td><td>If types differ, no conversion: returns false</td></tr>
+  <tr><td>4</td><td>Called <i>loose equality</i></td><td>Called <i>strict equality</i></td></tr>
+  <tr><td>5</td><td>Follows the abstract (loose) equality algorithm</td><td>Follows the strict equality algorithm</td></tr>
+  <tr><td>6</td><td>Different types can still be "equal"</td><td>Different types are never equal</td></tr>
+  <tr><td>7</td><td><code>null == undefined</code> is true</td><td><code>null === undefined</code> is false</td></tr>
+ </tbody></table></div>
+ <div class="tip"><b>When to use which?</b>Use <code>===</code> by default: it's the safer choice and avoids surprises. Use <code>==</code> only when you deliberately want type conversion, for example <code>x == null</code> to catch both <code>null</code> and <code>undefined</code>.</div>
+ <button class="done-btn" data-id="equality">I've got this</button>
+</div></section>
+
+<!-- ES6 -->
+<section class="band lesson" id="es6"><div class="wrap">
+ <span class="tag">Lesson 12 · Bonus</span>
+ <h2>Old JavaScript (ES5) vs modern JavaScript (ES6)</h2>
+ <p>JavaScript follows the <b>ECMAScript</b> standard (ECMA = <b>European Computer Manufacturers Association</b>, now Ecma International). That's where the "ES" in ES5 and ES6 comes from: <b>E</b>CMA<b>S</b>cript. <b>ES5</b> (2009) is what people call "normal" or "old" JavaScript. <b>ES6</b>, officially <b>ES2015</b> (released June 2015), was the biggest upgrade the language ever got. Since then a new edition arrives every year (ES2016, ES2017…), each adding a few features.</p>
+ <div class="scroll t"><table class="stack"><thead><tr><th>Feature</th><th>ES5 (old way)</th><th>ES6 (modern way)</th></tr></thead><tbody id="estab"></tbody></table></div>
+ <h3>See it side by side (both run!)</h3>
+ <div id="espairs"></div>
+ <div class="card" id="spreadrest">
+  <h3 style="margin-top:0">Spread and rest: same three dots, opposite jobs</h3>
+  <div class="vs">
+   <div class="card" style="background:var(--yt);margin:0"><h4 class="es6">Spread <code>...</code> = unpack</h4><p style="margin-bottom:0">Takes a box of items and <b>tips them all out</b> one by one. Think of emptying a bag of chocolates onto the table.</p><p style="font-family:JetBrains Mono,monospace;font-weight:600;margin:.6em 0 0">[1, 2, 3] → 1, 2, 3</p></div>
+   <div class="card" style="background:var(--yt);margin:0"><h4 class="es6">Rest <code>...</code> = pack up</h4><p style="margin-bottom:0">Collects <b>"the rest"</b> of the loose items into one new array. Think of sweeping the leftover chocolates back into a bag.</p><p style="font-family:JetBrains Mono,monospace;font-weight:600;margin:.6em 0 0">1, 2, 3 → [1, 2, 3]</p></div>
+  </div>
+  <div class="tip"><b>How to tell them apart</b>Look at <i>where</i> the dots are. Inside <code>[ ]</code>, <code>{ }</code> or a function <b>call</b> on the right side → <b>spread</b>. In a function's <b>parameters</b> or on the <b>left</b> side of <code>=</code> → <b>rest</b>.</div>
+
+  <h3>Spread with arrays</h3>
+  <div class="code"><textarea spellcheck="false">const classA = ["Asha", "Ravi"];
+const classB = ["Neha", "Arjun"];
+
+// 1) Merge two arrays
+const allStudents = [...classA, ...classB];
+console.log(allStudents);
+
+// 2) Add items at the start, middle or end
+const lineUp = ["Teacher", ...classA, "Monitor"];
+console.log(lineUp);
+
+// 3) Make a real COPY (changing the copy won't touch the original)
+const copy = [...classA];
+copy.push("Kiran");
+console.log("original:", classA);
+console.log("copy:", copy);
+
+// Without spread, both names point to the SAME array:
+const notACopy = classA;
+notACopy.push("Oops");
+console.log("original changed!", classA);</textarea></div>
+
+  <h3>Spread into a function call</h3>
+  <div class="code"><textarea spellcheck="false">const marks = [72, 95, 64, 88];
+
+console.log(Math.max(marks));     // NaN: max() wants separate numbers, not one array
+console.log(Math.max(...marks));  // 95: spread tips the numbers out
+console.log(Math.min(...marks));  // 64
+
+// Spread a string into letters
+console.log([..."hello"]);</textarea></div>
+
+  <h3>Spread with objects</h3>
+  <div class="code"><textarea spellcheck="false">const profile = { name: "Asha", city: "Pune", age: 20 };
+
+// Copy and update one property (later keys win)
+const moved = { ...profile, city: "Mumbai" };
+console.log(moved);
+console.log(profile); // original is untouched
+
+// Merge settings: user choices override defaults
+const defaults = { theme: "light", fontSize: 16, sound: true };
+const userChoice = { theme: "dark" };
+const settings = { ...defaults, ...userChoice };
+console.log(settings);</textarea></div>
+
+  <h3>Rest in function parameters</h3>
+  <div class="code"><textarea spellcheck="false">// Works with ANY number of arguments
+function average(...scores) {
+  let sum = 0;
+  for (const s of scores) sum += s;
+  return sum / scores.length;
+}
+console.log(average(80, 90));          // 85
+console.log(average(70, 80, 90, 100)); // 85
+
+// Normal parameters first, rest collects whatever is left
+function order(customer, ...items) {
+  console.log(customer, "ordered", items.length, "items:", items);
+}
+order("Ravi", "pizza", "coke", "fries");</textarea></div>
+  <div class="fix"><b>Rest must come last</b><code>function f(...a, b)</code> is a SyntaxError. Only the final parameter can collect "the rest". Try it in a box above!</div>
+
+  <h3>Rest in destructuring</h3>
+  <div class="code"><textarea spellcheck="false">// Arrays: take the first few, pack up the rest
+const raceResult = ["Asha", "Ravi", "Neha", "Arjun", "Kiran"];
+const [gold, silver, ...others] = raceResult;
+console.log("Gold:", gold);
+console.log("Silver:", silver);
+console.log("Everyone else:", others);
+
+// Objects: pull one property out, keep the rest together
+const user = { id: 7, name: "Asha", password: "secret123" };
+const { password, ...safeUser } = user;
+console.log(safeUser); // the password is left out, handy before showing data!</textarea></div>
+
+  <h3>Both together</h3>
+  <div class="code"><textarea spellcheck="false">// rest packs the arguments into an array...
+function addToCart(cart, ...newItems) {
+  // ...spread unpacks both arrays into a new one
+  return [...cart, ...newItems];
+}
+const cart = ["shoes"];
+console.log(addToCart(cart, "socks", "cap"));
+console.log(cart); // original cart unchanged</textarea></div>
+ </div>
+ <div class="tip"><b>After ES6</b><code>**</code> exponent (ES2016), <code>async/await</code> (ES2017), <code>BigInt</code>, <code>?.</code> and <code>??</code> (ES2020). Some of these appear in today's notes, so "modern JS" really means ES6 and everything after it.</div>
+ <button class="done-btn" data-id="es6">I've got this</button>
+</div></section>
+
+<!-- PRACTICE -->
+<section class="band lesson" id="practice"><div class="wrap">
+ <span class="tag">Lesson 13</span>
+ <h2>Practice tasks</h2>
+ <p>Try each in the live box first. Stuck? Open the hint. Still stuck? Peek at a solution, then type it out yourself.</p>
+ <div id="tasks"></div>
+ <button class="done-btn" data-id="practice">I've got this</button>
+</div></section>
+
+<!-- QUIZ -->
+<section class="band lesson" id="quiz"><div class="wrap">
+ <span class="tag">Lesson 14</span>
+ <h2>Final boss quiz</h2>
+ <div class="card qz" id="qz"></div>
+ <button class="done-btn" data-id="quiz">I've got this</button>
+</div></section>
+
+<!-- HOMEWORK -->
+<section class="band lesson" id="homework"><div class="wrap">
+ <span class="tag">Lesson 15</span>
+ <h2>Classwork, homework and further reading</h2>
+ <div class="grid">
+  <div class="card"><h3 style="margin-top:0">Classwork</h3><p>Complete the <b>first 15 questions</b> of Basic JavaScript on freeCodeCamp.</p><a class="btn" style="display:inline-block;text-decoration:none" href="https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures/">Open freeCodeCamp</a></div>
+  <div class="card"><h3 style="margin-top:0">Homework</h3><p>Complete the <b>next 15 questions</b> (after the classwork ones) of Basic JavaScript.</p><a class="btn" style="display:inline-block;text-decoration:none" href="https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures/">Open freeCodeCamp</a></div>
+  <div class="card"><h3 style="margin-top:0">Read more</h3><ul class="tick"><li><a href="https://javascript.info/">javascript.info</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript">MDN JavaScript docs</a></li></ul></div>
+ </div>
+ <button class="done-btn" data-id="homework">I've got this</button>
+</div></section>
+</main>
+
+<footer class="band yel"><div class="wrap">Day 1 complete? Jay is proud of you. See you on Day 2.</div></footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- value printer + runner ---------- */
+function show(v,d=0){
+  const t=typeof v;
+  if(t==='string')return d?`'${v}'`:v;
+  if(t==='bigint')return v+'n';
+  if(t==='symbol')return v.toString();
+  if(t==='function')return `[Function: ${v.name||'anonymous'}]`;
+  if(v===null)return 'null';
+  if(v===undefined)return 'undefined';
+  if(Object.is(v,-0))return '-0';
+  if(Array.isArray(v)){const o=[];for(let i=0;i<v.length;i++)o.push(i in v?show(v[i],d+1):'empty');return '[ '+o.join(', ')+' ]';}
+  if(t==='object'){if(d>2)return '{…}';const k=Object.keys(v);return k.length?'{ '+k.map(x=>x+': '+show(v[x],d+1)).join(', ')+' }':'{}';}
+  return String(v);
+}
+function run(code){
+  const out=[];const lg=t=>(...a)=>out.push([t,a.map(x=>show(x)).join(' ')]);
+  const fake={log:lg('l'),info:lg('l'),warn:lg('l'),error:lg('e'),table:lg('l')};
+  try{new Function('console',code)(fake);}catch(e){out.push(['e',`${e.name}: ${e.message}`]);}
+  if(!out.length)out.push(['d','(ran fine, nothing was printed)']);
+  return out;
+}
+function fit(ta){ta.rows=Math.max(1,ta.value.split('\n').length);}
+for(const box of $$('.code')){
+  const ta=$('textarea',box),orig=ta.value;fit(ta);
+  ta.addEventListener('input',()=>fit(ta));
+  ta.addEventListener('keydown',e=>{
+    if(e.key==='Tab'&&!e.shiftKey&&!ta.readOnly){e.preventDefault();const s=ta.selectionStart;ta.setRangeText('  ',s,ta.selectionEnd,'end');}
+    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();go();}
+  });
+  const bar=document.createElement('div');bar.className='bar';
+  const out=document.createElement('div');out.className='out';out.setAttribute('aria-live','polite');
+  const norun=box.classList.contains('norun');
+  bar.innerHTML=`<span class="lab">${norun?'steps':'editable · Ctrl+Enter runs'}</span>`+(norun?'':'<button class="sm">Run ▶</button><button class="sm ghost">Reset</button>')+'<button class="sm ghost">Copy</button>';
+  box.append(bar,out);
+  const btns=$$('button',bar);
+  function go(){out.innerHTML='';for(const [t,s] of run(ta.value)){const d=document.createElement('div');if(t!=='l')d.className=t;d.textContent=(t==='l'?'› ':t==='e'?'✖ ':'')+s;out.append(d);}out.classList.add('on');}
+  if(!norun){btns[0].onclick=go;btns[1].onclick=()=>{ta.value=orig;fit(ta);out.classList.remove('on');};}
+  const cp=btns[btns.length-1];
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);cp.textContent='Copied!';}catch(e){ta.select();cp.textContent='Selected: press Ctrl+C';}setTimeout(()=>cp.textContent='Copy',1600);};
+}
+
+/* ---------- confetti ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confetti(n=60){
+  if(reduce)return;const c=$('#confetti'),cols=['#f7df1e','#ff5470','#3d6bff','#169a52','#17171b'];
+  for(let i=0;i<n;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'vw';p.style.background=cols[i%5];p.style.animationDelay=Math.random()*.5+'s';p.style.animationDuration=1.2+Math.random()+'s';c.append(p);setTimeout(()=>p.remove(),3000);}
+}
+
+/* ---------- progress ---------- */
+let done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem('jsday1')||'[]'));}catch(e){}
+const doneBtns=$$('.done-btn'),total=doneBtns.length;
+function paint(){
+  for(const b of doneBtns){const g=done.has(b.dataset.id);b.classList.toggle('got',g);b.textContent=g?'Done! (tap to undo)':"I've got this";}
+  for(const a of $$('#navlinks a'))a.classList.toggle('done',done.has(a.hash.slice(1)));
+  const pct=Math.round(done.size/total*100);$('#xpfill').style.width=pct+'%';$('#xpbar').setAttribute('aria-valuenow',pct);
+  $('#xptext').textContent=done.size===total?`All ${total} lessons done. You're a Day 1 champion!`:`${done.size} of ${total} lessons done. Tap "I've got this" at the end of each one.`;
+}
+for(const b of doneBtns)b.onclick=()=>{
+  const id=b.dataset.id;
+  if(done.has(id))done.delete(id);else{done.add(id);confetti(done.size===total?160:40);}
+  try{localStorage.setItem('jsday1',JSON.stringify([...done]));}catch(e){}
+  paint();
+};
+paint();
+
+/* ---------- timeline ---------- */
+const TL=[
+ ['1995','big','Born in 10 days','Brendan Eich writes the first version at Netscape in May 1995. Its first name: <b>Mocha</b>.'],
+ ['1995','','Renamed twice','Becomes <b>LiveScript</b> in September, then <b>JavaScript</b> in December in a Netscape and Sun Microsystems announcement.'],
+ ['1996','','Ships to the world','Launches in Netscape Navigator 2.0. Microsoft copies it as JScript in Internet Explorer 3.'],
+ ['1997','big','Becomes a standard','Ecma International publishes <b>ECMAScript 1</b> (ECMA-262) so every browser follows the same rules.'],
+ ['1999','','ES3','Adds regular expressions and try/catch. This version powers the web for a decade.'],
+ ['2008','','Chrome + V8','Google releases Chrome with the super-fast V8 engine. (A planned ES4 is abandoned.)'],
+ ['2009','big','ES5 and Node.js','ES5 adds strict mode, JSON and array methods. Ryan Dahl releases <b>Node.js</b>, taking JS outside the browser.'],
+ ['2015','big','ES6 / ES2015','The giant upgrade: let/const, arrow functions, classes, modules, promises, template literals and more.'],
+ ['2016+','','A new edition every year','ES2016, ES2017… each June. ES2020 brings BigInt, which you met today.']
+];
+$('#timeline').innerHTML=TL.map(([y,c,t,d])=>`<li class="${c}"><span class="yr">${y}</span><div><b>${t}</b><br>${d}</div></li>`).join('');
+
+/* ---------- name checker ---------- */
+const KW='break case catch class const continue debugger default delete do else enum export extends false finally for function if import in instanceof new null return super switch this throw true try typeof var void while with yield let static await implements interface package private protected public'.split(' ');
+function checkName(){
+  const n=$('#vname').value.trim(),r=$('#vres');let ok=false,msg;
+  if(!n)msg='Type something to check';
+  else if(/^[0-9]/.test(n))msg=`✖ "${n}" starts with a number`;
+  else if(/\s/.test(n))msg='✖ Names cannot contain spaces';
+  else if(!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(n))msg='✖ Only letters, digits, _ and $ are allowed (e.g. no - or @)';
+  else if(KW.includes(n))msg=`✖ "${n}" is a reserved keyword`;
+  else{ok=true;msg=`✔ "${n}" is a valid name`+(/^[a-z][a-zA-Z0-9]*$/.test(n)&&/[A-Z]/.test(n)?' and nicely camelCased!':/_/.test(n.slice(1))?' (tip: JS usually prefers camelCase)':'');}
+  r.textContent=msg;r.style.color=ok?'#7ee2a8':(n?'#ff8a98':'#f7df1e');
+}
+$('#vname').addEventListener('input',checkName);checkName();
+
+/* ---------- typeof explorer ---------- */
+const TY=[['42',''],['3.14',''],['"hi"',''],['true',''],['undefined',''],['null','A famous bug from 1995 that can never be fixed without breaking old websites. null is still a primitive!'],['10n','BigInt values end with n.'],["Symbol('id')",''],['{}',''],['[1, 2]','Arrays are a kind of object. Use Array.isArray() to check for an array.'],['function(){}','Functions are objects too, but typeof gives them their own label.'],['NaN','"Not a Number" is… a number. JavaScript humour.']];
+$('#tchips').innerHTML=TY.map(([e],i)=>`<button data-i="${i}">${esc(e)}</button>`).join('');
+$('#tchips').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  $$('#tchips button').forEach(x=>x.classList.toggle('sel',x===b));
+  const [ex,why]=TY[b.dataset.i];const t=new Function(`return typeof (${ex})`)();
+  $('#tres').textContent=`typeof ${ex} → "${t}"`;$('#twhy').textContent=why;
+});
+
+/* ---------- arithmetic machine ---------- */
+function arith(){
+  const x=parseFloat($('#ax').value),y=parseFloat($('#ay').value);
+  const rows=[['x + y',x+y],['x - y',x-y],['x * y',x*y],['x / y',x/y],['x % y',x%y],['x ** y',x**y]];
+  $('#atab').innerHTML='<thead><tr><th>Expression</th><th style="text-align:right">Result</th></tr></thead><tbody>'+rows.map(([e,v])=>`<tr><td><code>${e}</code></td><td style="text-align:right;font-family:JetBrains Mono,monospace">${esc(Number.isFinite(v)?+v.toPrecision(12):v)}</td></tr>`).join('')+'</tbody>';
+}
+$('#ax').oninput=arith;$('#ay').oninput=arith;arith();
+
+/* ---------- logic switchboard ---------- */
+let LX=true,LY=false;
+function logic(){$('#lx').textContent='x = '+LX;$('#ly').textContent='y = '+LY;$('#lres').innerHTML=`x &amp;&amp; y → ${LX&&LY}<br>x || y → ${LX||LY}<br>!x → ${!LX}`;}
+$('#lx').onclick=()=>{LX=!LX;logic()};$('#ly').onclick=()=>{LY=!LY;logic()};logic();
+
+/* ---------- tell me the output ---------- */
+const OQ=[
+ {t:'Task 1',s:'',l:[['5==5',''],['5!=5',''],['6=="6"','"6" is converted to 6 before comparing.'],['6!==7','6 and 7 are different, so "not strictly equal" is true.'],['"a"=="a"',''],['"a"!="a"','']]},
+ {t:'Task 2',s:'var geek = 5;\nvar a = "Mirai";\nvar b = geek;',l:[['a==b','"Mirai" becomes NaN, and NaN equals nothing.'],['a!=b',''],['a===b','Different types (string vs number).'],['a!==b','']]},
+ {t:'Task 3',s:'var ram = "web development";',l:[['5==5',''],['5===5',''],['"mirai"=="mirai"',''],['5=="5"','"5" is converted to 5.'],['ram == "ram"','ram holds "web development", not the text "ram".'],['5=="ram"','"ram" becomes NaN.']]},
+ {t:'Task 4',s:'var a = 5;\nvar b = 6;\nvar c = "6";\nvar d = -2;\nvar e = "m";',l:[['b==c','"6" becomes 6.'],['b===c','number vs string.'],['a>=c','"6" becomes 6, and 5 >= 6 is false.'],['d<=a','-2 <= 5.']]}
+];
+let oqScore=0,oqTotal=0;
+$('#outq').innerHTML=OQ.map((q,qi)=>`<div class="card"><h3 style="margin-top:0">${q.t}</h3>${q.s?`<pre style="margin:0 0 8px;font:14px/1.5 JetBrains Mono,monospace">${esc(q.s)}</pre>`:''}${q.l.map(([ex,n],li)=>{oqTotal++;return `<div class="ql" data-q="${qi}" data-l="${li}"><code>console.log(${esc(ex)})</code><span class="row"><button class="sm" data-g="true">true</button><button class="sm pink" data-g="false">false</button></span><span class="ans"></span><span class="note">${esc(n)}</span></div>`}).join('')}</div>`).join('')+`<p class="why" id="oqs"></p>`;
+$('#outq').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-g]');if(!b)return;const row=b.closest('.ql');if(row.classList.contains('shown'))return;
+  const q=OQ[row.dataset.q],[ex]=q.l[row.dataset.l];const real=new Function(q.s+`\nreturn (${ex});`)();
+  const right=String(real)===b.dataset.g;if(right)oqScore++;
+  row.classList.add('shown');const a=$('.ans',row);a.textContent=(right?'✔ Yes! ':'✖ Nope: ')+real;a.className='ans '+(right?'ok':'no');
+  $$('button',row).forEach(x=>x.disabled=true);
+  $('#oqs').textContent=`Score: ${oqScore} correct so far (out of ${oqTotal}).`;
+  if(row.dataset.q==='3'&&row.dataset.l==='3')confetti(30);
+});
+
+/* ---------- coercion lab ---------- */
+const CV=[['5',5],['"5"','5'],['"hello"','hello'],['""',''],['true',true],['false',false],['0',0],['null',null],['undefined',undefined],['NaN',NaN]];
+const OPS={'+':(a,b)=>a+b,'-':(a,b)=>a-b,'*':(a,b)=>a*b,'/':(a,b)=>a/b,'==':(a,b)=>a==b,'===':(a,b)=>a===b,'!=':(a,b)=>a!=b,'>':(a,b)=>a>b};
+$('#ca').innerHTML=CV.map(([l],i)=>`<option value="${i}">${esc(l)}</option>`).join('');
+$('#cb').innerHTML=$('#ca').innerHTML;
+$('#cop').innerHTML=Object.keys(OPS).map(o=>`<option>${esc(o)}</option>`).join('');
+$('#ca').value=0;$('#cb').value=1;
+const lit=v=>typeof v==='string'?JSON.stringify(v):show(v);
+function coerce(){
+  const [la,a]=CV[$('#ca').value],[lb,b]=CV[$('#cb').value],op=$('#cop').value;const r=OPS[op](a,b);
+  $('#cres').textContent=`${la} ${op} ${lb} → ${lit(r)}   (${typeof r})`;
+  const num=v=>show(Number(v)),ta=typeof a,tb=typeof b;let w;
+  if(op==='+'){w=(ta==='string'||tb==='string')?'One side is a string, so + turns the other side into a string and glues them together (concatenation).':`No strings here, so both become numbers: ${la} → ${num(a)}, ${lb} → ${num(b)}, then they are added.`;}
+  else if(op==='==='){w=ta!==tb?`Different types (${ta} vs ${tb}), so === says false straight away. No conversion.`:(Number.isNaN(a)?'NaN is never equal to anything, not even itself.':'Same type, so the values are compared directly.');}
+  else if(op==='=='||op==='!='){
+    if(a==null||b==null)w=(a==null&&b==null)?'null and undefined are loosely equal only to each other.':'null and undefined are loosely equal only to each other (and themselves), never to other values.';
+    else if(ta===tb)w=Number.isNaN(a)||Number.isNaN(b)?'NaN is never equal to anything.':'Same type, so no coercion: values compared directly.';
+    else w=`Different types, so == converts them to numbers: ${la} → ${num(a)}, ${lb} → ${num(b)}.`+(Number.isNaN(Number(a))||Number.isNaN(Number(b))?' NaN is never equal to anything.':'');
+  }
+  else w=`${op} only works with numbers, so both sides become numbers: ${la} → ${num(a)}, ${lb} → ${num(b)}.`+(Number.isNaN(Number(a))||Number.isNaN(Number(b))?' Anything involving NaN gives NaN (or false for comparisons).':'');
+  $('#cwhy').textContent=w;
+}
+['#ca','#cb','#cop'].forEach(s=>$(s).onchange=coerce);coerce();
+
+/* ---------- truthy / falsy game ---------- */
+const TF=[['0',0],['"0"','0'],['""',''],['" "',' '],['[]',[]],['{}',{}],['null',null],['undefined',undefined],['NaN',NaN],['"false"','false'],['-1',-1],['false',false],['0n',0n],['Infinity',Infinity],['"hello"','hello'],['-0',-0]];
+let tfi=0,tfs=0,tfn=0;const tfOrder=TF.map((_,i)=>i).sort(()=>Math.random()-.5);
+function tfShow(){$('#tfv').textContent=TF[tfOrder[tfi%TF.length]][0];}
+function tfGuess(g){
+  const [l,v]=TF[tfOrder[tfi%TF.length]];const real=!!v;tfn++;
+  if(real===g)tfs++;
+  $('#tfmsg').innerHTML=`<span class="${real===g?'ok':'no'}">${real===g?'✔ Right!':'✖ Not quite.'}</span> ${esc(l)} is ${real?'truthy':'falsy'}. Score: ${tfs}/${tfn}`;
+  tfi++;tfShow();
+}
+$('#tfT').onclick=()=>tfGuess(true);$('#tfF').onclick=()=>tfGuess(false);tfShow();
+
+/* ---------- converter ---------- */
+function conv(){
+  const s=$('#cvin').value;
+  const rows=[['Number(x)',Number(s)],['parseInt(x)',parseInt(s)],['parseFloat(x)',parseFloat(s)],['Boolean(x)',Boolean(s)],['+x (unary plus)',+s],['x * 1',s*1],['x + 1',s+1]];
+  $('#cvtab').innerHTML='<thead><tr><th>Expression</th><th>Result</th><th>Type</th></tr></thead><tbody>'+rows.map(([e,v])=>`<tr><td><code>${e}</code></td><td style="font-family:JetBrains Mono,monospace">${esc(lit(v))}</td><td>${typeof v}</td></tr>`).join('')+'</tbody>';
+}
+$('#cvin').oninput=conv;conv();
+
+/* ---------- ES5 vs ES6 ---------- */
+const ES=[
+ ['Variables','<code>var</code> only: function-scoped, can be redeclared','<code>let</code> and <code>const</code>: block-scoped, safer'],
+ ['Functions','<code>function add(a,b){ return a+b }</code>','Arrow functions <code>const add = (a,b) =&gt; a+b</code>'],
+ ['Strings','Glue with <code>+</code>: <code>"Hi " + name</code>','Template literals <code>`Hi ${name}`</code>, multi-line too'],
+ ['Default values','<code>b = b || 1</code> inside the function','<code>function f(a, b = 1)</code>'],
+ ['Unpacking values','<code>var x = obj.x; var y = obj.y</code>','Destructuring <code>const {x, y} = obj</code>'],
+ ['Spread / rest','Merge with <code>arr1.concat(arr2)</code>; any-number-of-arguments via the array-like <code>arguments</code>','Spread unpacks: <code>[...arr1, ...arr2]</code>, <code>{...obj}</code>, <code>Math.max(...nums)</code>. Rest packs: <code>function f(...nums)</code>, <code>const [first, ...others] = arr</code>'],
+ ['Classes','Constructor functions + prototype','<code>class</code>, <code>extends</code>, <code>super</code>'],
+ ['Modules','None built in (script tags, IIFEs)','<code>import</code> / <code>export</code>'],
+ ['Async code','Callbacks (nested "callback hell")','<code>Promise</code> (and later async/await)'],
+ ['Loops','<code>for</code>, <code>forEach</code>','<code>for...of</code> over any iterable'],
+ ['Collections','Only objects and arrays','<code>Map</code>, <code>Set</code>, <code>WeakMap</code>, <code>WeakSet</code>'],
+ ['New primitive','—','<code>Symbol</code>'],
+ ['Object literals','<code>{ name: name }</code>','Shorthand <code>{ name }</code>, computed keys <code>{[key]: 1}</code>']
+];
+$('#estab').innerHTML=ES.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+const PAIRS=[
+ ['var vs let: block scope',`var x = 1;
+if (true) {
+  var x = 2; // same variable!
+}
+console.log(x); // 2`,`let x = 1;
+if (true) {
+  let x = 2; // a new, separate x
+}
+console.log(x); // 1`],
+ ['Functions',`var square = function (n) {
+  return n * n;
+};
+console.log(square(4));`,`const square = n => n * n;
+console.log(square(4));`],
+ ['Strings',`var name = "Asha", age = 20;
+console.log("Hi " + name + ", you are " + age + "!");`,`const name = "Asha", age = 20;
+console.log(\`Hi \${name}, you are \${age}!\`);`],
+ ['Default parameters',`function greet(name) {
+  name = name || "friend";
+  return "Hello " + name;
+}
+console.log(greet());`,`function greet(name = "friend") {
+  return \`Hello \${name}\`;
+}
+console.log(greet());`],
+ ['Destructuring',`var user = { name: "Ravi", city: "Pune" };
+var name = user.name;
+var city = user.city;
+console.log(name, city);`,`const user = { name: "Ravi", city: "Pune" };
+const { name, city } = user;
+console.log(name, city);`],
+ ['Spread: merge two lists',`var fruits = ["apple", "mango"];
+var veggies = ["carrot", "peas"];
+var basket = fruits.concat(veggies);
+console.log(basket);`,`const fruits = ["apple", "mango"];
+const veggies = ["carrot", "peas"];
+const basket = [...fruits, ...veggies];
+console.log(basket);`],
+ ['Rest: a function that takes any number of values',`function total() {
+  // "arguments" is array-like, not a real array
+  var sum = 0;
+  for (var i = 0; i < arguments.length; i++) {
+    sum += arguments[i];
+  }
+  return sum;
+}
+console.log(total(10, 20, 30));`,`function total(...prices) {
+  // prices is a real array
+  let sum = 0;
+  for (const p of prices) sum += p;
+  return sum;
+}
+console.log(total(10, 20, 30));`],
+ ['Classes',`function Dog(name) {
+  this.name = name;
+}
+Dog.prototype.bark = function () {
+  return this.name + " says woof";
+};
+console.log(new Dog("Bruno").bark());`,`class Dog {
+  constructor(name) { this.name = name; }
+  bark() { return \`\${this.name} says woof\`; }
+}
+console.log(new Dog("Bruno").bark());`]
+];
+const ph=document.createElement('div');
+ph.innerHTML=PAIRS.map(([t,a,b])=>`<div class="card"><h3 style="margin-top:0">${t}</h3><div class="vs"><div><h4 class="es5">ES5</h4><div class="code"><textarea spellcheck="false">${esc(a)}</textarea></div></div><div><h4 class="es6">ES6</h4><div class="code"><textarea spellcheck="false">${esc(b)}</textarea></div></div></div></div>`).join('');
+$('#espairs').append(ph);
+
+/* ---------- practice tasks ---------- */
+const TASKS=[
+ ['Convert temperature (instructor task)','Convert between Celsius and Fahrenheit. Celsius = (Fahrenheit − 32) × 5/9, and Fahrenheit = Celsius × 9/5 + 32.',`let celsius = 37;
+// your code: calculate fahrenheit
+`,'Use the arithmetic operators * / + and brackets for order.',`let celsius = 37;
+let fahrenheit = celsius * 9 / 5 + 32;
+console.log(celsius + "°C =", fahrenheit + "°F");
+
+let f = 98.6;
+let c = (f - 32) * 5 / 9;
+console.log(f + "°F =", c.toFixed(1) + "°C");`],
+ ['Calculate average','Find the average of three test scores.',`let s1 = 78, s2 = 91, s3 = 85;
+// your code
+`,'Add them up, then divide by how many there are.',`let s1 = 78, s2 = 91, s3 = 85;
+let average = (s1 + s2 + s3) / 3;
+console.log("Average:", average.toFixed(2));`],
+ ['Product info','Describe a product using its name, price and description.',`// make variables (or an object!) for a product
+`,'Try an object with three properties, then a template literal to print it.',`const product = {
+  name: "Wireless Mouse",
+  price: 799,
+  description: "Silent clicks, 12-month battery"
+};
+console.log(\`\${product.name} costs ₹\${product.price}. \${product.description}.\`);`],
+ ['Data type checks','Confirm your variables have the right types with typeof.',`let name = "Asha";
+let age = 21;
+let isStudent = true;
+// check each one
+`,'typeof name gives "string". Compare it with === "string".',`let name = "Asha", age = 21, isStudent = true;
+console.log(typeof name, typeof name === "string");
+console.log(typeof age, typeof age === "number");
+console.log(typeof isStudent, typeof isStudent === "boolean");`],
+ ['Loan payments (student task)','Monthly payment on a fixed-rate loan: M = P × r × (1+r)ⁿ ÷ ((1+r)ⁿ − 1), where P = loan amount, r = yearly rate ÷ 12 ÷ 100, n = months.',`let P = 500000;   // loan amount
+let yearlyRate = 9;
+let n = 60;       // months
+// your code
+`,'Work out r first. Use ** for the power.',`let P = 500000, yearlyRate = 9, n = 60;
+let r = yearlyRate / 12 / 100;
+let M = P * r * (1 + r) ** n / ((1 + r) ** n - 1);
+console.log("Monthly payment: ₹" + M.toFixed(2));
+console.log("Total paid: ₹" + (M * n).toFixed(2));`],
+ ['Is Ram older than Mohan? (instructor task)','Check whether Ram\'s age is greater than Mohan\'s.',`let ramAge = 24;
+let mohanAge = 22;
+`,'Use the > operator, which gives true or false.',`let ramAge = 24, mohanAge = 22;
+console.log("Ram is older:", ramAge > mohanAge);`],
+ ['Did Sunil pass?','Passing marks are 35. Check if Sunil passed.',`let sunilMarks = 41;
+`,'>= includes 35 itself as a pass.',`let sunilMarks = 41;
+const PASS = 35;
+console.log("Sunil passed:", sunilMarks >= PASS);`],
+ ['Swap values without a temp variable','Swap two variables. Then try it with strings and watch coercion bite!',`let a = 10, b = 20;
+`,'a = a + b; b = a - b; a = a - b. Or the ES6 way: [a, b] = [b, a].',`let a = 10, b = 20;
+a = a + b; b = a - b; a = a - b;
+console.log(a, b); // 20 10
+
+let x = "10", y = "20";
+x = x + y;            // "1020"  ← + concatenates strings!
+y = x - y;            // 1000    ← - converts to numbers
+x = x - y;            // 20
+console.log(x, y, typeof y); // works, but y became a number
+
+let p = 1, q = 2;
+[p, q] = [q, p];      // ES6 destructuring swap
+console.log(p, q);`],
+ ['Numeric strings','Two variables hold numeric strings. Add and subtract them correctly.',`let n1 = "25", n2 = "17";
+`,'"25" + "17" gives "2517". Convert with Number() first. Subtraction already converts.',`let n1 = "25", n2 = "17";
+console.log(n1 + n2);                 // "2517" (oops)
+console.log(Number(n1) + Number(n2)); // 42
+console.log(n1 - n2);                 // 8 (- coerces to numbers)`],
+ ['Concatenate strings and booleans','Mix strings and booleans with + and observe coercion.',`let msg = "Logged in: ";
+let isLoggedIn = true;
+`,'String + boolean gives a string. Boolean + number gives a number.',`let msg = "Logged in: ";
+let isLoggedIn = true;
+console.log(msg + isLoggedIn);   // "Logged in: true"
+console.log(isLoggedIn + 1);     // 2
+console.log(true + false);       // 1
+console.log("" + false);         // "false"`]
+];
+$('#tasks').innerHTML=TASKS.map(([t,d,start,hint,sol],i)=>`<div class="card"><h3 style="margin-top:0">${i+1}. ${esc(t)}</h3><p>${esc(d)}</p><div class="code"><textarea spellcheck="false">${esc(start)}</textarea></div><details><summary>Hint</summary><p>${esc(hint)}</p></details><details><summary>Show a solution</summary><div class="code sol"><textarea spellcheck="false">${esc(sol)}</textarea></div></details></div>`).join('');
+// wire up code boxes created after the first pass
+for(const box of $$('#espairs .code, #tasks .code')){
+  if($('.bar',box))continue;
+  const ta=$('textarea',box),orig=ta.value;fit(ta);ta.addEventListener('input',()=>fit(ta));
+  const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<span class="lab">editable · Ctrl+Enter runs</span><button class="sm">Run ▶</button><button class="sm ghost">Reset</button><button class="sm ghost">Copy</button>';
+  const out=document.createElement('div');out.className='out';out.setAttribute('aria-live','polite');box.append(bar,out);
+  const [r,re,cp]=$$('button',bar);
+  const go=()=>{out.innerHTML='';for(const [t,s] of run(ta.value)){const d=document.createElement('div');if(t!=='l')d.className=t;d.textContent=(t==='l'?'› ':t==='e'?'✖ ':'')+s;out.append(d);}out.classList.add('on');};
+  r.onclick=go;re.onclick=()=>{ta.value=orig;fit(ta);out.classList.remove('on');};
+  ta.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end');}if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();go();}});
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);cp.textContent='Copied!';}catch(e){ta.select();cp.textContent='Selected: press Ctrl+C';}setTimeout(()=>cp.textContent='Copy',1600);};
+}
+
+/* ---------- final quiz ---------- */
+const QZ=[
+ ['Who created JavaScript?',['Brendan Eich','Ryan Dahl','Tim Berners-Lee','James Gosling'],0,'Brendan Eich built it at Netscape in 1995. Ryan Dahl created Node.js.'],
+ ['What was JavaScript\'s very first name?',['LiveScript','Mocha','ECMAScript','JScript'],1,'Mocha → LiveScript → JavaScript, all in 1995.'],
+ ['In which year was ES6 (ES2015) released?',['2009','2012','2015','2020'],2,'June 2015. That\'s why it\'s also called ES2015.'],
+ ['Which line is an error?',['let x;','var y;','const z;','let a = 1, b = 2;'],2,'A const must be given a value when it is declared.'],
+ ['What does 35 + "hello" give?',['NaN','Error','"35hello"','35'],2,'With + and a string, the number becomes a string and they are joined.'],
+ ['What does typeof null return?',['"null"','"object"','"undefined"','"number"'],1,'A long-standing JavaScript quirk.'],
+ ['What is "5" === 5?',['true','false','NaN','Error'],1,'=== checks type too: string vs number.'],
+ ['Which value is truthy?',['0','""','"0"','null'],2,'"0" is a non-empty string, so it is truthy.'],
+ ['Which is a valid variable name?',['1stName','first-name','$firstName','new'],2,'Names may start with $, _ or a letter, and must not be keywords.'],
+ ['Which feature came with ES6?',['console.log','Arrow functions','JSON','var'],1,'Arrow functions, let/const, classes, template literals and more arrived in ES6.']
+];
+let qi=0,qs=0;
+function qRender(){
+  const box=$('#qz');
+  if(qi>=QZ.length){box.innerHTML=`<h3 style="margin-top:0">You scored ${qs} / ${QZ.length}</h3><p>${qs===QZ.length?'Perfect! Jay is doing a happy dance.':qs>=7?'Great job! Review the ones you missed.':'Good start. Scroll up, play with the examples, then try again.'}</p><button id="qagain">Play again</button>`;$('#qagain').onclick=()=>{qi=0;qs=0;qRender();};if(qs===QZ.length)confetti(160);return;}
+  const [q,opts]=QZ[qi];
+  box.innerHTML=`<p class="why" style="margin-top:0">Question ${qi+1} of ${QZ.length} · Score ${qs}</p><h3 style="margin-top:0">${esc(q)}</h3><div class="opts">${opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div><p class="why" id="qexp"></p>`;
+}
+$('#qz').addEventListener('click',e=>{
+  const b=e.target.closest('.opts button');if(!b||b.disabled)return;
+  const [,,ans,exp]=QZ[qi];const pick=+b.dataset.i;
+  $$('.opts button').forEach((x,i)=>{x.disabled=true;if(i===ans)x.classList.add('right');else if(i===pick)x.classList.add('wrong');});
+  if(pick===ans)qs++;
+  $('#qexp').textContent=(pick===ans?'Correct! ':'Not quite. ')+exp;
+  const n=document.createElement('button');n.textContent=qi===QZ.length-1?'See my score':'Next question';n.style.marginTop='10px';n.onclick=()=>{qi++;qRender();};$('#qz').append(n);
+});
+qRender();
+}
+</script>
+</body>
+</html>
