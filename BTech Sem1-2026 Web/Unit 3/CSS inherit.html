@@ -38,6 +38,7 @@ ul{margin:6px 0 0;padding-left:20px}
 table{border-collapse:collapse;width:100%;background:var(--card);border:2.5px solid var(--line);border-radius:14px;overflow:hidden;font-size:15.5px}
 th,td{text-align:left;padding:8px 12px;border-bottom:1.5px solid light-dark(#e3e3dc,#33333b)}
 th{background:var(--y);color:#17171b}
+.kw{display:grid;gap:4px}.kn{font:800 22px "Baloo 2",sans-serif;background:var(--y);color:#17171b;padding:0 10px;border-radius:8px}.kd{margin:.5em 0 0}.kid{color:#2965f1;font-weight:700;border:3px solid #2965f1;padding:10px 12px;border-radius:10px;margin-top:8px}
 @media(max-width:560px){.cols{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -71,12 +72,26 @@ th{background:var(--y);color:#17171b}
   </div>
  </div>
 
- <h2>3. Its cousins</h2>
+ <h2>3. Its cousins: inherit vs initial vs unset</h2>
+ <p>Same setup for all three: the parent is <b style="color:#d6336c">pink with a dashed border</b>, and the child has its own <b style="color:#2965f1">blue text and solid blue border</b>. Watch what each keyword does to the child.</p>
+<pre>.parent { color: crimson; border: 3px dashed crimson; }
+.child  { color: blue;    border: 3px solid blue; }</pre>
+ <div class="kw">
+  <div class="demo"><b class="kn">inherit</b><p class="kd">Copy the parent's value.</p>
+<pre>.child { color: inherit; border: inherit; }</pre>
+   <div class="parent">Parent<div class="kid" style="color:inherit;border:inherit">Child: pink text + dashed border</div></div></div>
+  <div class="demo"><b class="kn">initial</b><p class="kd">Go back to CSS's built-in default, ignoring the parent. Default <code>color</code> is the normal text colour (usually black); default <code>border</code> is none.</p>
+<pre>.child { color: initial; border: initial; }</pre>
+   <div class="parent">Parent<div class="kid" style="color:initial;border:initial">Child: default text colour, no border</div></div></div>
+  <div class="demo"><b class="kn">unset</b><p class="kd">Smart mix: acts like <code>inherit</code> for properties that normally inherit (<code>color</code>), and like <code>initial</code> for the rest (<code>border</code>).</p>
+<pre>.child { color: unset; border: unset; }</pre>
+   <div class="parent">Parent<div class="kid" style="color:unset;border:unset">Child: pink text (inherited), no border (default)</div></div></div>
+ </div>
  <table>
-  <tr><th>Keyword</th><th>Means</th></tr>
-  <tr><td><code>inherit</code></td><td>Copy the parent's value</td></tr>
-  <tr><td><code>initial</code></td><td>Use CSS's built-in default (e.g. <code>color</code> → black)</td></tr>
-  <tr><td><code>unset</code></td><td>Act like <code>inherit</code> for text styles, <code>initial</code> for the rest</td></tr>
+  <tr><th>Keyword</th><th><code>color</code> becomes</th><th><code>border</code> becomes</th></tr>
+  <tr><td><code>inherit</code></td><td>pink (parent's)</td><td>dashed pink (parent's)</td></tr>
+  <tr><td><code>initial</code></td><td>default (black)</td><td>none (default)</td></tr>
+  <tr><td><code>unset</code></td><td>pink (inherits)</td><td>none (default)</td></tr>
  </table>
 
  <h2>Common real use</h2>
