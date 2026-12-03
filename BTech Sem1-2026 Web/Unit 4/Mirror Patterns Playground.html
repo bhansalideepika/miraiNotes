@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mirror Patterns Playground</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lexend:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* VOICE: a playful maths club — bouncy, encouraging, still exact.
+   IDEA: a sheet of squared paper you fold so ink prints onto the other half.
+   PICTURE: the live grid; blue half is drawn, coral half flips across the fold like wet ink.
+   COLOUR and TYPE: sky paper, electric blue, coral, sunshine yellow; Baloo 2 + Lexend + JetBrains Mono.
+   LAYOUT: title with folding-paper toy, mode switch, grid beside chunky controls, then table, ideas, code. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef3ff,#10131f);--ink:light-dark(#1a1f36,#eef1ff);--mut:light-dark(#555c7a,#a5acc9);
+--line:light-dark(rgba(58,92,255,.12),rgba(140,160,255,.09));--panel:light-dark(#ffffff,#1a1f33);
+--blue:light-dark(#3a5cff,#7d93ff);--blue2:light-dark(#dde4ff,#28305a);--coral:light-dark(#ff5a5f,#ff8086);
+--coral2:light-dark(#ffe0e1,#4b2430);--sun:#ffc93c;--sun2:light-dark(#fff1c4,#4a3d17);--ok:light-dark(#18a058,#4ade80);
+--bd:light-dark(#cfd7f3,#323a5e);--sh:light-dark(#b9c4ef,#05070f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Lexend,system-ui,sans-serif;overflow-x:clip;
+background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:26px 26px}
+.band{padding:clamp(22px,4vw,52px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Baloo 2",Lexend,sans-serif;font-weight:800}
+h1{font-size:clamp(34px,5.4vw,54px);line-height:1.02;margin:0 0 10px;text-wrap:balance}
+h1 .w{color:var(--blue)}h1 .w2{color:var(--coral)}
+h2{font-size:30px;line-height:1.1;margin:0 0 12px}
+h3{font-size:21px;margin:0 0 6px;line-height:1.15}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:17px;color:var(--mut)}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em;overflow-wrap:anywhere;background:var(--sun2);padding:1px 6px;border-radius:6px}
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:center;padding-bottom:6px}
+.toy{width:100%;max-width:330px;justify-self:center;aspect-ratio:1.4;cursor:pointer}
+.toy .flap{transform-origin:50% 50%;transform-box:view-box;animation:flap 3.2s ease-in-out infinite}
+@keyframes flap{0%,15%{transform:scaleX(1)}45%,60%{transform:scaleX(-1)}90%,100%{transform:scaleX(1)}}
+.card{background:var(--panel);border:2px solid var(--bd);border-radius:20px;padding:18px;box-shadow:0 6px 0 var(--sh)}
+/* chunky buttons */
+button,select{font:600 16px Lexend,sans-serif;min-height:46px;border-radius:14px;border:2px solid var(--bd);background:var(--panel);color:var(--ink);padding:8px 14px;box-shadow:0 4px 0 var(--sh);transition:transform .08s,box-shadow .08s,background .15s}
+button{cursor:pointer}
+button:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--sh)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+select{width:100%;cursor:pointer}
+[aria-pressed=true],[aria-selected=true]{background:var(--blue)!important;color:#fff!important;border-color:var(--blue)!important}
+.big{background:var(--sun);color:#1a1f36;border-color:#e0a800;font-size:17px}
+.modes{display:inline-flex;gap:8px;background:var(--panel);padding:6px;border-radius:18px;border:2px solid var(--bd);flex-wrap:wrap}
+.modes button{box-shadow:none;border-color:transparent}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;gap:4px;justify-content:center;padding:16px 4px;position:relative;perspective:700px}
+.cell{width:var(--cs);height:var(--cs);border-radius:calc(var(--cs)*.28);display:grid;place-items:center;font:700 calc(var(--cs)*.5)/1 "JetBrains Mono",monospace;color:#fff;user-select:none;transition:transform .15s}
+.e{outline:2px dashed var(--bd);outline-offset:-2px}
+.o{background:var(--blue);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.m{background:var(--coral);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.cell.o:hover,.cell.m:hover{transform:scale(1.12) rotate(-4deg)}
+.src{outline:4px solid var(--sun);outline-offset:2px;transform:scale(1.15)!important;z-index:2}
+.hov{outline:4px solid var(--ink);outline-offset:2px;z-index:2}
+.hid{opacity:0;transform:scale(.3)}
+.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d)}
+@keyframes pop{from{transform:scale(0) rotate(-30deg);opacity:0}}
+.fb{animation:fb .55s cubic-bezier(.3,1.4,.5,1) both;animation-delay:var(--d);transform-origin:50% -60%}
+@keyframes fb{from{transform:rotateX(-100deg);opacity:0}}
+.fr{animation:fr .55s cubic-bezier(.3,1.4,.5,1) both;animation-delay:var(--d);transform-origin:-60% 50%}
+@keyframes fr{from{transform:rotateY(100deg);opacity:0}}
+.ax{position:absolute;pointer-events:none;border-color:var(--sun)}
+.ax.h{left:0;right:0;border-top:4px dashed}.ax.v{top:0;bottom:0;border-left:4px dashed}
+/* challenge cells */
+.q{cursor:pointer;background:var(--coral2);outline:2px dashed var(--coral);outline-offset:-2px}
+.q:hover{transform:scale(1.1)}
+.q.pk{background:var(--coral);outline:none;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.q.ok{background:var(--ok);outline:none}
+.q.bad{background:var(--ink);color:var(--bg);outline:none;animation:shake .4s}
+.q.miss{background:transparent;outline:3px solid var(--ok);outline-offset:-3px;color:var(--ok)}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:5px;vertical-align:-3px;margin-right:6px}
+.bubble{min-height:52px;font-size:15px;background:var(--sun2);border-radius:16px;padding:12px 16px;position:relative}
+.bubble::before{content:"";position:absolute;top:-10px;left:28px;border:10px solid transparent;border-top:0;border-bottom-color:var(--sun2)}
+.ctl{display:flex;flex-direction:column;gap:16px}
+.lbl{font-size:14px;font-weight:600;display:block;margin-bottom:8px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font-size:14px;min-height:42px;padding:6px 12px}
+.sym button{width:50px;font:700 20px "JetBrains Mono",monospace;padding:0}
+.stepper{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:10px;align-items:center}
+.stepper button{padding:0;font-size:22px}
+.stepper output{text-align:center;font:800 40px/1 "Baloo 2",sans-serif;color:var(--blue)}
+.tog{display:flex;gap:12px;align-items:center;font-size:15px;cursor:pointer}
+.tog input{appearance:none;width:52px;height:30px;border-radius:30px;background:var(--bd);position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}
+.tog input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s cubic-bezier(.3,1.6,.5,1);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.tog input:checked{background:var(--blue)}.tog input:checked::after{left:25px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sum{font-size:15px;color:var(--mut);border-top:2px dashed var(--bd);padding-top:12px}.sum b{color:var(--ink)}
+.score{display:flex;gap:10px;flex-wrap:wrap}
+.score div{flex:1;background:var(--blue2);border-radius:14px;padding:8px 12px;text-align:center;font-size:13px;color:var(--mut)}
+.score b{display:block;font:800 30px/1.1 "Baloo 2",sans-serif;color:var(--blue)}
+.qinfo{font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:2px dashed var(--bd);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.num{text-align:right;font-family:"JetBrains Mono",monospace;width:4.5em}
+td.out{font-family:"JetBrains Mono",monospace;white-space:pre;color:var(--blue);font-weight:700}
+tr.mir td.out{color:var(--coral)}
+tbody tr{cursor:pointer;transition:background .15s}
+tr.on{background:var(--sun2)}
+.scroll{overflow-x:auto}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
+.steps .card{transition:transform .2s}
+.steps .card:hover{transform:rotate(-1.2deg) translateY(-4px)}
+.steps .card:nth-child(2n):hover{transform:rotate(1.2deg) translateY(-4px)}
+.steps p{font-size:15px}
+.badge{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--sun);color:#1a1f36;font:800 22px "Baloo 2";margin-bottom:8px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+pre{margin:0;overflow-x:auto;background:light-dark(#151a30,#0a0d18);color:#e8ecff;border-radius:18px;padding:18px;font:14px/1.65 "JetBrains Mono",monospace;box-shadow:0 6px 0 var(--sh)}
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.confetti{position:fixed;width:10px;height:14px;pointer-events:none;z-index:50;border-radius:3px;animation:cf 1.3s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+[hidden]{display:none!important}
+footer{color:var(--mut);font-size:14px}
+@media(max-width:860px){.main,.hero{grid-template-columns:minmax(0,1fr)}.toy{max-width:240px}}
+@media(max-width:600px){table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div>
+    <h1>Draw <span class="w">half</span>. Fold it. Get the <span class="w2">whole</span> pattern.</h1>
+    <p class="lead">Here <b>n</b> is the number of lines in one half. You write the rule for those n lines only. A tiny formula folds every other line, at the bottom or on the right, back onto one you already drew. Play with it, then take the challenge.</p>
+  </div>
+  <svg class="toy" viewBox="0 0 280 200" role="img" aria-label="A sheet of paper folding a triangle onto its mirror image" id="toy">
+    <rect x="14" y="14" width="252" height="172" rx="18" fill="var(--panel)" stroke="var(--bd)" stroke-width="3"/>
+    <g id="toyL"></g>
+    <g class="flap"><g id="toyR"></g></g>
+    <line x1="140" y1="22" x2="140" y2="178" stroke="var(--sun)" stroke-width="4" stroke-dasharray="8 7"/>
+  </svg>
+</header>
+
+<div class="band" style="padding-block:4px 0">
+  <div class="modes" role="tablist">
+    <button role="tab" data-mode="ex" aria-selected="true">Explore</button>
+    <button role="tab" data-mode="ch">Challenge: finish the mirror</button>
+  </div>
+</div>
+
+<!-- EXPLORE -->
+<section class="band main" id="explore" style="padding-top:18px">
+  <div class="card stage">
+    <div class="grid" id="grid" aria-label="Pattern grid"></div>
+    <div class="bubble" id="hint" aria-live="polite">Hover or tap a coral cell and I'll show you which blue cell it copied.</div>
+    <div class="legend">
+      <span><i style="background:var(--blue)"></i>written by your loop</span>
+      <span><i style="background:var(--coral)"></i>mirrored copy</span>
+      <span><i style="background:var(--sun)"></i>fold line</span>
+    </div>
+  </div>
+  <div class="card ctl">
+    <div><span class="lbl">Famous patterns</span><div class="chips" id="presets"></div></div>
+    <div><label class="lbl" for="base">Half pattern (first n lines)</label><select id="base"></select></div>
+    <div><span class="lbl">Repeat it on the…</span>
+      <div class="seg" id="mir"><button data-m="bottom">Bottom</button><button data-m="right">Right</button><button data-m="both">Both</button></div></div>
+    <div><span class="lbl">n = lines in one half</span>
+      <div class="stepper"><button id="nm" aria-label="Decrease n">−</button><output id="nv">4</output><button id="np" aria-label="Increase n">+</button></div></div>
+    <label class="tog"><input type="checkbox" id="share" checked><span>Bottom mirror: share the middle line (2n−1 lines). Off = repeat it (2n).</span></label>
+    <div><span class="lbl">Symbol</span><div class="chips sym" id="sym"></div></div>
+    <div class="row2"><button class="big" id="playB">▶ Draw it</button><button id="foldB">Fold again</button></div>
+    <div class="sum" id="sum"></div>
+  </div>
+</section>
+
+<!-- CHALLENGE -->
+<section class="band main" id="challenge" hidden style="padding-top:18px">
+  <div class="card stage">
+    <div class="grid" id="qgrid" aria-label="Challenge grid"></div>
+    <div class="bubble" id="qhint" aria-live="polite"></div>
+  </div>
+  <div class="card ctl">
+    <div class="score"><div><b id="sc">0</b>solved</div><div><b id="st">0</b>streak</div><div><b id="tr">0</b>tries</div></div>
+    <div class="qinfo" id="qinfo"></div>
+    <button class="big" id="checkB">Check my mirror</button>
+    <div class="row2"><button id="hintB">Hint: one line</button><button id="newB">New puzzle</button></div>
+    <div class="sum">Tap the pink squares to fill in where the ink lands after folding. Blue is already drawn for you.</div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>Line by line: which half-line gets printed?</h2>
+  <p id="mapIntro"></p>
+  <div class="card scroll"><table id="map"><thead><tr><th>Loop line i</th><th>Uses half-line r</th><th>How r was found</th><th>Printed</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="band">
+  <h2>The whole trick in four ideas</h2>
+  <div class="steps">
+    <div class="card"><span class="badge">1</span><h3>Rule for the half</h3><p>Number rows <code>r</code> and columns <code>c</code> from 0. Every half pattern is one yes/no rule. A right triangle prints when <code>c &lt;= r</code>. That rule only knows rows 0 to n−1.</p></div>
+    <div class="card"><span class="badge">2</span><h3>Fold the rows</h3><p>Let <code>i</code> run over every line. While <code>i &lt; n</code>, <code>r = i</code>. After that, count back: <code>r = 2n−2−i</code> (shared middle) or <code>r = 2n−1−i</code> (repeated). Both lines sit the same distance from the fold.</p></div>
+    <div class="card"><span class="badge">3</span><h3>Fold the columns</h3><p>Same trick sideways. If one half is <code>W</code> columns wide, column <code>j</code> uses <code>c = j</code> for <code>j &lt; W</code>, then <code>c = 2W−1−j</code>. In code: print the stars, a gap, then the stars again.</p></div>
+    <div class="card"><span class="badge">4</span><h3>Fold both ways</h3><p>Fold rows and columns and one quarter makes the whole picture. Right triangle, both ways, not shared = butterfly. Pyramid folded down = diamond.</p></div>
+  </div>
+  <p style="margin-top:18px">You'll also see a two-loop version in textbooks: one loop for the top half, then a second loop running backwards, <code>for i = n−2 down to 0</code>, with the same inside code. Same output; the formula version is shorter and works for the right side too.</p>
+</section>
+
+<section class="band">
+  <div class="codehead"><h2>Code for this exact pattern</h2><button id="copyB">Copy code</button></div>
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-l="cpp">C++</button><button role="tab" data-l="js">JavaScript</button>
+  </div>
+  <p>Three small functions: <code>printSpaces</code> prints blanks, <code>printStars</code> prints stars, and <code>printLine</code> uses them to make one line. The bottom half runs the same lines backwards.</p>
+  <pre id="code"></pre>
+</section>
+
+<footer class="band">Tip: predict the output on paper first, then change n here and check yourself.</footer>
+
+<script>
+{
+const B={
+  tri:{L:'0',S:'r + 1',T:'n - 1 - r',say:'a star from column 0 up to column r',name:'Right triangle',w:'n',wf:n=>n,c:'c <= r',f:(r,c,n)=>c<=r},
+  inv:{L:'0',S:'n - r',T:'r',say:'fewer stars each line: n - r of them',name:'Inverted triangle',w:'n',wf:n=>n,c:'c < n - r',f:(r,c,n)=>c<n-r},
+  ral:{L:'n - 1 - r',S:'r + 1',T:'0',say:'blanks first, stars pushed to the right edge',name:'Right-aligned triangle',w:'n',wf:n=>n,c:'c >= n - 1 - r',f:(r,c,n)=>c>=n-1-r},
+  pyr:{L:'n - 1 - r',S:'2 * r + 1',T:'n - 1 - r',say:'stars spread out from the centre column (n-1)',name:'Pyramid',w:'2*n - 1',wf:n=>2*n-1,c:'c >= n - 1 - r AND c <= n - 1 + r',f:(r,c,n)=>Math.abs(c-(n-1))<=r},
+  ipy:{L:'r',S:'2 * (n - r) - 1',T:'r',say:'stars shrink in towards the centre column',name:'Inverted pyramid',w:'2*n - 1',wf:n=>2*n-1,c:'c >= r AND c <= 2*n - 2 - r',f:(r,c,n)=>Math.abs(c-(n-1))<=n-1-r},
+  hol:{L:'0',S:'r + 1',T:'n - 1 - r',say:'only the edges: first column, last star, bottom line',name:'Hollow triangle',w:'n',wf:n=>n,c:'c <= r AND (c == 0 OR c == r OR r == n - 1)',f:(r,c,n)=>c<=r&&(c==0||c==r||r==n-1)},
+  num:{L:'0',S:'r + 1',T:'n - 1 - r',say:'print the column number (c + 1) instead of a star',name:'Number triangle (1, 12, 123…)',w:'n',wf:n=>n,c:'c <= r',f:(r,c,n)=>c<=r,num:true}
+};
+const P=[['Diamond','pyr','bottom',true],['Butterfly','tri','both',false],['Arrow','tri','bottom',true],['Hourglass','ipy','bottom',true],['Number hill','num','right',true],['Bow tie','tri','right',false]];
+const SYM=['*','#','@','+','o'];
+const S={base:'pyr',m:'bottom',n:4,share:true,lang:'cpp',sym:'*',shown:Infinity,anim:'all'};
+const $=id=>document.getElementById(id);
+let timer=null;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+$('base').innerHTML=Object.entries(B).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
+$('presets').innerHTML=P.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join('');
+$('sym').innerHTML=SYM.map(s=>`<button data-s="${s}" aria-label="Use ${s}">${s}</button>`).join('');
+
+/* geometry helpers, work for any config object */
+const dims=o=>{const n=o.n,W=B[o.base].wf(n),d=o.share?1:0;
+  return{n,W,R:o.m!=='right'?2*n-d:n,C:o.m!=='bottom'?2*W:W}};
+const rowOf=(o,i,n)=>o.m==='right'||i<n?i:(o.share?2*n-2-i:2*n-1-i);
+const colOf=(o,j,W)=>o.m==='bottom'||j<W?j:2*W-1-j;
+
+function sizeGrid(g,C){const box=g.parentElement.clientWidth-40;
+  const cs=Math.max(16,Math.min(46,Math.floor((box-4*(C-1))/C)));
+  g.style.setProperty('--cs',cs+'px');g.style.gridTemplateColumns=`repeat(${C},var(--cs))`;return cs}
+function axes(g,o,cs,C){const {n,W}=dims(o),step=cs+4;let h='';
+  if(o.m!=='right'){const y=16+(o.share?(n-1)*step+cs/2:n*step-2);h+=`<div class="ax h" style="top:${y-2}px"></div>`}
+  if(o.m!=='bottom'){const gw=C*cs+4*(C-1),x0=(g.clientWidth-gw)/2,x=x0+W*step-2;h+=`<div class="ax v" style="left:${x-2}px"></div>`}
+  return h}
+
+/* ---------- EXPLORE ---------- */
+function render(){
+  const g=$('grid'),{n,W,R,C}=dims(S),b=B[S.base],cs=sizeGrid(g,C);
+  let h='';
+  for(let i=0;i<R;i++)for(let j=0;j<C;j++){
+    const r=rowOf(S,i,n),c=colOf(S,j,W),on=b.f(r,c,n),mir=(i!==r||j!==c);
+    let cls=on?(mir?'m':'o'):'e',d=0;
+    const animate=S.anim==='all'||(S.anim===i);
+    if(animate&&on){
+      if(!mir){cls+=' pop';d=S.anim==='all'?(i+j)*25:j*30}
+      else{const far=(i!==r?i-n:0)+(j!==c?j-W:0);cls+=i!==r?' fb':' fr';d=S.anim==='all'?350+Math.max(0,far)*70+j*12:j*30}
+    }
+    h+=`<div class="cell ${cls}${i>=S.shown?' hid':''}" style="--d:${d}ms" data-i="${i}" data-j="${j}">${on?(b.num?c+1:S.sym):''}</div>`;
+  }
+  g.innerHTML=h+axes(g,S,cs,C);S.anim=null;
+  $('base').value=S.base;$('nv').textContent=S.n;$('share').checked=S.share;
+  $('nm').disabled=S.n<=1;$('np').disabled=S.n>=8;
+  document.querySelectorAll('#mir button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===S.m));
+  document.querySelectorAll('#sym button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===S.sym));
+  document.querySelectorAll('#presets button').forEach((x,k)=>{const p=P[k];x.setAttribute('aria-pressed',p[1]===S.base&&p[2]===S.m&&p[3]===S.share)});
+  document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.l===S.lang));
+  const tot=S.m!=='right'?`<b>${R}</b> lines (${S.share?'2n − 1':'2n'})`:`<b>${R}</b> lines (just n)`;
+  $('sum').innerHTML=`n = ${n}, one half is <b>${W}</b> column${W>1?'s':''} wide (W = ${b.w}). You get ${tot} × <b>${C}</b> columns.`;
+  table();code();
+}
+const change=f=>{stop();S.shown=Infinity;f();S.anim='all';render()};
+
+function lineText(i){const {n,W,C}=dims(S),b=B[S.base],r=rowOf(S,i,n);let s='';
+  for(let j=0;j<C;j++){const c=colOf(S,j,W);s+=b.f(r,c,n)?(b.num?String(c+1):S.sym)+' ':'  '}return s.replace(/\s+$/,'')}
+function table(){
+  const {n,R}=dims(S),k=S.share?2:1;
+  $('mapIntro').innerHTML=S.m==='right'
+   ?`Mirroring on the right adds no lines: every line i just uses r = i. The folding happens inside each line, on the columns.`
+   :`The first ${n} lines are written fresh. Every later line i folds back with <code>r = 2·${n} − ${k} − i</code> = <code>${2*n-k} − i</code>. Tap a row to light it up in the grid.`;
+  $('map').tBodies[0].innerHTML=Array.from({length:R},(_,i)=>{const r=rowOf(S,i,n),mir=i!==r;
+    return `<tr class="${mir?'mir':''}" data-i="${i}"><td class="num">${i}</td><td class="num">${r}</td><td>${mir?`${2*n-k} − ${i} = ${r} (copy)`:'i < n, so r = i'}</td><td class="out">${lineText(i)||' '}</td></tr>`}).join('');
+}
+function code(){
+  const b=B[S.base],js=S.lang==='js',bot=S.m!=='right',rgt=S.m!=='bottom',sh=S.share,sy=S.sym;
+  const V=js?'let':'int',I=js?'  ':'    ',num=!!b.num,hol=S.base==='hol';
+  const ind=a=>a.map(x=>x?I+x:x);
+  const add=x=>js?`text += ${x};`:`cout << ${x};`;
+  // one helper function with a single loop
+  const helper=(cmt,name,params,head,body)=>[`// ${cmt}`,
+    js?`function ${name}(${params.map(p=>p[1]).join(', ')}) {`:`void ${name}(${params.map(p=>p.join(' ')).join(', ')}) {`,
+    ...ind([...(js?['let text = "";']:[]),`${head} {`,...ind(body),'}',...(js?['return text;']:[])]),'}',''];
+  const pre=js?'make':'print',SP=pre+'Spaces',ST=pre+(num?'Numbers':hol?'HollowStars':'Stars'),DN=pre+'NumbersBackwards';
+  const F=[];
+  F.push(...helper(`${js?'Makes':'Prints'} some blanks`,SP,[['int','count']],`for (${V} i = 1; i <= count; i++)`,[add('"  "')]));
+  if(num){
+    F.push(...helper(`${js?'Makes':'Prints'} 1 2 3 ... count`,ST,[['int','count']],`for (${V} i = 1; i <= count; i++)`,[add(js?'i + " "':'i << " "')]));
+    if(rgt)F.push(...helper(`${js?'Makes':'Prints'} count ... 3 2 1 (the mirror)`,DN,[['int','count']],`for (${V} i = count; i >= 1; i--)`,[add(js?'i + " "':'i << " "')]));
+  }else if(hol){
+    F.push(...helper(`${js?'Makes':'Prints'} stars only at the two ends (or all of them if full is true)`,ST,[['int','count'],['bool','full']],`for (${V} i = 1; i <= count; i++)`,
+      [`if (i == 1 || i == count || full) ${add(`"${sy} "`)}`,`else ${add('"  "')}`]));
+  }else{
+    F.push(...helper(`${js?'Makes':'Prints'} some stars`,ST,[['int','count']],`for (${V} i = 1; i <= count; i++)`,[add(`"${sy} "`)]));
+  }
+  const star=x=>hol?`${ST}(${x}, r == n - 1)`:`${ST}(${x})`;
+  // printLine
+  const L=[];
+  if(b.L!=='0')L.push(`${V} spaces = ${b.L};   // blanks before the ${num?'numbers':'stars'}`);
+  L.push(`${V} stars = ${b.S};   // ${num?'numbers':'stars'} on this line`);
+  if(rgt&&b.T!=='0')L.push(`${V} gap = 2 * ${b.T.includes(' ')?`(${b.T})`:b.T};   // blanks in the middle`);
+  L.push('');
+  const parts=[];
+  if(b.L!=='0')parts.push(`${SP}(spaces)`);
+  parts.push(star('stars'));
+  if(rgt){if(b.T!=='0')parts.push(`${SP}(gap)`);parts.push(num?`${DN}(stars)`:star('stars'));}
+  if(js)L.push(`console.log(${parts.join(' + ')});`);
+  else L.push(...parts.map(x=>x+';'),'cout << endl;   // next line');
+  F.push(`// Prints line number r${rgt?' (left half, gap, then the mirror)':''}`,
+    js?'function printLine(r, n) {':'void printLine(int r, int n) {',...ind(L),'}','');
+  const M=[`${js?'const':'int'} n = ${S.n};   // lines in one half`,'',bot?'// top half':'// every line',`for (${V} r = 0; r < n; r++) {`,I+'printLine(r, n);','}'];
+  if(bot)M.push('',`// bottom half: same lines, backwards${sh?' (skip the middle one)':''}`,`for (${V} r = n - ${sh?2:1}; r >= 0; r--) {`,I+'printLine(r, n);','}');
+  let out;
+  if(js)out=[...F,...M].join('\n').replace(/ == /g,' === ');
+  else out=['#include <iostream>','using namespace std;','',...F,'int main() {',...ind(M),'',I+'return 0;','}'].join('\n');
+  out=out.replace(/\br\b/g,'l');   // l = line number
+  $('code').textContent=out;
+}
+
+/* hover / tap explain */
+const HINT0='Hover or tap a coral cell and I\'ll show you which blue cell it copied.';
+function clearHi(){$('grid').querySelectorAll('.src,.hov').forEach(x=>x.classList.remove('src','hov'));document.querySelectorAll('#map tr.on').forEach(x=>x.classList.remove('on'))}
+function hi(el){
+  clearHi();if(!el||!el.dataset.i)return;
+  const {n,W}=dims(S),i=+el.dataset.i,j=+el.dataset.j,r=rowOf(S,i,n),c=colOf(S,j,W);
+  const tr=document.querySelector(`#map tr[data-i="${i}"]`);if(tr)tr.classList.add('on');
+  el.classList.add('hov');
+  if(i===r&&j===c){$('hint').innerHTML=`Line <b>${i}</b>, column <b>${j}</b> is drawn straight from the rule (r = ${r}, c = ${c}). Nothing to fold here.`;return}
+  const src=$('grid').querySelector(`[data-i="${r}"][data-j="${c}"]`);if(src)src.classList.add('src');
+  const how=i!==r&&j!==c?'folded twice, down and across':i!==r?'folded up from the bottom':'folded back from the right';
+  $('hint').innerHTML=`Line <b>${i}</b>, column <b>${j}</b> is a copy of line <b>${r}</b>, column <b>${c}</b>: ${how}. Look for the yellow ring.`;
+}
+$('grid').addEventListener('mouseover',e=>hi(e.target.closest('.cell')));
+$('grid').addEventListener('click',e=>hi(e.target.closest('.cell')));
+$('grid').addEventListener('mouseleave',()=>{clearHi();$('hint').textContent=HINT0});
+$('map').tBodies[0].addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;const i=+tr.dataset.i;
+  clearHi();tr.classList.add('on');$('grid').querySelectorAll(`[data-i="${i}"]`).forEach(x=>x.classList.add('hov'));
+  $('grid').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})});
+
+function stop(){if(timer){clearInterval(timer);timer=null}}
+$('base').onchange=e=>change(()=>S.base=e.target.value);
+$('nm').onclick=()=>change(()=>S.n=Math.max(1,S.n-1));
+$('np').onclick=()=>change(()=>S.n=Math.min(8,S.n+1));
+$('share').onchange=e=>change(()=>S.share=e.target.checked);
+$('mir').onclick=e=>{const x=e.target.closest('button');if(x)change(()=>S.m=x.dataset.m)};
+$('presets').onclick=e=>{const x=e.target.closest('button');if(!x)return;const p=P[+x.dataset.p];change(()=>{S.base=p[1];S.m=p[2];S.share=p[3]})};
+$('sym').onclick=e=>{const x=e.target.closest('button');if(x)change(()=>S.sym=x.dataset.s)};
+$('tabs').onclick=e=>{const x=e.target.closest('button');if(!x)return;S.lang=x.dataset.l;render()};
+$('foldB').onclick=()=>change(()=>{});
+$('playB').onclick=()=>{
+  stop();const {R,n}=dims(S);S.shown=0;render();
+  timer=setInterval(()=>{const i=S.shown;S.shown++;S.anim=i;render();const r=rowOf(S,i,n);
+    $('hint').innerHTML=i===r?`Line <b>${i}</b>: still in the first half, so r = ${i}. Drawn fresh.`:`Line <b>${i}</b>: past the fold! r = ${r}, so it reprints line ${r}.`;
+    const tr=document.querySelector(`#map tr[data-i="${i}"]`);if(tr)tr.classList.add('on');
+    if(S.shown>=R){stop();$('hint').innerHTML+=' And that\'s the whole pattern!'}},RM?250:700);
+};
+$('copyB').onclick=async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('copyB').textContent='Copied!'}catch(e){$('copyB').textContent='Select the code to copy'}setTimeout(()=>$('copyB').textContent='Copy code',1800)};
+
+/* ---------- CHALLENGE ---------- */
+const Q={o:null,picks:new Set(),checked:false,solved:0,streak:0,tries:0};
+try{const s=JSON.parse(localStorage.getItem('mirrorScore')||'{}');Q.solved=s.solved|0;Q.streak=s.streak|0;Q.tries=s.tries|0}catch(e){}
+const save=()=>{try{localStorage.setItem('mirrorScore',JSON.stringify({solved:Q.solved,streak:Q.streak,tries:Q.tries}))}catch(e){}};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function newPuzzle(){
+  const base=pick(['tri','inv','ral','pyr','ipy','hol']),m=pick(['bottom','right','both']);
+  const n=pick(m==='both'||B[base].wf(4)>4?[3,4]:[3,4,5]);
+  Q.o={base,m,n,share:Math.random()<.5};Q.picks=new Set();Q.checked=false;qrender(true);
+  $('qhint').innerHTML='The blue half is drawn. Where does the ink land after folding? Tap the pink squares.';
+}
+function qrender(anim){
+  const o=Q.o,g=$('qgrid'),{n,W,R,C}=dims(o),b=B[o.base],cs=sizeGrid(g,C);let h='';
+  for(let i=0;i<R;i++)for(let j=0;j<C;j++){
+    const r=rowOf(o,i,n),c=colOf(o,j,W),on=b.f(r,c,n),mir=(i!==r||j!==c),k=i+','+j,p=Q.picks.has(k);
+    if(!mir){h+=`<div class="cell ${on?'o':'e'}${anim&&on?' pop':''}" style="--d:${(i+j)*30}ms">${on?'*':''}</div>`;continue}
+    let cls='q';
+    if(Q.checked)cls+=on&&p?' ok':p?' bad':on?' miss':'';else if(p)cls+=' pk';
+    h+=`<button class="cell ${cls}" data-k="${k}" aria-label="line ${i} column ${j}${p?' filled':''}" style="box-shadow:none;padding:0;min-height:0;border:0">${(Q.checked&&on)||p?'*':''}</button>`;
+  }
+  g.innerHTML=h+axes(g,o,cs,C);
+  $('qinfo').innerHTML=`<b>${B[o.base].name}</b>, n = ${n}, repeated on the <b>${o.m==='both'?'bottom and right':o.m}</b>${o.m==='right'?'':`, middle line ${o.share?'<b>shared</b>':'<b>repeated</b>'}`}.`;
+  $('sc').textContent=Q.solved;$('st').textContent=Q.streak;$('tr').textContent=Q.tries;
+  $('checkB').textContent=Q.checked?'Next puzzle':'Check my mirror';
+}
+$('qgrid').addEventListener('click',e=>{const x=e.target.closest('.q');if(!x||Q.checked)return;const k=x.dataset.k;Q.picks.has(k)?Q.picks.delete(k):Q.picks.add(k);qrender(false)});
+$('checkB').onclick=e=>{
+  if(Q.checked){newPuzzle();return}
+  const o=Q.o,{n,W,R,C}=dims(o),b=B[o.base];let wrong=0,miss=0;
+  for(let i=0;i<R;i++)for(let j=0;j<C;j++){const r=rowOf(o,i,n),c=colOf(o,j,W);if(i===r&&j===c)continue;
+    const on=b.f(r,c,n),p=Q.picks.has(i+','+j);if(p&&!on)wrong++;if(on&&!p)miss++}
+  Q.tries++;Q.checked=true;
+  if(!wrong&&!miss){Q.solved++;Q.streak++;$('qhint').innerHTML=`<b>Perfect fold!</b> Streak: ${Q.streak}. ${pick(['You\'re a mirror master.','Nailed it.','The loop would be proud.','Exactly right.'])}`;boom(e.target)}
+  else{Q.streak=0;$('qhint').innerHTML=`Close! <b>${wrong}</b> extra (dark) and <b>${miss}</b> missed (green ring). Tip: each line past the fold copies line <code>${o.share?'2n−2−i':'2n−1−i'}</code>.`}
+  save();qrender(false);
+};
+$('hintB').onclick=()=>{
+  if(Q.checked)return;const o=Q.o,{n,W,R,C}=dims(o),b=B[o.base];
+  for(let i=0;i<R;i++){let need=false;
+    for(let j=0;j<C;j++){const r=rowOf(o,i,n),c=colOf(o,j,W);if(i===r&&j===c)continue;const on=b.f(r,c,n),k=i+','+j;if(on!==Q.picks.has(k))need=true}
+    if(need){for(let j=0;j<C;j++){const r=rowOf(o,i,n),c=colOf(o,j,W);if(i===r&&j===c)continue;const k=i+','+j;b.f(r,c,n)?Q.picks.add(k):Q.picks.delete(k)}
+      const r=rowOf(o,i,n);$('qhint').innerHTML=`I filled line <b>${i}</b> for you${i!==r?`: it copies line ${r}`:', its right side folds from the left'}. Hints don't break your streak, but try the next line yourself!`;qrender(false);return}}
+  $('qhint').textContent='Everything is already right. Press Check!';
+};
+$('newB').onclick=()=>{Q.streak=0;save();newPuzzle()};
+
+function boom(el){if(RM)return;const rc=el.getBoundingClientRect(),cols=['#3a5cff','#ff5a5f','#ffc93c','#18a058'];
+  for(let k=0;k<44;k++){const s=document.createElement('span');s.className='confetti';
+    s.style.left=rc.left+rc.width/2+'px';s.style.top=rc.top+'px';s.style.background=cols[k%4];
+    s.style.setProperty('--x',(Math.random()*360-180)+'px');s.style.setProperty('--y',(Math.random()*-260-40)+'px');s.style.setProperty('--r',(Math.random()*720)+'deg');
+    document.body.appendChild(s);setTimeout(()=>s.remove(),1400)}}
+
+/* mode switch */
+document.querySelector('.modes').onclick=e=>{const x=e.target.closest('button');if(!x)return;const ch=x.dataset.mode==='ch';
+  document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-selected',b===x));
+  $('explore').hidden=ch;$('challenge').hidden=!ch;stop();
+  if(ch){if(!Q.o)newPuzzle();else qrender(false)}else{S.shown=Infinity;S.anim='all';render()}};
+
+/* header toy: triangle and its mirror */
+{let l='',r='';for(let i=0;i<4;i++)for(let j=0;j<=i;j++){const y=44+i*30,x=118-j*26;
+  l+=`<rect x="${x-10}" y="${y}" width="22" height="22" rx="6" fill="var(--blue)"/>`;
+  r+=`<rect x="${280-x-12}" y="${y}" width="22" height="22" rx="6" fill="var(--coral)"/>`}
+ $('toyL').innerHTML=l;$('toyR').innerHTML=r;
+ $('toy').onclick=()=>{document.querySelectorAll('.modes button')[1].click();$('challenge').scrollIntoView({behavior:RM?'auto':'smooth'})}}
+
+let lastW=Math.round(document.body.getBoundingClientRect().width);const ro=new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w===lastW)return;lastW=w;if(!$('explore').hidden)render();else if(Q.o)qrender(false)});
+ro.observe(document.body);
+render();
+}
+</script>
+</body>
+</html>
