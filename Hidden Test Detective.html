@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hidden Test Detective</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly detective coach: calm, practical, "here's exactly why it failed"
+   IDEA: a case file: every failed hidden test is a mystery with clues (constraints, edge cases) and a culprit (the bug)
+   PICTURE: a live test-results board in the hero; click a red test to see its culprit
+   COLOUR and TYPE: electric blue field, ink black, JS yellow highlights, coral for failures, green for passes; Baloo 2 / Nunito / JetBrains Mono
+   LAYOUT: sticky lesson strip, sticker cards with offset shadows, code beside explanation, one column under 700px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121318);--ink:light-dark(#17171b,#f2f1ec);--mut:light-dark(#5a5a66,#a9a9b3);
+--blue:#2f5bff;--y:#f7df1e;--yt:light-dark(#fff7b8,#2a2711);--card:light-dark(#ffffff,#1c1d24);--line:light-dark(#17171b,#43444f);
+--pink:#ff5470;--ok:#169a52;--bad:#e5484d;--code:#1a1a21;--soft:light-dark(#f2f4fb,#1a1b22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(38px,6vw,60px);font-weight:800}
+h2{font-size:clamp(30px,4vw,44px);font-weight:800}
+h3{font-size:22px;font-weight:800;margin-top:1.2em}
+p{margin:.5em 0 .9em;max-width:72ch}
+a{color:inherit;text-decoration-color:var(--pink);text-decoration-thickness:2px;text-underline-offset:3px}
+code{font-family:"JetBrains Mono",monospace;font-size:.88em;background:var(--yt);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header.band{background:var(--blue);color:#fff}
+header code{background:#ffffff2e;color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.xp{margin-top:18px;background:#0d1a55;border-radius:99px;padding:5px;max-width:460px}
+.xp div{height:16px;border-radius:99px;background:var(--y);width:0;transition:width .6s}
+.xpl{font-weight:800;font-size:15px;margin-top:6px}
+.jay{display:flex;gap:12px;align-items:flex-end;margin-top:18px}
+.jay svg{width:92px;height:92px;flex:none;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-3deg)}}
+.bub{background:#fff;color:#17171b;border:3px solid #17171b;border-radius:18px 18px 18px 4px;padding:8px 14px;font-weight:800;box-shadow:4px 4px 0 #17171b}
+.board{background:#fff;color:#17171b;border:3px solid #17171b;border-radius:22px;padding:18px;box-shadow:7px 7px 0 #0d1a55}
+.board h3{margin:0 0 4px;font-size:19px}
+.board .sub{font-size:14.5px;color:#5a5a66;margin:0 0 10px}
+.pills{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.pills button{min-height:52px;padding:4px;font:800 14px "JetBrains Mono",monospace;box-shadow:3px 3px 0 #17171b}
+.pills button.p{background:#d8f5e3}.pills button.f{background:#ffd7de}
+.pills button.sel{outline:4px solid var(--blue);outline-offset:2px}
+.reason{background:#17171b;color:#f4f1d8;border-radius:14px;padding:12px 14px;font-size:15.5px;min-height:5.6em}
+.reason b{color:var(--y)}
+nav.strip{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:3px solid var(--line)}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:thin}
+.scroll a{flex:none;text-decoration:none;font-weight:800;font-size:14px;padding:7px 12px;border-radius:99px;border:2px solid var(--line);white-space:nowrap}
+.scroll a.done{background:var(--y);color:#17171b}
+.scroll a.done::after{content:" ✓"}
+@media(max-width:900px){nav.strip{position:static}}
+.lesson{border-top:3px solid var(--line)}
+.lesson:nth-of-type(even){background:var(--soft)}
+.tag{display:inline-block;font-weight:800;font-size:14px;background:var(--blue);color:#fff;border-radius:99px;padding:2px 12px;margin-bottom:10px}
+.card{background:var(--card);border:2.5px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:5px 5px 0 var(--line);margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.grid .card{margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.tip,.fix{border-radius:16px;padding:12px 16px 12px 64px;margin:16px 0;position:relative;border:2.5px solid var(--line);font-size:16px}
+.tip{background:var(--yt)}
+.fix{background:light-dark(#ffe7ec,#33191f)}
+.tip::before,.fix::before{position:absolute;left:12px;top:10px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-family:"Baloo 2";border:2.5px solid #17171b}
+.tip::before{content:"J";background:var(--y);color:#17171b}
+.fix::before{content:"!";background:var(--pink);color:#fff}
+.tip b:first-child,.fix b:first-child{display:block}
+ul.tick{padding-left:0;list-style:none}
+ul.tick li{padding-left:28px;position:relative;margin:6px 0}
+ul.tick li::before{content:"";position:absolute;left:4px;top:.55em;width:12px;height:12px;border-radius:4px;background:var(--y);border:2px solid var(--line)}
+details{border:2.5px solid var(--line);border-radius:14px;padding:10px 14px;margin:10px 0;background:var(--card)}
+summary{font-weight:800;cursor:pointer;min-height:28px}
+.scroll.t{display:block;padding:0;border:2.5px solid var(--line);border-radius:14px;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15.5px;background:var(--card)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1.5px solid light-dark(#e3e3dc,#33333b);vertical-align:top}
+th{background:var(--y);color:#17171b;font-family:"Baloo 2";font-size:17px}
+tr:last-child td{border-bottom:0}
+td.n{text-align:right;font-family:"JetBrains Mono",monospace;white-space:nowrap}
+pre.cpp,pre.box{font:14.5px/1.55 "JetBrains Mono",monospace;background:var(--code);color:#f4f1d8;padding:14px 16px;border-radius:14px;overflow-x:auto;margin:10px 0;border:2.5px solid var(--line)}
+.code{background:var(--code);border-radius:16px;border:2.5px solid var(--line);margin:14px 0;overflow:hidden;box-shadow:5px 5px 0 var(--line)}
+.code textarea{display:block;width:100%;resize:none;border:0;background:transparent;color:#f4f1d8;font:14.5px/1.6 "JetBrains Mono",monospace;padding:14px 16px;outline:none;white-space:pre;overflow-x:auto;tab-size:2}
+.code textarea:focus{box-shadow:inset 0 0 0 2px var(--y)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 10px;background:#25252e;border-top:1px solid #3a3a45}
+.bar .lab{color:#b9b9c4;font-size:13px;font-weight:700;margin-right:auto;font-family:"JetBrains Mono",monospace}
+.out{font:14px/1.45 "JetBrains Mono",monospace;color:#d6f5dd;background:#101015;padding:10px 16px;white-space:pre-wrap;border-top:1px dashed #3a3a45;display:none;max-height:320px;overflow-y:auto}
+.out.on{display:block}
+.out .e{color:#ff8a98}
+button{font:800 15px Nunito,sans-serif;min-height:40px;padding:6px 14px;border-radius:12px;border:2.5px solid #17171b;background:var(--y);color:#17171b;cursor:pointer;box-shadow:3px 3px 0 #17171b;transition:transform .08s}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #17171b}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+button.ghost{background:#fff}
+button.sm{min-height:34px;padding:3px 10px;font-size:13.5px}
+button.blue{background:var(--blue);color:#fff}
+.done-btn{margin-top:18px;font-size:17px;min-height:48px}
+.done-btn.got{background:var(--ok);color:#fff}
+input,select{font:16px Nunito,sans-serif;min-height:44px;padding:6px 12px;border-radius:12px;border:2.5px solid var(--line);background:var(--card);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.why{font-size:15.5px;color:var(--mut);margin-top:8px}
+.ok{color:var(--ok);font-weight:800}.no{color:var(--bad);font-weight:800}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:3px 3px 0 var(--line);font-size:14px}
+.chips button.sel{background:var(--y);color:#17171b}
+/* problem anatomy */
+.prob{background:var(--card);border:2.5px solid var(--line);border-radius:18px;padding:8px;box-shadow:5px 5px 0 var(--line)}
+.hot{display:block;width:100%;text-align:left;background:transparent;color:var(--ink);border:2.5px dashed transparent;box-shadow:none;border-radius:12px;padding:8px 12px;font:400 16px/1.55 Nunito,sans-serif;min-height:0}
+.hot:hover{border-color:light-dark(#c9cbe0,#4a4b58)}
+.hot.sel{border:2.5px solid var(--blue);background:light-dark(#eef2ff,#1e2340)}
+.hot b.h{display:block;font:800 17px "Baloo 2",sans-serif}
+.hot pre{margin:4px 0 0;font:14.5px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap}
+.explain{position:sticky;top:80px}
+.explain .card{margin-top:0}
+.explain h3{margin-top:0}
+/* stepper */
+.input-view{font:600 17px/1.7 "JetBrains Mono",monospace;background:#101015;color:#9b9bab;padding:12px 16px;border-radius:14px;white-space:pre;overflow-x:auto;min-height:4em}
+.input-view mark{background:var(--y);color:#17171b;border-radius:4px;padding:0 2px}
+.input-view .used{color:#f4f1d8}
+.input-view .nl{color:#5f5f70;font-size:.8em}
+.vars{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;min-height:44px}
+.vars div{font:600 15px "JetBrains Mono",monospace;padding:6px 12px;border-radius:12px;border:2.5px solid var(--line);background:var(--card)}
+.vars div.new{background:var(--y);color:#17171b}
+.vars div.empty{background:#ffd7de;color:#17171b}
+.msg{font-weight:800;font-size:17px;min-height:2.6em}
+.codelines{font:14.5px/1.55 "JetBrains Mono",monospace;background:var(--code);color:#f4f1d8;border-radius:14px;padding:10px 0;overflow-x:auto;margin:10px 0}
+.codelines div{padding:1px 16px;white-space:pre;border-left:5px solid transparent}
+.codelines div.on{background:#ff547033;border-left-color:var(--pink)}
+.codelines.click div{cursor:pointer}
+.codelines.click div:hover{background:#ffffff10}
+/* tests */
+.tests{display:grid;gap:8px;margin:10px 0}
+.trow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;border-radius:12px;border:2.5px solid var(--line);background:var(--card);font-size:15.5px}
+.trow .st{font-weight:800;min-width:9em}
+.trow.p{background:light-dark(#e3f7eb,#173022)}.trow.f{background:light-dark(#ffe3e8,#3a1a21)}.trow.r{background:light-dark(#fff4c2,#3a3315)}
+.trow .det{flex-basis:100%;font:14px/1.5 "JetBrains Mono",monospace;display:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.trow.show .det{display:block}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.calc label{font-weight:800;display:grid;gap:4px}
+.calc input,.calc select{width:100%}
+.big{font:800 clamp(18px,2.6vw,24px) "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.verdict .card{margin:0}
+.verdict .vt{font:800 15px "JetBrains Mono",monospace;display:inline-block;padding:3px 10px;border-radius:8px;background:var(--pink);color:#fff;margin-bottom:6px}
+.ladder{counter-reset:s;list-style:none;padding:0;margin:14px 0}
+.ladder li{counter-increment:s;position:relative;padding:10px 14px 10px 58px;margin:8px 0;border:2.5px solid var(--line);border-radius:14px;background:var(--card)}
+.ladder li::before{content:counter(s);position:absolute;left:12px;top:9px;width:34px;height:34px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center;font:800 18px "Baloo 2"}
+.edge label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;border:2px solid light-dark(#e3e3dc,#33333b);margin:6px 0;cursor:pointer;background:var(--card)}
+.edge input{width:22px;height:22px;min-height:0;flex:none;margin-top:3px;accent-color:var(--ok)}
+.edge code{white-space:normal}
+.rule{font-weight:700;background:var(--yt);border:2.5px solid var(--line);border-radius:14px;padding:10px 14px}
+.qz{max-width:740px}
+.qz .opts{display:grid;gap:10px;margin-top:12px}
+.qz .opts button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:3px 3px 0 var(--line)}
+.qz .opts button.right{background:var(--ok);color:#fff}
+.qz .opts button.wrong{background:var(--bad);color:#fff}
+.qz pre{font:15px/1.5 "JetBrains Mono",monospace;background:var(--code);color:#f4f1d8;padding:12px 14px;border-radius:12px;overflow-x:auto}
+footer.band{background:var(--blue);color:#fff;text-align:center;font-weight:700}
+footer small{display:block;opacity:.8;font-weight:400;margin-top:6px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
+#confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(max-width:700px){.hero,.two{grid-template-columns:minmax(0,1fr)}.explain{position:static}.pills{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div id="confetti" aria-hidden="true"></div>
+
+<header class="band">
+ <div class="wrap hero">
+  <div>
+   <h1>Hidden Test Detective</h1>
+   <p style="font-size:19px">Your code passes the sample tests… then fails on Submit. This guide teaches you to read coding problems (even the C++ ones), handle input like a pro, and hunt down the edge cases hiding in those secret test cases.</p>
+   <div class="xp" role="progressbar" aria-label="Lessons completed" aria-valuemin="0" aria-valuemax="100" id="xpbar"><div id="xpfill"></div></div>
+   <div class="xpl" id="xptext">0 lessons done.</div>
+   <div class="jay">
+    <svg viewBox="0 0 120 120" aria-label="Jay the detective mascot"><ellipse cx="56" cy="112" rx="36" ry="6" fill="#0d1a55" opacity=".5"/><rect x="16" y="26" width="80" height="80" rx="20" fill="#f7df1e" stroke="#17171b" stroke-width="5"/><path d="M14 30 Q56 4 98 30 Z" fill="#7a5a3a" stroke="#17171b" stroke-width="5" stroke-linejoin="round"/><rect x="10" y="28" width="92" height="9" rx="4" fill="#5b4129" stroke="#17171b" stroke-width="4"/><circle cx="42" cy="62" r="7" fill="#17171b"/><circle cx="70" cy="62" r="7" fill="#17171b"/><circle cx="44" cy="59" r="2.2" fill="#fff"/><circle cx="72" cy="59" r="2.2" fill="#fff"/><path d="M44 80 Q56 90 68 80" fill="none" stroke="#17171b" stroke-width="5" stroke-linecap="round"/><circle cx="96" cy="84" r="14" fill="#bfe3ff" fill-opacity=".6" stroke="#17171b" stroke-width="5"/><path d="M106 94 L116 106" stroke="#17171b" stroke-width="7" stroke-linecap="round"/></svg>
+    <div class="bub">Every failed test leaves clues. Let's find them!</div>
+   </div>
+  </div>
+  <div class="board">
+   <h3>Submission results</h3>
+   <p class="sub">Sample tests passed, but 3 hidden tests failed. Tap a red test to see why.</p>
+   <div class="pills" id="pills"></div>
+   <div class="reason" id="reason" aria-live="polite">Tap any test case above.</div>
+  </div>
+ </div>
+</header>
+
+<nav class="strip" aria-label="Lessons"><div class="scroll" id="navlinks">
+ <a href="#runsubmit">Run vs Submit</a><a href="#read">Read the problem</a><a href="#method">6-step method</a><a href="#cpp">C++ for JS coders</a><a href="#input">Reading input</a><a href="#stub">Function templates</a><a href="#constraints">Constraints decoder</a><a href="#culprits">Why hidden tests fail</a><a href="#lab">Hidden test lab</a><a href="#edges">Edge case checklist</a><a href="#stress">Stress testing</a><a href="#verdicts">Verdicts and when stuck</a><a href="#quiz">Quiz</a>
+</div></nav>
+
+<main>
+<!-- RUN VS SUBMIT -->
+<section class="band lesson" id="runsubmit"><div class="wrap">
+ <span class="tag">Lesson 1</span>
+ <h2>Run vs Submit: what are hidden test cases?</h2>
+ <div class="two">
+  <div class="card"><h3 style="margin-top:0">"Run Code" = sample tests</h3><p>Uses only the 1 to 3 examples shown in the problem. They are small and friendly, made to help you <b>understand</b> the problem.</p><p>Passing them only means your idea works on easy inputs.</p></div>
+  <div class="card"><h3 style="margin-top:0">"Submit" = hidden tests</h3><p>Runs your code against many secret tests (often 10 to 20+). The problem setter writes them to <b>break</b> wrong or slow solutions:</p><ul class="tick"><li>the smallest inputs (n = 1, empty, zero)</li><li>the biggest inputs (n = 100,000 → too slow?)</li><li>huge values (overflow!)</li><li>negatives, duplicates, uppercase letters, spaces</li></ul></div>
+ </div>
+ <div class="tip"><b>The detective mindset</b>Don't ask "does it work on the sample?" Ask "<b>how could someone break my code?</b>" The constraints section of the problem tells you exactly what weapons the hidden tests can use.</div>
+ <p>On HackerRank you can also tick <b>Test against custom input</b> to try your own tricky inputs before you submit. Use it a lot!</p>
+ <button class="done-btn" data-id="runsubmit">I've got this</button>
+</div></section>
+
+<!-- READ -->
+<section class="band lesson" id="read"><div class="wrap">
+ <span class="tag">Lesson 2</span>
+ <h2>How to read a problem: tap each part</h2>
+ <p>Coding problems follow the same layout every time. Here's a practice problem written in that style. Tap each section to learn what to look for.</p>
+ <div class="two">
+  <div class="prob" id="prob"></div>
+  <div class="explain"><div class="card" id="probEx"></div></div>
+ </div>
+ <button class="done-btn" data-id="read">I've got this</button>
+</div></section>
+
+<!-- METHOD -->
+<section class="band lesson" id="method"><div class="wrap">
+ <span class="tag">Lesson 3</span>
+ <h2>The 6-step method (before you type any code!)</h2>
+ <p>Using the Total Swing problem from Lesson 2. Tap each step.</p>
+ <div class="chips" id="mSteps"></div>
+ <div class="card" id="mBody"></div>
+ <div class="tip"><b>Golden rule</b>If you can't solve the sample by hand on paper, you're not ready to code it yet. Steps 1 to 3 usually take longer than writing the code, and that's normal.</div>
+ <button class="done-btn" data-id="method">I've got this</button>
+</div></section>
+
+<!-- CPP -->
+<section class="band lesson" id="cpp"><div class="wrap">
+ <span class="tag">Lesson 4</span>
+ <h2>C++ for JavaScript coders</h2>
+ <p>Good news: loops, <code>if</code>, operators and logic are almost identical. The big differences: C++ needs <b>types</b> for every variable, and every statement must end with <code>;</code>.</p>
+ <h3>The C++ skeleton: tap any line</h3>
+ <div class="two">
+  <div class="codelines click" id="skel"></div>
+  <div class="card" id="skelEx" style="margin-top:10px"><b>Tap a line on the left</b><p>Each one gets explained in plain words.</p></div>
+ </div>
+ <h3>Phrasebook: same idea, two languages</h3>
+ <div class="chips" id="pbTabs"></div>
+ <div class="two" style="margin-top:10px">
+  <div><div class="why" style="margin:0">JavaScript</div><pre class="box" id="pbJs"></pre></div>
+  <div><div class="why" style="margin:0">C++</div><pre class="box" id="pbCpp"></pre></div>
+ </div>
+ <p class="rule" id="pbNote" style="font-weight:700"></p>
+ <h3>C++ data types you need</h3>
+ <div class="scroll t"><table><thead><tr><th>Type</th><th>Holds</th><th>Range (roughly)</th><th>Use for</th></tr></thead><tbody>
+  <tr><td><code>int</code></td><td>whole numbers</td><td class="n">±2.1 × 10⁹</td><td>counts, indexes, small values</td></tr>
+  <tr><td><code>long long</code></td><td>big whole numbers</td><td class="n">±9.2 × 10¹⁸</td><td>sums, products, anything that can pass 2 billion</td></tr>
+  <tr><td><code>double</code></td><td>decimals</td><td class="n">~15 digits</td><td>averages, division with decimals</td></tr>
+  <tr><td><code>char</code></td><td>one character</td><td class="n">'a'</td><td>letters, symbols</td></tr>
+  <tr><td><code>string</code></td><td>text</td><td class="n">"hello"</td><td>words, sentences</td></tr>
+  <tr><td><code>bool</code></td><td>true / false</td><td class="n">—</td><td>flags</td></tr>
+  <tr><td><code>vector&lt;int&gt;</code></td><td>a list of ints</td><td class="n">—</td><td>like a JS array</td></tr>
+ </tbody></table></div>
+ <div class="fix"><b>Two C++ traps JS coders always fall into</b>1. <code>5 / 2</code> is <code>2</code> in C++ when both are ints (the decimal is thrown away). Write <code>5.0 / 2</code> or <code>(double)a / b</code>. 2. An <code>int</code> silently wraps around past 2,147,483,647 and becomes negative. Use <code>long long</code> for big sums.</div>
+ <button class="done-btn" data-id="cpp">I've got this</button>
+</div></section>
+
+<!-- INPUT -->
+<section class="band lesson" id="input"><div class="wrap">
+ <span class="tag">Lesson 5</span>
+ <h2>Reading input: watch <code>cin</code> eat the input</h2>
+ <p><code>cin &gt;&gt; x</code> skips any spaces and newlines, then reads <b>one word</b>. It doesn't care whether numbers are on the same line or different lines. <code>getline</code> is different: it reads the <b>rest of the current line</b>, including spaces.</p>
+ <div class="chips" id="inTabs"></div>
+ <div class="card">
+  <div class="two">
+   <div><div class="why" style="margin:0">Input (↵ = newline)</div><div class="input-view" id="inView"></div>
+    <div class="why">Variables</div><div class="vars" id="inVars"></div>
+    <div class="msg" id="inMsg" aria-live="polite"></div>
+    <div class="row"><button id="inStep">Step ▶</button><button class="ghost" id="inAll">Read all</button><button class="ghost" id="inReset">Reset</button></div>
+   </div>
+   <div><div class="why" style="margin:0">C++</div><div class="codelines" id="inCpp"></div>
+    <div class="why">Same thing in JavaScript (HackerRank's JS template gives you a <code>readLine()</code> helper)</div><pre class="box" id="inJs"></pre></div>
+  </div>
+  <p class="why" id="inNote"></p>
+ </div>
+ <div class="tip"><b>Never print prompts</b>Don't write <code>cout &lt;&lt; "Enter n: ";</code>. The checker compares your output character by character, and that text makes it a Wrong Answer.</div>
+ <button class="done-btn" data-id="input">I've got this</button>
+</div></section>
+
+<!-- STUB -->
+<section class="band lesson" id="stub"><div class="wrap">
+ <span class="tag">Lesson 6</span>
+ <h2>Function templates: only fill in the blank</h2>
+ <p>Most problems give you a ready-made program. <code>main()</code> reads the input, calls <b>your function</b>, and prints what you return. Tap the colour-coded parts.</p>
+ <div class="two">
+  <div class="codelines click" id="stubCode"></div>
+  <div class="card" id="stubEx" style="margin-top:10px"><b>Tap a line on the left</b></div>
+ </div>
+ <div class="grid">
+  <div class="card"><b>✔ Do</b><ul class="tick"><li>Write your logic inside the function</li><li><code>return</code> the answer (don't print it, unless the function returns <code>void</code>)</li><li>Add helper functions above it if you want</li></ul></div>
+  <div class="card"><b>✖ Don't</b><ul class="tick"><li>Read input again inside your function</li><li>Change the function's name or parameters</li><li>Panic at the long helper code in real templates (<code>ltrim</code>, <code>split</code>, <code>OUTPUT_PATH</code>…). It just reads input and writes output for you.</li></ul></div>
+ </div>
+ <button class="done-btn" data-id="stub">I've got this</button>
+</div></section>
+
+<!-- CONSTRAINTS -->
+<section class="band lesson" id="constraints"><div class="wrap">
+ <span class="tag">Lesson 7</span>
+ <h2>Constraints decoder: the biggest clue</h2>
+ <p>The constraints tell you two secrets: <b>how fast</b> your code must be, and <b>which data type</b> you need. On HackerRank a C++ solution gets about 2 seconds per test, and a computer does roughly 10⁸ (100 million) simple steps per second.</p>
+ <div class="card">
+  <div class="calc">
+   <label>Largest n (number of items)<select id="cN"><option value="10">10</option><option value="20">20</option><option value="500">500</option><option value="5000">5,000</option><option value="100000" selected>100,000 (10⁵)</option><option value="1000000">1,000,000 (10⁶)</option><option value="1000000000">10⁹</option></select></label>
+   <label>Largest value of each item<select id="cV"><option value="100">100</option><option value="100000">100,000 (10⁵)</option><option value="1000000000" selected>10⁹</option><option value="1000000000000000000">10¹⁸</option></select></label>
+  </div>
+  <h3>Which approach is fast enough?</h3>
+  <div class="scroll t"><table><thead><tr><th>Approach</th><th>Looks like</th><th style="text-align:right">Steps for this n</th><th>Verdict</th></tr></thead><tbody id="cT"></tbody></table></div>
+  <h3>Which data type?</h3>
+  <div id="cType" class="rule" style="font-weight:700;background:var(--yt);border:2.5px solid var(--line);border-radius:14px;padding:12px 14px"></div>
+ </div>
+ <div class="card">
+  <h3 style="margin-top:0">Overflow simulator: what C++ really computes</h3>
+  <div class="calc">
+   <label>a<input id="oA" value="1000000000" inputmode="numeric"></label>
+   <label>Operation<select id="oOp"><option>+</option><option selected>*</option><option>-</option></select></label>
+   <label>b<input id="oB" value="3" inputmode="numeric"></label>
+  </div>
+  <div class="scroll t"><table><tbody id="oT"></tbody></table></div>
+  <p class="why">Overflow gives no error and no warning. You just get a wrong (often negative) number, and the hidden test fails.</p>
+ </div>
+ <button class="done-btn" data-id="constraints">I've got this</button>
+</div></section>
+
+<!-- CULPRITS -->
+<section class="band lesson" id="culprits"><div class="wrap">
+ <span class="tag">Lesson 8</span>
+ <h2>The 10 usual suspects: why hidden tests fail</h2>
+ <p>Tap a suspect to see the buggy C++ code and the fix.</p>
+ <div class="chips" id="sTabs"></div>
+ <div class="card" id="sBody"></div>
+ <button class="done-btn" data-id="culprits">I've got this</button>
+</div></section>
+
+<!-- LAB -->
+<section class="band lesson" id="lab"><div class="wrap">
+ <span class="tag">Lesson 9</span>
+ <h2>Hidden test lab: catch the bug yourself</h2>
+ <p>Each solution below <b>passes the samples but fails hidden tests</b>, just like on the real site. Press <b>Submit</b>, study the failures, use detective mode to reveal a hidden test, then fix the code until everything is green. The code is JavaScript so it can run right here; the C++ fix is shown too.</p>
+ <div class="chips" id="labTabs"></div>
+ <div class="card" id="labCard">
+  <h3 style="margin-top:0" id="labTitle"></h3>
+  <p id="labDesc"></p>
+  <div class="code" id="labCode"><textarea spellcheck="false"></textarea></div>
+  <div class="row"><button class="ghost" id="labRun">Run (samples only)</button><button class="blue" id="labSubmit">Submit (all tests)</button><button class="ghost" id="labReset">Reset code</button></div>
+  <div class="tests" id="labTests" aria-live="polite"></div>
+  <p class="msg" id="labMsg"></p>
+  <details><summary>Hint</summary><p id="labHint"></p></details>
+  <details><summary>The fix in C++</summary><pre class="cpp" id="labCpp"></pre></details>
+ </div>
+ <p class="why" id="labScore"></p>
+ <button class="done-btn" data-id="lab">I've got this</button>
+</div></section>
+
+<!-- EDGES -->
+<section class="band lesson" id="edges"><div class="wrap">
+ <span class="tag">Lesson 10</span>
+ <h2>Edge case checklist: test before you submit</h2>
+ <p>Pick the kind of input your problem has. Tick each case once you've tried it with custom input.</p>
+ <div class="chips" id="eTabs"></div>
+ <div class="edge card" id="eList"></div>
+ <button class="done-btn" data-id="edges">I've got this</button>
+</div></section>
+
+<!-- STRESS -->
+<section class="band lesson" id="stress"><div class="wrap">
+ <span class="tag">Lesson 11</span>
+ <h2>Stress testing: let the computer find your bug</h2>
+ <p>Stuck on a hidden test you can't see? Write a <b>slow but obviously correct</b> version (brute force), then compare it with your fast version on thousands of random small inputs. The first mismatch is a hidden test you can see!</p>
+ <div class="code"><textarea spellcheck="false">// Fast version (has a hidden bug!)
+function fastMax(arr) {
+  let best = 0;
+  for (let x of arr) if (x > best) best = x;
+  return best;
+}
+// Brute force: slow or simple, but surely correct
+function bruteMax(arr) {
+  return Math.max(...arr);
+}
+// Random small test generator
+function randomArray() {
+  const n = 1 + Math.floor(Math.random() * 5);          // 1 to 5 items
+  return Array.from({ length: n }, () => Math.floor(Math.random() * 21) - 10); // -10..10
+}
+for (let t = 1; t <= 10000; t++) {
+  const arr = randomArray();
+  const a = fastMax(arr), b = bruteMax(arr);
+  if (a !== b) {
+    console.log("Found a breaking test on try", t);
+    console.log("Input:", arr);
+    console.log("Fast gave", a, "but correct is", b);
+    break;
+  }
+  if (t === 10000) console.log("All 10000 random tests passed!");
+}</textarea></div>
+ <div class="tip"><b>Keep random tests small</b>Tiny inputs (1 to 5 items, values -10 to 10) find bugs just as well, and when one fails you can trace it by hand.</div>
+ <button class="done-btn" data-id="stress">I've got this</button>
+</div></section>
+
+<!-- VERDICTS -->
+<section class="band lesson" id="verdicts"><div class="wrap">
+ <span class="tag">Lesson 12</span>
+ <h2>Verdicts decoded, and what to do when stuck</h2>
+ <div class="verdict" id="vList"></div>
+ <h3>Stuck? Climb this ladder in order</h3>
+ <ol class="ladder">
+  <li><b>Re-read the problem</b>, especially the output format and constraints. Half of all wrong answers are reading mistakes.</li>
+  <li><b>Solve the sample by hand</b> and compare each step with what your code does.</li>
+  <li><b>Try the edge cases</b> from Lesson 10 using custom input.</li>
+  <li><b>Print debug info</b> with <code>cerr &lt;&lt; x;</code> in C++. It shows while you test but doesn't count as output. Remove <code>cout</code> debug lines before submitting!</li>
+  <li><b>Check the constraints again:</b> overflow? Too slow for the biggest n?</li>
+  <li><b>Take a 5-minute break.</b> Seriously, it works.</li>
+  <li><b>Read the Discussions tab for hints only</b>, after a real attempt (20 to 30 minutes).</li>
+  <li><b>Read the Editorial</b>, close it, and write the solution yourself from memory. Then solve it again tomorrow.</li>
+ </ol>
+ <button class="done-btn" data-id="verdicts">I've got this</button>
+</div></section>
+
+<!-- QUIZ -->
+<section class="band lesson" id="quiz"><div class="wrap">
+ <span class="tag">Lesson 13</span>
+ <h2>Detective exam</h2>
+ <div class="card qz" id="qz"></div>
+ <button class="done-btn" data-id="quiz">I've got this</button>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">Case closed? Pick a problem, read the constraints first, and go hunting.
+ <small>A study guide for students. Not affiliated with HackerRank. More: <a href="https://hackerrank-knowledge-base.help.usepylon.com/articles/6693750503">HackerRank execution environment and time limits</a></small></div></footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- confetti + progress ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confetti(n){if(reduce)return;const c=$('#confetti'),cols=['#f7df1e','#ff5470','#2f5bff','#169a52','#17171b'];for(let i=0;i<n;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'vw';p.style.background=cols[i%5];p.style.animationDelay=Math.random()*.5+'s';p.style.animationDuration=1.2+Math.random()+'s';c.append(p);setTimeout(()=>p.remove(),3000);}}
+let done=new Set();try{done=new Set(JSON.parse(localStorage.getItem('hrdetective')||'[]'));}catch(e){}
+const doneBtns=$$('.done-btn'),total=doneBtns.length;
+function paint(){
+  for(const b of doneBtns){const g=done.has(b.dataset.id);b.classList.toggle('got',g);b.textContent=g?'Done! (tap to undo)':"I've got this";}
+  for(const a of $$('#navlinks a'))a.classList.toggle('done',done.has(a.hash.slice(1)));
+  const pct=Math.round(done.size/total*100);$('#xpfill').style.width=pct+'%';$('#xpbar').setAttribute('aria-valuenow',pct);
+  $('#xptext').textContent=done.size===total?`All ${total} lessons done. Case closed, detective!`:`${done.size} of ${total} lessons done. Tap "I've got this" at the end of each one.`;
+}
+for(const b of doneBtns)b.onclick=()=>{const id=b.dataset.id;if(done.has(id))done.delete(id);else{done.add(id);confetti(done.size===total?160:40);}try{localStorage.setItem('hrdetective',JSON.stringify([...done]));}catch(e){}paint();};
+paint();
+
+/* ---------- hero board ---------- */
+const HB=[['S0','p','Sample test 0: the example from the problem. Passed.'],['S1','p','Sample test 1: another small example. Passed.'],['2','p','Hidden: a normal medium-sized input. Passed.'],['3','f','<b>Wrong Answer.</b> Input: n = 1. Your loop assumed at least 2 items and read past the end of the array.'],['4','p','Hidden: random values. Passed.'],['5','p','Hidden: all values equal. Passed.'],['6','f','<b>Wrong Answer.</b> Values up to 10⁹, and the sum reached 3 × 10¹⁴. An <code>int</code> overflowed; it needed <code>long long</code>.'],['7','p','Hidden: sorted input. Passed.'],['8','f','<b>Terminated due to timeout.</b> n = 100,000 and your two nested loops did 10¹⁰ steps. You need a faster idea.'],['9','p','Hidden: negative numbers. Passed.']];
+$('#pills').innerHTML=HB.map(([l,c],i)=>`<button class="${c}" data-i="${i}" aria-label="Test ${l} ${c==='p'?'passed':'failed'}">${c==='p'?'✔':'✖'} ${l}</button>`).join('');
+$('#pills').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#pills button').forEach(x=>x.classList.toggle('sel',x===b));$('#reason').innerHTML=HB[b.dataset.i][2];};
+
+/* ---------- problem anatomy ---------- */
+const PR=[
+ ['Problem statement',`A weather station writes down the noon temperature for n days in a row. The "swing" between two neighbouring days is how much the temperature changed, ignoring whether it went up or down. Find the total swing: the sum of all these changes.`,
+  'What is the story really asking?','Strip away the story. In maths words: <b>sum of |a[i] − a[i−1]| for every neighbouring pair</b>. Underline key words: "neighbouring" (only next-door days), "ignoring up or down" (absolute value), "sum" (add them all).'],
+ ['Function description',`Complete the function totalSwing.
+Parameters: int temps[n]: the temperatures
+Returns: long: the total swing`,
+  'Your contract','Tells you the function name, what you receive, and the <b>type you must return</b>. Notice it says <b>long</b>, not int. That is a big hint that the answer can be huge!'],
+ ['Input format',`The first line contains an integer n.
+The second line contains n space-separated integers temps[i].`,
+  'How the data arrives','Only matters if you read input yourself. With a function template, main() reads it for you. Still read it: it tells you the shape of the data.'],
+ ['Constraints',`2 ≤ n ≤ 10^5
+-10^9 ≤ temps[i] ≤ 10^9`,
+  'The most important section!','This is where hidden tests come from. <b>n up to 10⁵</b>: O(n²) = 10¹⁰ steps is too slow, but a single loop is fine. <b>Values ±10⁹</b>: temperatures can be negative (use absolute value!), one swing can be 2 × 10⁹, and the total can reach 2 × 10¹⁴. That overflows int, so you need <code>long long</code>. <b>n ≥ 2</b>: there is always at least one pair.'],
+ ['Output format',`Print a single integer: the total swing.`,
+  'Exactly what to print','Print only the number. No "Answer:", no extra spaces, no extra lines. The checker compares text exactly.'],
+ ['Sample input',`5
+30 34 29 35 33`,
+  'A small friendly example','Use it to check you understood the problem. Work it out by hand <b>before</b> coding.'],
+ ['Sample output',`17`,
+  'The expected answer','If your hand calculation doesn\'t give this, re-read the statement. Don\'t start coding until it matches.'],
+ ['Explanation',`Swings: |34−30| = 4, |29−34| = 5, |35−29| = 6, |33−35| = 2.
+4 + 5 + 6 + 2 = 17`,
+  'Free hints!','Read it carefully. It shows the exact steps. Here it confirms that a drop (34 → 29) counts as +5, not −5.']
+];
+$('#prob').innerHTML=PR.map(([h,t],i)=>`<button class="hot" data-i="${i}"><b class="h">${esc(h)}</b><pre>${esc(t)}</pre></button>`).join('');
+function prSel(i){$$('#prob .hot').forEach((b,k)=>b.classList.toggle('sel',k===i));$('#probEx').innerHTML=`<span class="tag" style="background:var(--pink)">${esc(PR[i][0])}</span><h3>${PR[i][2]}</h3><p>${PR[i][3]}</p>`;}
+$('#prob').onclick=e=>{const b=e.target.closest('.hot');if(b)prSel(+b.dataset.i);};prSel(3);
+
+/* ---------- 6-step method ---------- */
+const MS=[
+ ['1. Understand','Restate the problem in one sentence of your own: <i>"Add up how much the temperature changed between each pair of neighbouring days, always as a positive number."</i> Write down: input = list of numbers, output = one number.'],
+ ['2. Solve by hand','Do the sample on paper: 30→34 is 4, 34→29 is 5, 29→35 is 6, 35→33 is 2. Total 17 ✔. Now invent your own: [5, 5] → 0. [-3, 4] → 7. Hand-solving your own examples is how you find edge cases.'],
+ ['3. Read constraints','n ≤ 10⁵ → one loop through the array is fine (O(n)). Values ±10⁹ → negatives are possible, and the total can reach about 2 × 10¹⁴ → use <code>long long</code>, not int.'],
+ ['4. Plan in plain words','Start total at 0. For i from 1 to n−1: add the absolute value of temps[i] − temps[i−1]. Return total. If you can say it in words, coding is just translation.'],
+ ['5. Code it','<pre class="cpp">'+esc(`long totalSwing(vector<int> temps) {
+    long long total = 0;
+    for (int i = 1; i < temps.size(); i++) {
+        long long diff = (long long)temps[i] - temps[i - 1];
+        total += llabs(diff);   // absolute value for long long
+    }
+    return total;
+}`)+'</pre>Notice: we cast to <code>long long</code> <b>before</b> subtracting. 10⁹ − (−10⁹) = 2 × 10⁹ already overflows an int!'],
+ ['6. Attack your own code','Before submitting, try custom inputs: the smallest case <code>2 / 7 7</code> → 0; negatives <code>2 / -5 5</code> → 10; the largest values <code>2 / -1000000000 1000000000</code> → 2000000000. If they all pass, submit with confidence.']
+];
+$('#mSteps').innerHTML=MS.map((m,i)=>`<button data-i="${i}">${esc(m[0])}</button>`).join('');
+function mSel(i){$$('#mSteps button').forEach((b,k)=>b.classList.toggle('sel',k===i));$('#mBody').innerHTML=`<h3 style="margin-top:0">${esc(MS[i][0])}</h3><div>${MS[i][1]}</div>`;}
+$('#mSteps').onclick=e=>{const b=e.target.closest('button');if(b)mSel(+b.dataset.i);};mSel(0);
+
+/* ---------- C++ skeleton ---------- */
+const SK=[
+ ['#include <bits/stdc++.h>','Imports all the standard C++ libraries at once (input/output, vector, string, sort, math…). Like a giant "import everything". Fine for practice problems.'],
+ ['using namespace std;','Lets you write <code>cout</code>, <code>vector</code>, <code>string</code> instead of <code>std::cout</code>, <code>std::vector</code>…'],
+ ['',''],
+ ['int main() {','The program starts running here. Every C++ program has exactly one <code>main</code>. In JS, code just runs from the top; C++ needs this entry point.'],
+ ['    int n;','Declare a variable with its <b>type</b>. Like <code>let n;</code> but C++ must know it holds an integer.'],
+ ['    cin >> n;','Read one value from the input into <code>n</code>. <code>cin</code> = console input. The arrows point where the data flows: from cin into n.'],
+ ['    vector<int> a(n);','A list of n integers, all starting at 0. Like <code>new Array(n).fill(0)</code> in JS.'],
+ ['    for (int i = 0; i < n; i++) cin >> a[i];','Same for loop as JS, but with <code>int</code> instead of <code>let</code>. Reads n numbers into the vector.'],
+ ['    cout << a[0] << "\\n";','Print. <code>cout</code> = console output. <code>&lt;&lt;</code> sends things to it. <code>"\\n"</code> is a newline. Unlike console.log, cout does <b>not</b> add a newline or spaces by itself.'],
+ ['    return 0;','Tells the system "finished without errors".'],
+ ['}','End of main.']
+];
+$('#skel').innerHTML=SK.map(([l],i)=>`<div data-i="${i}" tabindex="${l?0:-1}">${esc(l)||' '}</div>`).join('');
+function skSel(i){if(!SK[i][0])return;$$('#skel div').forEach((d,k)=>d.classList.toggle('on',k===i));$('#skelEx').innerHTML=`<pre class="box" style="margin-top:0">${esc(SK[i][0].trim())}</pre><p>${SK[i][1]}</p>`;}
+$('#skel').onclick=e=>{const d=e.target.closest('div[data-i]');if(d)skSel(+d.dataset.i);};
+$('#skel').onkeydown=e=>{if(e.key==='Enter'){const d=e.target.closest('div[data-i]');if(d)skSel(+d.dataset.i);}};
+
+/* ---------- phrasebook ---------- */
+const PB=[
+ ['Variables',`let n = 5;
+let price = 9.99;
+let name = "Asha";
+let ok = true;`,`int n = 5;
+double price = 9.99;
+string name = "Asha";
+bool ok = true;`,'C++ needs the type first. Pick long long instead of int when numbers can get big.'],
+ ['Print',`console.log(x);
+console.log(a, b);
+console.log("Sum: " + s);`,`cout << x << "\\n";
+cout << a << " " << b << "\\n";
+cout << "Sum: " << s << "\\n";`,'cout never adds spaces or newlines for you; you add " " and "\\n" yourself.'],
+ ['If / else',`if (x > 0 && x % 2 === 0) {
+  console.log("positive even");
+} else {
+  console.log("other");
+}`,`if (x > 0 && x % 2 == 0) {
+    cout << "positive even\\n";
+} else {
+    cout << "other\\n";
+}`,'C++ has no ===. Use == (types are already fixed, so there is no coercion to worry about).'],
+ ['For loop',`for (let i = 0; i < n; i++) {
+  console.log(i);
+}`,`for (int i = 0; i < n; i++) {
+    cout << i << "\\n";
+}`,'Identical, except let becomes int.'],
+ ['Arrays',`let a = [3, 1, 2];
+a.push(5);
+console.log(a.length);
+a.sort((x, y) => x - y);`,`vector<int> a = {3, 1, 2};
+a.push_back(5);
+cout << a.size() << "\\n";
+sort(a.begin(), a.end());`,'vector is C++\'s growable array. sort() sorts numbers correctly by default (no compare function needed).'],
+ ['Strings',`let s = "hello";
+console.log(s.length);
+console.log(s[0]);
+let up = s.toUpperCase();`,`string s = "hello";
+cout << s.size() << "\\n";
+cout << s[0] << "\\n";   // 'h' is a char
+for (char &c : s) c = toupper(c);`,'s[i] is a char (single quotes: \'a\'). Strings in C++ can be changed in place.'],
+ ['Functions',`function add(a, b) {
+  return a + b;
+}`,`int add(int a, int b) {
+    return a + b;
+}`,'Return type first, and a type for every parameter. void means "returns nothing".'],
+ ['Maths',`Math.max(a, b)
+Math.min(a, b)
+Math.abs(x)
+Math.floor(a / b)
+Math.sqrt(x)`,`max(a, b)
+min(a, b)
+abs(x)        // llabs(x) for long long
+a / b         // int / int already floors (for positives)
+sqrt(x)`,'In C++, int / int drops the decimal automatically. Careful when you WANT decimals!'],
+ ['Decimals',`console.log(x.toFixed(2));`,`cout << fixed << setprecision(2) << x << "\\n";`,'When the problem says "print to 2 decimal places", you need fixed and setprecision.'],
+ ['Map / object',`let count = {};
+count["a"] = (count["a"] || 0) + 1;`,`map<string, int> count;
+count["a"]++;   // starts at 0 automatically`,'map (or unordered_map, which is faster) is C++\'s dictionary. Missing keys start at 0.']
+];
+let pbI=0;
+$('#pbTabs').innerHTML=PB.map((p,i)=>`<button data-i="${i}">${esc(p[0])}</button>`).join('');
+function pbSel(i){pbI=i;$$('#pbTabs button').forEach((b,k)=>b.classList.toggle('sel',k===i));$('#pbJs').textContent=PB[i][1];$('#pbCpp').textContent=PB[i][2];$('#pbNote').textContent=PB[i][3];}
+$('#pbTabs').onclick=e=>{const b=e.target.closest('button');if(b)pbSel(+b.dataset.i);};pbSel(0);
+
+/* ---------- cin stepper ---------- */
+function reader(src){let p=0;return{
+  word(){while(p<src.length&&/\s/.test(src[p]))p++;const s=p;while(p<src.length&&!/\s/.test(src[p]))p++;return{v:src.slice(s,p),s,e:p};},
+  line(){const s=p;while(p<src.length&&src[p]!=='\n')p++;const e=p;if(p<src.length)p++;return{v:src.slice(s,e),s,e,eaten:p};},
+  ws(){while(p<src.length&&/\s/.test(src[p]))p++;return p;}
+};}
+const IN=[
+ {name:'One number',input:'42\n',cpp:['int n;','cin >> n;'],js:'const n = parseInt(readLine().trim());',
+  run(R,S){const w=R.word();S.push({l:1,s:w.s,e:w.e,set:['n',w.v],m:`cin skips nothing here and reads "${w.v}" into n.`});}},
+ {name:'n, then n numbers',input:'5\n30 34 29\n35 33\n',cpp:['int n;','cin >> n;','vector<int> a(n);','for (int i = 0; i < n; i++)','    cin >> a[i];'],js:`const n = parseInt(readLine().trim());
+const a = readLine().trim().split(' ').map(Number);
+// JS reads line by line: here all n numbers must be on ONE line`,
+  note:'The numbers are split across two lines on purpose. cin doesn\'t care: newlines are just whitespace to it. (In JS, reading by lines, this layout would break the code above!)',
+  run(R,S){let w=R.word();S.push({l:1,s:w.s,e:w.e,set:['n',w.v],m:`Read n = ${w.v}. Now we know how many numbers follow.`});const n=+w.v;for(let i=0;i<n;i++){w=R.word();S.push({l:4,s:w.s,e:w.e,set:[`a[${i}]`,w.v],m:`Loop i = ${i}: skip whitespace, read "${w.v}" into a[${i}].${i===3?' It jumped over the newline without noticing!':''}`});}}},
+ {name:'T test cases',input:'3\n2 5\n10 -4\n7 7\n',cpp:['int t;','cin >> t;','while (t--) {','    long long a, b;','    cin >> a >> b;','    cout << a + b << "\\n";','}'],js:`let t = parseInt(readLine().trim());
+while (t--) {
+  const [a, b] = readLine().trim().split(' ').map(Number);
+  console.log(a + b);
+}`,note:'"T test cases" problems: answer each case separately. Reset any counters INSIDE the loop, or answers leak from one test to the next!',
+  run(R,S){let w=R.word();S.push({l:1,s:w.s,e:w.e,set:['t',w.v],m:`There are ${w.v} test cases.`});const t=+w.v;for(let k=1;k<=t;k++){const a=R.word();S.push({l:4,s:a.s,e:a.e,set:[`a (case ${k})`,a.v],m:`Case ${k}: read a = ${a.v}.`});const b=R.word();S.push({l:4,s:b.s,e:b.e,set:[`b (case ${k})`,b.v],out:String(+a.v+ +b.v),m:`Read b = ${b.v}, then print ${+a.v+ +b.v}.`});}}},
+ {name:'getline trap',input:'2\nAsha Rao\nRavi Kumar\n',cpp:['int n;','cin >> n;','string name;','getline(cin, name);   // BUG!'],js:`const n = parseInt(readLine().trim());
+const name = readLine();   // JS has no such trap`,
+  note:'cin >> n stopped right BEFORE the newline after "2". getline then reads "the rest of that line", which is empty! Fix: see the next tab.',
+  run(R,S){const w=R.word();S.push({l:1,s:w.s,e:w.e,set:['n',w.v],m:'cin reads "2" and stops. The newline after it is NOT eaten.'});const L=R.line();S.push({l:3,s:L.s,e:L.eaten,set:['name',L.v],empty:true,m:'getline reads up to the next newline… which comes immediately. name = "" (empty). Wrong Answer!'});}},
+ {name:'getline fixed',input:'2\nAsha Rao\nRavi Kumar\n',cpp:['int n;','cin >> n;','cin >> ws;   // skip leftover whitespace','string name;','getline(cin, name);'],js:'const name = readLine();',
+  note:'cin >> ws throws away the leftover newline (cin.ignore() also works). Now getline reads the full name, spaces included.',
+  run(R,S){const w=R.word();S.push({l:1,s:w.s,e:w.e,set:['n',w.v],m:'cin reads "2". The newline is still waiting.'});const s0=R.ws();S.push({l:2,s:w.e,e:s0,m:'cin >> ws eats the leftover newline.'});const L=R.line();S.push({l:4,s:L.s,e:L.e,set:['name',L.v],m:`getline reads the whole line, spaces included: "${L.v}".`});}},
+ {name:'Grid / matrix',input:'2 3\n1 2 3\n4 5 6\n',cpp:['int r, c;','cin >> r >> c;','vector<vector<int>> g(r, vector<int>(c));','for (int i = 0; i < r; i++)','    for (int j = 0; j < c; j++)','        cin >> g[i][j];'],js:`const [r, c] = readLine().trim().split(' ').map(Number);
+const g = [];
+for (let i = 0; i < r; i++)
+  g.push(readLine().trim().split(' ').map(Number));`,
+  run(R,S){const a=R.word();S.push({l:1,s:a.s,e:a.e,set:['r',a.v],m:`${a.v} rows.`});const b=R.word();S.push({l:1,s:b.s,e:b.e,set:['c',b.v],m:`${b.v} columns.`});for(let i=0;i<+a.v;i++)for(let j=0;j<+b.v;j++){const w=R.word();S.push({l:5,s:w.s,e:w.e,set:[`g[${i}][${j}]`,w.v],m:`Row ${i}, column ${j}: ${w.v}.`});}}}
+];
+let inS={sc:0,steps:[],k:-1};
+$('#inTabs').innerHTML=IN.map((s,i)=>`<button data-i="${i}">${esc(s.name)}</button>`).join('');
+function inBuild(i){
+  inS.sc=i;const sc=IN[i],S=[];sc.run(reader(sc.input),S);inS.steps=S;inS.k=-1;
+  $$('#inTabs button').forEach((b,k)=>b.classList.toggle('sel',k===i));
+  $('#inCpp').innerHTML=sc.cpp.map(l=>`<div>${esc(l)}</div>`).join('');
+  $('#inJs').textContent=sc.js;$('#inNote').textContent=sc.note||'';inRender();
+}
+function inRender(){
+  const sc=IN[inS.sc],s=inS.steps[inS.k],src=sc.input;let html='';
+  const used=s?s.e:0;
+  for(let p=0;p<src.length;p++){
+    const ch=src[p],inMark=s&&p>=s.s&&p<s.e,cls=inMark?'':p<used?'used':'';
+    const t=ch==='\n'?'<span class="nl">↵</span>\n':esc(ch);
+    html+=inMark?`<mark>${t}</mark>`:cls?`<span class="used">${t}</span>`:t;
+  }
+  $('#inView').innerHTML=html;
+  $$('#inCpp div').forEach((d,k)=>d.classList.toggle('on',!!s&&k===s.l));
+  const vars=inS.steps.slice(0,inS.k+1).filter(x=>x.set);
+  $('#inVars').innerHTML=vars.map((x,i)=>`<div class="${x.empty?'empty':i===vars.length-1&&x===s?'new':''}">${esc(x.set[0])} = ${esc(x.set[1]===''?'""':x.set[1])}</div>`).join('')||'<span class="why" style="margin:0">nothing read yet</span>';
+  $('#inMsg').textContent=s?s.m:'Press Step to read the first value.';
+  $('#inStep').disabled=inS.k>=inS.steps.length-1;
+}
+$('#inTabs').onclick=e=>{const b=e.target.closest('button');if(b)inBuild(+b.dataset.i);};
+$('#inStep').onclick=()=>{inS.k++;inRender();};
+$('#inAll').onclick=()=>{inS.k=inS.steps.length-1;inRender();};
+$('#inReset').onclick=()=>{inS.k=-1;inRender();};
+inBuild(1);
+
+/* ---------- stub ---------- */
+const ST=[
+ ['#include <bits/stdc++.h>','top'],['using namespace std;','top'],['','top'],
+ ['/*','doc'],[' * Complete the \'totalSwing\' function below.','doc'],[' * The function is expected to return a LONG_INTEGER.','doc'],[' * The function accepts INTEGER_ARRAY temps as parameter.','doc'],[' */','doc'],
+ ['long totalSwing(vector<int> temps) {','sig'],['    // ✏️ YOUR CODE GOES HERE','you'],['    ','you'],['}','sig'],['','top'],
+ ['int main() {','main'],['    int n;','main'],['    cin >> n;','main'],['    vector<int> temps(n);','main'],['    for (int i = 0; i < n; i++) cin >> temps[i];','main'],['    long result = totalSwing(temps);','call'],['    cout << result << "\\n";','call'],['    return 0;','main'],['}','main']
+];
+const STX={top:['Setup lines','Libraries and namespace. Already done for you. Leave them.'],doc:['The comment block','Read this! It repeats the function name, the <b>return type</b> (LONG_INTEGER means use long / long long) and what parameters you get.'],sig:['The function signature','Your contract. Don\'t rename it or change the parameters; main() calls it by this exact name.'],you:['✏️ Your area','The ONLY place you need to write code. Use temps like any vector and <code>return</code> the answer. No cin, no cout needed.'],main:['main(): already written','Reads the input for you. Real templates are longer and scarier (they split strings and write to a file named by OUTPUT_PATH) but you don\'t need to touch them.'],call:['Calling your function','main() passes the data to your function, takes what you return, and prints it. That\'s why you return instead of print. If you print too, the output has extra text → Wrong Answer.']};
+const SC={top:'#8a8aa0',doc:'#7fd1a5',sig:'#9db8ff',you:'#f7df1e',main:'#c9c9d6',call:'#ffa3b3'};
+$('#stubCode').innerHTML=ST.map(([l,k],i)=>`<div data-k="${k}" style="color:${SC[k]}" tabindex="0">${esc(l)||' '}</div>`).join('');
+function stSel(k){$$('#stubCode div').forEach(d=>d.classList.toggle('on',d.dataset.k===k));$('#stubEx').innerHTML=`<h3 style="margin-top:0">${STX[k][0]}</h3><p>${STX[k][1]}</p>`;}
+$('#stubCode').onclick=e=>{const d=e.target.closest('div[data-k]');if(d)stSel(d.dataset.k);};
+$('#stubCode').onkeydown=e=>{if(e.key==='Enter'){const d=e.target.closest('div[data-k]');if(d)stSel(d.dataset.k);}};
+stSel('you');
+
+/* ---------- constraints decoder ---------- */
+const SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const fmt=x=>{if(x<1e4)return String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g,',');const e=Math.floor(Math.log10(x)),m=(x/10**e).toFixed(1).replace(/\.0$/,'');return (m==='1'?'':m+' × ')+'10'+String(e).split('').map(d=>SUP[d]).join('');};
+const CX=[['O(1)','a formula, no loop',n=>1],['O(log n)','binary search, halving',n=>Math.log2(n)],['O(n)','one loop',n=>n],['O(n log n)','sorting, then one loop',n=>n*Math.log2(n)],['O(n²)','two nested loops',n=>n*n],['O(n³)','three nested loops',n=>n**3],['O(2ⁿ)','try every subset',n=>n>60?Infinity:2**n],['O(n!)','try every order',n=>{if(n>20)return Infinity;let f=1;for(let i=2;i<=n;i++)f*=i;return f;}]];
+function decode(){
+  const n=+$('#cN').value,v=Number($('#cV').value);
+  $('#cT').innerHTML=CX.map(([o,l,f])=>{const s=f(n),ok=s<=2e8,meh=s>2e8&&s<=1e9;return `<tr><td><code>${o}</code></td><td>${l}</td><td class="n">${s===Infinity?'astronomical':fmt(s)}</td><td class="${ok?'ok':meh?'':'no'}">${ok?'✔ fast enough':meh?'⚠ risky':'✖ too slow'}</td></tr>`;}).join('');
+  const INT=2147483647,sum=n*v;let t;
+  if(v>INT)t=`Each value can be up to ${fmt(v)}, which doesn't even fit in an int (max ≈ 2.1 × 10⁹). Use <code>long long</code> for the values themselves.`;
+  else if(sum>9.2e18)t=`A single value fits in int, but a sum of all n items could reach ${fmt(sum)}, more than even long long holds. Look for "print the answer modulo 10⁹+7" in the problem.`;
+  else if(sum>INT)t=`A single value fits in <code>int</code>, but adding all n of them could reach ${fmt(sum)}, more than int's 2.1 × 10⁹. Store sums and products in <code>long long</code>.`;
+  else t=`Everything fits in <code>int</code> (the biggest possible sum is ${fmt(sum)}). But if you multiply two values, check again!`;
+  $('#cType').innerHTML=t;
+}
+$('#cN').onchange=decode;$('#cV').onchange=decode;decode();
+
+function overflow(){
+  let a,b;try{a=BigInt($('#oA').value.trim());b=BigInt($('#oB').value.trim());}catch(e){$('#oT').innerHTML='<tr><td>Type whole numbers only.</td></tr>';return;}
+  const op=$('#oOp').value,r=op==='+'?a+b:op==='-'?a-b:a*b;
+  const i32=BigInt.asIntN(32,r),i64=BigInt.asIntN(64,r);
+  const row=(t,val,okv)=>`<tr><td>${t}</td><td class="n">${val.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')}</td><td class="${okv?'ok':'no'}">${okv?'✔ correct':'✖ overflowed'}</td></tr>`;
+  $('#oT').innerHTML=row('Real answer',r,true)+row('C++ <code>int</code> gives',i32,i32===r)+row('C++ <code>long long</code> gives',i64,i64===r);
+}
+['#oA','#oB'].forEach(s=>$(s).oninput=overflow);$('#oOp').onchange=overflow;overflow();
+
+/* ---------- suspects ---------- */
+const SU=[
+ ['Integer overflow','The answer (or a step on the way) goes past 2.1 × 10⁹ and an int wraps around to a wrong number. Hidden tests use the maximum values from the constraints.',`int sum = 0;
+for (int x : a) sum += x;      // a[i] up to 10^9`,`long long sum = 0;
+for (int x : a) sum += x;
+// also: (long long)a * b  when multiplying`],
+ ['Too slow (timeout)','Two nested loops over n = 10⁵ items is 10¹⁰ steps, far more than the time limit allows. Samples are tiny, so they still pass.',`// count pairs that sum to k
+for (int i = 0; i < n; i++)
+  for (int j = i + 1; j < n; j++)
+    if (a[i] + a[j] == k) cnt++;`,`// one pass with a map: O(n)
+unordered_map<long long, int> seen;
+for (int x : a) {
+  cnt += seen[k - x];
+  seen[x]++;
+}`],
+ ['Wrong starting value','Starting max at 0 breaks when every number is negative. Starting min at 0 breaks when all numbers are positive.',`int mx = 0;
+for (int x : a) mx = max(mx, x);
+// [-5, -2, -9] gives 0 ✖`,`int mx = a[0];        // or INT_MIN
+for (int x : a) mx = max(mx, x);`],
+ ['Smallest input (n = 1, empty)','Code that looks at a[i+1] or a[1] crashes or reads garbage when there is only one element.',`// is the array sorted?
+for (int i = 0; i <= n - 1; i++)
+  if (a[i] > a[i + 1]) return false;   // reads a[n]!`,`for (int i = 0; i + 1 < n; i++)
+  if (a[i] > a[i + 1]) return false;`],
+ ['Output format','The checker compares text exactly. "Yes" is not "YES". Extra words, missing spaces between numbers, or a missing newline all count as wrong.',`cout << "Answer: " << ans;
+cout << "Yes";   // problem said YES`,`cout << ans << "\\n";
+cout << "YES\\n";`],
+ ['Integer division','int / int throws the decimal away. An average of 7 and 8 becomes 7, not 7.5.',`int a = 7, b = 8;
+double avg = (a + b) / 2;   // 7.0 ✖`,`double avg = (a + b) / 2.0;            // 7.5 ✔
+cout << fixed << setprecision(1) << avg;`],
+ ['Negative numbers and %','In C++ (and JS) -3 % 2 is -1, not 1. So "x % 2 == 1" says -3 is even!',`if (x % 2 == 1) cout << "Odd";
+else cout << "Even";        // -3 → Even ✖`,`if (x % 2 != 0) cout << "Odd";
+else cout << "Even";`],
+ ['Case, spaces, special characters','Samples use lowercase words with no spaces; hidden tests use "Hello World!".',`// count vowels
+if (c=='a'||c=='e'||c=='i'||c=='o'||c=='u') cnt++;`,`char l = tolower(c);
+if (l=='a'||l=='e'||l=='i'||l=='o'||l=='u') cnt++;`],
+ ['Not resetting between test cases','With T test cases, variables made outside the loop keep values from the previous case.',`int cnt = 0;            // outside!
+while (t--) {
+  ... cnt++ ...
+  cout << cnt << "\\n";    // grows every case ✖
+}`,`while (t--) {
+  int cnt = 0;          // fresh for each case
+  ... cnt++ ...
+  cout << cnt << "\\n";
+}`],
+ ['Array out of bounds','Reading a[n] or a[-1] is a Runtime Error (Segmentation Fault) or silent garbage. Often caused by <= instead of <.',`vector<int> a(n);
+for (int i = 0; i <= n; i++) cin >> a[i];   // a[n] ✖`,`for (int i = 0; i < n; i++) cin >> a[i];`]
+];
+$('#sTabs').innerHTML=SU.map((s,i)=>`<button data-i="${i}">${i+1}. ${esc(s[0])}</button>`).join('');
+function suSel(i){$$('#sTabs button').forEach((b,k)=>b.classList.toggle('sel',k===i));const s=SU[i];$('#sBody').innerHTML=`<h3 style="margin-top:0">${i+1}. ${esc(s[0])}</h3><p>${esc(s[1])}</p><div class="two"><div><span class="no">✖ Buggy</span><pre class="cpp">${esc(s[2])}</pre></div><div><span class="ok">✔ Fixed</span><pre class="cpp">${esc(s[3])}</pre></div></div>`;}
+$('#sTabs').onclick=e=>{const b=e.target.closest('button');if(b)suSel(+b.dataset.i);};suSel(0);
+
+/* ---------- lab ---------- */
+const big=Array.from({length:100000},(_,i)=>i*2);   // all even → no pair sums to odd k
+const LAB=[
+ {name:'Biggest number',fn:'findMax',desc:'Return the largest number in the array. Constraints: 1 ≤ n ≤ 10⁵, −10⁹ ≤ arr[i] ≤ 10⁹.',
+  code:`function findMax(arr) {
+  let max = 0;
+  for (let i = 0; i < arr.length; i++) {
+    if (arr[i] > max) max = arr[i];
+  }
+  return max;
+}`,tests:[[[[3,9,2]],9,0],[[[1,5,4,8]],8,0],[[[7]],7,1],[[[-5,-2,-9]],-2,1],[[[0,-1]],0,1],[[[1000000000,-1000000000]],1000000000,1]],
+  hint:'What happens if every number is negative? The constraints allow it.',cpp:`int findMax(vector<int> arr) {
+    int mx = arr[0];             // start with a real element, not 0
+    for (int x : arr) mx = max(mx, x);
+    return mx;
+}`},
+ {name:'Count vowels',fn:'countVowels',desc:'Return how many vowels (a, e, i, o, u, in any case) are in the string s. s may contain spaces and punctuation.',
+  code:`function countVowels(s) {
+  let count = 0;
+  for (const c of s) {
+    if ("aeiou".includes(c)) count++;
+  }
+  return count;
+}`,tests:[[['hello'],2,0],[['banana'],3,0],[['HELLO World'],3,1],[['rhythm'],0,1],[['AEIOU aeiou!'],10,1],[[''],0,1]],
+  hint:'"in any case". Do your samples have any capital letters? The hidden tests do.',cpp:`int countVowels(string s) {
+    int cnt = 0;
+    for (char c : s) {
+        char l = tolower(c);
+        if (l=='a'||l=='e'||l=='i'||l=='o'||l=='u') cnt++;
+    }
+    return cnt;
+}`},
+ {name:'Odd or even',fn:'oddOrEven',desc:'Return "Odd" or "Even" for the integer n. Constraints: −10⁹ ≤ n ≤ 10⁹.',
+  code:`function oddOrEven(n) {
+  if (n % 2 === 1) return "Odd";
+  return "Even";
+}`,tests:[[[3],'Odd',0],[[10],'Even',0],[[0],'Even',1],[[-3],'Odd',1],[[-8],'Even',1],[[999999999],'Odd',1]],
+  hint:'Try console.log(-3 % 2) in your head. What sign does the remainder have?',cpp:`string oddOrEven(int n) {
+    if (n % 2 != 0) return "Odd";   // -3 % 2 is -1, not 1
+    return "Even";
+}`},
+ {name:'Pair with sum k',fn:'hasPair',desc:'Return "YES" if two different elements of arr add up to k, otherwise "NO". Constraints: 2 ≤ n ≤ 10⁵.',
+  code:`function hasPair(arr, k) {
+  for (let i = 0; i < arr.length; i++) {
+    for (let j = i + 1; j < arr.length; j++) {
+      if (arr[i] + arr[j] === k) return "YES";
+    }
+  }
+  return "NO";
+}`,tests:[[[[1,4,6,3],7],'YES',0],[[[2,2,5],9],'NO',0],[[[5,5],10],'YES',1],[[[5,1],10],'NO',1],[[big,1],'NO',1,'n = 100,000 numbers, no pair works'],[[big,399994],'YES',1,'n = 100,000 numbers; only the last two add up to k']],
+  hint:'Correct answers, but the big hidden tests time out. n = 10⁵ means two nested loops do ~5 × 10⁹ steps. Remember each number you have seen in a Set, and for each new x check whether k − x was already seen.',cpp:`string hasPair(vector<long long> arr, long long k) {
+    unordered_set<long long> seen;
+    for (long long x : arr) {
+        if (seen.count(k - x)) return "YES";
+        seen.insert(x);
+    }
+    return "NO";
+}`}
+];
+let labI=0;const labSolved=new Set();
+$('#labTabs').innerHTML=LAB.map((l,i)=>`<button data-i="${i}">${i+1}. ${esc(l.name)}</button>`).join('');
+const labTa=$('#labCode textarea');
+function fit(ta){ta.rows=Math.max(3,ta.value.split('\n').length);}
+labTa.addEventListener('input',()=>fit(labTa));
+labTa.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();labTa.setRangeText('  ',labTa.selectionStart,labTa.selectionEnd,'end');fit(labTa);}});
+const drafts={};
+function labSel(i){
+  if(labTa.value)drafts[labI]=labTa.value;labI=i;const L=LAB[i];
+  $$('#labTabs button').forEach((b,k)=>b.classList.toggle('sel',k===i));
+  $('#labTitle').textContent=`${i+1}. ${L.name}`;$('#labDesc').textContent=L.desc;
+  labTa.value=drafts[i]||L.code;fit(labTa);
+  $('#labTests').innerHTML='';$('#labMsg').textContent='';$('#labHint').textContent=L.hint;$('#labCpp').textContent=L.cpp;
+}
+const showArg=a=>Array.isArray(a)&&a.length>20?`[${a.slice(0,4).join(', ')}, … ${a.length} numbers]`:JSON.stringify(a);
+const WSRC=`self.onmessage=function(e){var d=e.data;try{var f=new Function(d.code+"\\n;return typeof "+d.fn+"==='function'?"+d.fn+":null;")();if(!f){postMessage({err:"Function "+d.fn+" was not found. Did you rename it?"});return;}var r=f.apply(null,d.args);postMessage({r:r});}catch(x){postMessage({err:x.name+": "+x.message});}};`;
+let wurl=null;try{wurl=URL.createObjectURL(new Blob([WSRC],{type:'text/javascript'}));}catch(e){}
+function runTest(code,fn,args){
+  return new Promise(res=>{
+    let w;try{w=new Worker(wurl);}catch(e){try{const f=new Function(code+'\n;return '+fn)();res({r:f(...args)});}catch(x){res({err:x.name+': '+x.message});}return;}
+    const t=setTimeout(()=>{w.terminate();res({tle:true});},2000);
+    w.onmessage=e=>{clearTimeout(t);w.terminate();res(e.data);};
+    w.onerror=e=>{e.preventDefault();clearTimeout(t);w.terminate();res({err:e.message||'Error'});};
+    w.postMessage({code,fn,args});
+  });
+}
+async function labRun(all){
+  const L=LAB[labI],code=labTa.value,box=$('#labTests');box.innerHTML='';$('#labMsg').textContent='';
+  $('#labRun').disabled=$('#labSubmit').disabled=true;
+  let pass=0,cnt=0,hiddenFail=0;
+  const tests=L.tests.filter(t=>all||!t[2]);
+  let si=0,hi=0;
+  for(const [args,want,hidden,label] of tests){
+    const name=hidden?`Hidden test ${++hi}`:`Sample test ${si++}`;
+    const row=document.createElement('div');row.className='trow r';row.innerHTML=`<span class="st">${name}</span><span>running…</span>`;box.append(row);
+    const res=await runTest(code,L.fn,args);cnt++;
+    let st,cls;
+    if(res.tle){st='✖ Terminated due to timeout';cls='f';}
+    else if(res.err){st='✖ Runtime error';cls='f';}
+    else if(JSON.stringify(res.r)===JSON.stringify(want)){st='✔ Passed';cls='p';pass++;}
+    else{st='✖ Wrong answer';cls='f';}
+    if(cls==='f'&&hidden)hiddenFail++;
+    const detail=`Input:    ${label?label:args.map(showArg).join(', ')}\nExpected: ${JSON.stringify(want)}\nYours:    ${res.tle?'(still running after 2 seconds)':res.err?res.err:JSON.stringify(res.r)}`;
+    row.className='trow '+cls;
+    row.innerHTML=`<span class="st">${name}</span><span>${st}</span>${hidden&&cls==='f'?'<button class="sm ghost">🔍 Detective mode: reveal</button>':''}<div class="det">${esc(detail)}</div>`;
+    if(!hidden)row.classList.add('show');
+    const b=$('button',row);if(b)b.onclick=()=>{row.classList.add('show');b.remove();};
+  }
+  $('#labRun').disabled=$('#labSubmit').disabled=false;
+  const m=$('#labMsg');
+  if(!all)m.innerHTML=pass===cnt?'<span class="ok">Samples pass!</span> Looks good… but that proves nothing yet. Press Submit.':'<span class="no">Even a sample fails.</span> Fix that first.';
+  else if(pass===cnt){m.innerHTML='<span class="ok">✔ All tests passed, including hidden ones. Case closed!</span>';if(!labSolved.has(labI)){labSolved.add(labI);confetti(labSolved.size===LAB.length?160:50);}}
+  else m.innerHTML=`<span class="no">${cnt-pass} test(s) failed.</span> ${hiddenFail===cnt-pass?'Only hidden ones: exactly the situation this lab is about. Use detective mode, or the hint.':''}`;
+  $('#labScore').textContent=`Lab cases closed: ${labSolved.size} of ${LAB.length}`;
+}
+$('#labTabs').onclick=e=>{const b=e.target.closest('button');if(b)labSel(+b.dataset.i);};
+$('#labRun').onclick=()=>labRun(false);$('#labSubmit').onclick=()=>labRun(true);
+$('#labReset').onclick=()=>{labTa.value=LAB[labI].code;fit(labTa);drafts[labI]=labTa.value;};
+labSel(0);$('#labScore').textContent=`Lab cases closed: 0 of ${LAB.length}`;
+
+/* ---------- edge checklist ---------- */
+const ED={
+ 'Array of numbers':[['Smallest n','n = 1 (or the minimum the constraints allow)','1\n7'],['All the same','every element equal','4\n5 5 5 5'],['All negative','max/min starting values break','3\n-5 -2 -9'],['Zeros','0 hides bugs in products and divisions','3\n0 0 0'],['Already sorted','and sorted in reverse','4\n1 2 3 4'],['Duplicates','the answer appears twice','5\n3 1 3 2 3'],['Maximum values','every value at the top of the range → overflow?','3\n1000000000 1000000000 1000000000'],['Maximum n','100,000 items → timeout? (try in your head: how many steps?)','']],
+ 'String':[['Single character','length 1','a'],['Uppercase and mixed case','"Hello WORLD"','Hello WORLD'],['Spaces','leading, trailing, double spaces → need getline?','  hi  there '],['Digits and symbols','punctuation and numbers','a1! b2?'],['All the same letter','','aaaaaa'],['Palindrome / reversed','if the problem is about order','racecar'],['Longest string','the max length in the constraints → timeout?','']],
+ 'Single number':[['Zero','','0'],['One','','1'],['Negative','% and division act differently','-7'],['Largest value','overflow when you multiply or square it?','1000000000'],['Prime / perfect square','for maths problems','97']],
+ 'Grid / matrix':[['1 × 1 grid','','1 1\n5'],['Single row','','1 4\n1 2 3 4'],['Single column','','3 1\n1\n2\n3'],['Not square','rows ≠ columns: did you mix up r and c?','2 3\n1 2 3\n4 5 6'],['Edges and corners','neighbours outside the grid → out of bounds','']]
+};
+const eKeys=Object.keys(ED);
+$('#eTabs').innerHTML=eKeys.map((k,i)=>`<button data-i="${i}">${esc(k)}</button>`).join('');
+function eSel(i){$$('#eTabs button').forEach((b,k)=>b.classList.toggle('sel',k===i));
+  $('#eList').innerHTML=ED[eKeys[i]].map(([t,d,ex],j)=>`<label><input type="checkbox" id="e${i}_${j}"><span><b>${esc(t)}</b>${d?' · '+esc(d):''}${ex?`<br>Try: <code>${esc(ex).replace(/\n/g,' ↵ ')}</code>`:''}</span></label>`).join('')+'<p class="why" id="eCount"></p>';
+  const upd=()=>{const all=$$('#eList input'),c=all.filter(x=>x.checked).length;$('#eCount').textContent=c===all.length?'All checked. Submit with confidence!':`${c} of ${all.length} tested`;if(c===all.length)confetti(30);};
+  $$('#eList input').forEach(x=>x.onchange=upd);upd();}
+$('#eTabs').onclick=e=>{const b=e.target.closest('button');if(b)eSel(+b.dataset.i);};eSel(0);
+
+/* ---------- stress test runner ---------- */
+for(const box of $$('#stress .code')){
+  const ta=$('textarea',box),orig=ta.value;fit(ta);ta.addEventListener('input',()=>fit(ta));
+  const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<span class="lab">editable</span><button class="sm">Run ▶</button><button class="sm ghost">Reset</button>';
+  const out=document.createElement('div');out.className='out';box.append(bar,out);
+  const [r,re]=$$('button',bar);
+  r.onclick=()=>{const lines=[];const sh=v=>Array.isArray(v)?'[ '+v.join(', ')+' ]':String(v);
+    try{new Function('console',ta.value)({log:(...a)=>lines.push(a.map(sh).join(' '))});}catch(e){lines.push('✖ '+e.name+': '+e.message);}
+    out.textContent=lines.join('\n')||'(nothing printed)';out.classList.add('on');};
+  re.onclick=()=>{ta.value=orig;fit(ta);out.classList.remove('on');};
+}
+
+/* ---------- verdicts ---------- */
+const VD=[['Wrong Answer','Your program ran, but the output didn\'t match. Check: output format, edge cases, overflow, case of letters (YES/Yes).'],['Terminated due to timeout','Too slow for the biggest test. Check the constraints and find an approach with fewer steps (see Lesson 7). Fast input also helps in C++: <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code>'],['Segmentation Fault / Runtime Error','The program crashed: usually an index out of bounds (a[n], a[-1]), dividing by zero, or a recursion that never stops.'],['Compilation error','The code doesn\'t compile: a missing <code>;</code>, a missing type, a misspelt name, or the wrong language selected in the dropdown. Read the first error line; it gives the line number.'],['Abort Called','Often memory: a vector far too big, or using .at() past the end. Check your sizes against the constraints.'],['Success / Passed','All tests passed. Now read other people\'s solutions in Discussions to learn a cleaner trick!']];
+$('#vList').innerHTML=VD.map(([t,d])=>`<div class="card"><span class="vt" style="${t.startsWith('Success')?'background:var(--ok)':''}">${esc(t)}</span><p style="margin-bottom:0">${d}</p></div>`).join('');
+
+/* ---------- quiz ---------- */
+const QZ=[
+ ['Your code passes "Run Code" but fails on Submit. What is the most likely reason?','',['The website is broken','Hidden tests include edge cases or bigger inputs','Your code has a syntax error','You need to refresh the page'],1,'Run uses only the samples. Submit adds hidden tests made to break weak solutions.'],
+ ['Constraints say n ≤ 10⁵. Which approach is too slow?','',['One loop, O(n)','Sort then loop, O(n log n)','Two nested loops, O(n²)','Binary search, O(log n)'],2,'(10⁵)² = 10¹⁰ steps, way over the roughly 10⁸ per second budget.'],
+ ['Values go up to 10⁹ and you add up 10⁵ of them. Which type holds the sum?','',['int','long long','char','bool'],1,'The sum can reach 10¹⁴, far past int\'s ~2.1 × 10⁹.'],
+ ['What does this C++ print?','int a = 7, b = 2;\ncout << a / b;',['3.5','3','4','Error'],1,'int / int drops the decimal part.'],
+ ['What goes wrong here?','int n; string s;\ncin >> n;\ngetline(cin, s);',['Nothing','s is empty because the leftover newline is read','n becomes 0','It doesn\'t compile'],1,'cin >> n leaves the newline behind; getline reads that empty line. Add cin >> ws; first.'],
+ ['The problem says print "YES" or "NO". You print "Yes". What happens?','',['Accepted','Wrong Answer','Runtime error','Timeout'],1,'Output is compared exactly, including capital letters.'],
+ ['In a function template problem, where do you write your code?','',['Inside main()','Inside the given function, and return the answer','At the very top','Anywhere, then print the answer'],1,'main() already reads input and prints what your function returns.'],
+ ['Which starting value is safest for finding a maximum?','',['0','-1','The first element of the array','1'],2,'0 or -1 break when all numbers are smaller. The first element is always a real candidate.'],
+ ['What is stress testing?','',['Running your code many times on the same input','Comparing your fast solution with a simple brute-force one on many random small inputs','Submitting again and again','Making the input as big as possible'],1,'The first input where they disagree is a failing test you can actually see.'],
+ ['What does -3 % 2 give in C++ and JavaScript?','',['1','-1','0','Error'],1,'The remainder keeps the sign of the left number, so check x % 2 != 0 for odd.']
+];
+let qi=0,qs=0;
+function qRender(){
+  const box=$('#qz');
+  if(qi>=QZ.length){box.innerHTML=`<h3 style="margin-top:0">You scored ${qs} / ${QZ.length}</h3><p>${qs===QZ.length?'Perfect! Master detective.':qs>=7?'Great work! Review the ones you missed.':'Good start. Revisit the lessons and try again.'}</p><button id="qagain">Play again</button>`;$('#qagain').onclick=()=>{qi=0;qs=0;qRender();};if(qs===QZ.length)confetti(160);return;}
+  const [q,code,opts]=QZ[qi];
+  box.innerHTML=`<p class="why" style="margin-top:0">Question ${qi+1} of ${QZ.length} · Score ${qs}</p><h3 style="margin-top:0">${esc(q)}</h3>${code?`<pre>${esc(code)}</pre>`:''}<div class="opts">${opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div><p class="why" id="qexp"></p>`;
+}
+$('#qz').addEventListener('click',e=>{
+  const b=e.target.closest('.opts button');if(!b||b.disabled)return;
+  const ans=QZ[qi][3],exp=QZ[qi][4],pick=+b.dataset.i;
+  $$('#qz .opts button').forEach((x,i)=>{x.disabled=true;if(i===ans)x.classList.add('right');else if(i===pick)x.classList.add('wrong');});
+  if(pick===ans)qs++;
+  $('#qexp').textContent=(pick===ans?'Correct! ':'Not quite. ')+exp;
+  const n=document.createElement('button');n.textContent=qi===QZ.length-1?'See my score':'Next question';n.style.marginTop='10px';n.onclick=()=>{qi++;qRender();};$('#qz').append(n);
+});
+qRender();
+}
+</script>
+</body>
+</html>
