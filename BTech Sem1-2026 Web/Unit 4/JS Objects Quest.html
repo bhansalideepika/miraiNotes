@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JS Objects Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>/*
+VOICE: friendly study companion for students; playful but tidy, like a good game manual.
+IDEA: an arcade level-select notebook — each topic is a level you clear, with a live lab at the top.
+PICTURE: a working lab (leaderboard boxes / character tiles / object inspector) that fills the first screen.
+COLOUR and TYPE: JavaScript yellow field, warm ink, coral for the point that matters, green for wins; Space Grotesk + Figtree + JetBrains Mono.
+LAYOUT: sticky top bar with XP, yellow hero lab band, then one calm reading column of levels with try-it panels.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14130e);--ink:light-dark(#17150c,#f4f1e0);--muted:light-dark(#5d584a,#b9b39e);
+--card:light-dark(#f7f5ec,#1f1d15);--line:light-dark(#e4e0cf,#38352a);
+--y:#f7df1e;--yink:#17150c;--hot:#e2412f;--ok:#1d9a52;--okbg:light-dark(#e3f6ea,#173322);--badbg:light-dark(#fde7e4,#3a1b16);
+--code:#1b1a13;--codeink:#f2eedb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,34px);margin-top:.2em}h3{font-size:21px;margin-top:1.4em}
+p{margin:.6em 0}a{color:inherit;text-decoration-color:var(--hot);text-underline-offset:3px}
+code{font:0.88em "JetBrains Mono",ui-monospace,monospace;background:var(--card);border:1px solid var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+html{scroll-padding-top:120px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.topin{max-width:1240px;margin:auto;display:flex;align-items:center;gap:16px;padding:10px max(3vw,14px);flex-wrap:wrap}
+.brand{font:700 18px "Space Grotesk",sans-serif;display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo{width:34px;height:34px;background:var(--y);color:var(--yink);display:grid;place-items:center;border-radius:8px;font:800 15px "JetBrains Mono",monospace}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days a{font-size:14px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);text-decoration:none}
+.days a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.xp{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;white-space:nowrap}
+.xpbar{width:120px;height:10px;border-radius:99px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--hot);width:0;transition:width .5s}
+.lvl{font-weight:700;background:var(--y);color:var(--yink);padding:2px 9px;border-radius:99px}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:0 max(3vw,14px) 10px;max-width:1240px;margin:auto;scrollbar-width:thin}
+.nav a{flex:none;font-size:14px;text-decoration:none;padding:5px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.nav a.done{background:var(--okbg);border-color:var(--ok)}
+.nav a.done::before{content:"✓ ";color:var(--ok);font-weight:700}
+
+/* hero */
+.hero{background:var(--y);color:var(--yink);padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.heroin{max-width:1240px;margin:auto}
+.hero p.lead{font-size:18px;max-width:62ch;margin:0 0 18px}
+.agenda{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+.agenda li{background:rgba(23,21,12,.08);padding:4px 12px;border-radius:99px;font-size:14px;font-weight:600}
+.lab{background:#fffef6;color:#17150c;border-radius:18px;padding:clamp(14px,2.4vw,26px);box-shadow:0 2px 0 #17150c,0 18px 40px -20px rgba(23,21,12,.5);border:2px solid #17150c}
+.lab h2{font-size:22px;margin:0}
+.labhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.labhead small{color:#5d584a}
+
+/* body */
+main{max-width:860px;margin:auto;padding:10px max(4vw,16px) 80px}
+.sec{padding:44px 0 20px;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--hot);margin-bottom:6px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:16px 0}
+.note.key{border-color:var(--y);background:light-dark(#fffbe0,#26230f)}
+.note.warn{border-color:var(--hot);background:var(--badbg)}
+ul.clean{padding-left:1.2em}ul.clean li{margin:.3em 0}
+.play{border:2px solid var(--ink);border-radius:16px;padding:18px;margin:22px 0;background:var(--bg);box-shadow:4px 4px 0 var(--y)}
+.play>.ph{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.play>.ph b{font-family:"Space Grotesk",sans-serif;font-size:18px}
+.chip{font-size:12px;font-weight:700;background:var(--y);color:var(--yink);padding:2px 9px;border-radius:99px}
+.done-btn{margin-top:18px}
+
+/* buttons & inputs */
+.btn{font:600 15px Figtree,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;transition:transform .1s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.sm{min-height:34px;padding:3px 11px;font-size:13px;border-width:1px}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,pre[contenteditable]:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.lab .btn{background:#fff;color:#17150c;border-color:#17150c}.lab .btn.pri{background:#17150c;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text],input[type=number],textarea,select{font:16px Figtree,sans-serif;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+textarea{width:100%;resize:vertical;font-family:"JetBrains Mono",monospace;font-size:15px}
+.lab input,.lab textarea,.lab select{background:#fff;color:#17150c;border-color:#d8d3bb}
+input[type=range]{accent-color:var(--hot);width:100%}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+
+/* code widget */
+.code{margin:16px 0;border-radius:12px;overflow:hidden;background:var(--code);color:var(--codeink);border:1px solid #000}
+.code .bar{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#25231a;font-size:12px;color:#bdb69c}
+.code .bar span{margin-right:auto;font-family:"JetBrains Mono",monospace}
+.code .bar .btn{background:#2f2c21;color:#f2eedb;border-color:#4a4636}
+.code .bar .go{background:var(--y);color:#17150c;border-color:var(--y)}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto;font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;tab-size:2;outline:none}
+.code pre[contenteditable]{cursor:text}
+.code .out{border-top:1px dashed #4a4636;padding:10px 16px;font:13.5px/1.55 "JetBrains Mono",monospace;white-space:pre-wrap;color:#9ff0b9;background:#11100b}
+.code .out::before{content:"Console output";display:block;color:#7c775f;font-size:11px;margin-bottom:4px}
+.code .out.err{color:#ff9b8c}
+.tk-c{color:#8b8670;font-style:italic}.tk-s{color:#b8e986}.tk-k{color:#ff8f70}.tk-n{color:#f7df1e}.tk-p{color:#8fd3ff}
+
+/* quiz */
+.quiz{border:2px solid var(--ink);border-radius:16px;padding:18px;background:var(--card)}
+.qhead{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);font-weight:600}
+.qq{font-size:19px;font-weight:600;margin:10px 0}
+.qcode{background:var(--code);color:var(--codeink);padding:12px 14px;border-radius:10px;font:14px/1.55 "JetBrains Mono",monospace;overflow-x:auto;margin:8px 0}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.opt{font:15px "JetBrains Mono",monospace;text-align:left;min-height:48px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--ink)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--hot);background:var(--badbg)}
+.why{font-size:15px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.qdone{text-align:center;padding:10px}.qdone .big{font:700 52px "Space Grotesk",sans-serif;display:block}
+.fb{font-weight:700;min-height:1.5em}.fb.ok{color:var(--ok)}.fb.no{color:var(--hot)}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;z-index:50;transition:transform .35s;white-space:nowrap}
+#toast.show{transform:translate(-50%,0)}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.badge{font-size:13px;padding:4px 10px;border-radius:99px;border:1px dashed var(--line);color:var(--muted)}
+.badge.on{border-style:solid;border-color:var(--ok);color:var(--ink);background:var(--okbg)}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:30px 16px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.pop{animation:pop .35s ease}.shake{animation:shake .3s}
+@media(max-width:600px){.xp{margin-left:0;width:100%}.xpbar{flex:1}body{font-size:16px}}
+/* shared widgets */
+.lb{display:flex;flex-wrap:wrap;gap:8px;min-height:92px;align-items:flex-start}
+.box{position:relative;background:#fff;color:#17150c;border:2px solid #17150c;border-radius:10px;padding:16px 10px 8px;min-width:88px;text-align:center;transition:opacity .3s,transform .3s}
+.box .i{position:absolute;top:-10px;left:8px;background:#17150c;color:#f7df1e;font:700 11px "JetBrains Mono",monospace;padding:1px 7px;border-radius:99px}
+.box b{display:block;font-size:15px}.box span{font:13px "JetBrains Mono",monospace;color:#5d584a}
+.box.new{background:#fff3a6}.box.hit{background:#d9f5e3;border-color:#1d9a52}.box.dim{opacity:.35}.box.sel{background:#ffe1dc;border-color:#e2412f}
+.lb.small .box{min-width:72px;padding:14px 8px 6px}.lb.small .box b{font-size:14px}
+button.box{cursor:pointer;font:inherit}
+.stmt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin:14px 0}
+.stmt>div,.results>div{background:#f4f1e2;border-radius:10px;padding:8px 12px;color:#17150c}
+.results>div{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.stmt code{background:none;border:0;padding:0;font-size:14px;white-space:pre-wrap}
+.lbl{display:block;font-size:12px;font-weight:700;color:#7a745d}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;margin-top:12px}
+.ctl{margin-top:8px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:10px}
+pre.mini{background:var(--code);color:var(--codeink);border-radius:10px;padding:10px 12px;font:13px/1.55 "JetBrains Mono",monospace;min-height:60px;max-height:260px;overflow:auto;white-space:pre-wrap;margin:6px 0}
+.arrpic{display:flex;flex-wrap:wrap;gap:0;margin:18px 0;align-items:stretch}
+.arrpic>div{border:2px solid var(--ink);margin-left:-2px;padding:14px 12px 22px;position:relative;background:var(--card);font:14px "JetBrains Mono",monospace}
+.arrpic>div i{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;color:var(--hot);font-weight:700}
+.arrpic>span{flex-basis:100%;font-size:15px;color:var(--muted);margin-top:8px}
+.board{border-radius:14px;overflow:hidden;border:2px solid var(--ink);margin:14px 0}
+.board div{display:grid;grid-template-columns:44px 1fr auto;gap:10px;padding:9px 14px;border-top:1px solid var(--line);align-items:center}
+.board div:first-child{border-top:0;background:var(--ink);color:var(--bg);font-weight:700}
+.board .r{font:700 15px "JetBrains Mono",monospace;color:var(--hot)}.board div:first-child .r{color:var(--y)}
+.dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px}.dots i{width:14px;height:14px;border-radius:4px;background:var(--y);border:1px solid var(--ink)}
+.pill{font:14px "JetBrains Mono",monospace;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.pill.sel{border-color:var(--hot)}.pill.ok{border-color:var(--ok);background:var(--okbg);cursor:default}
+/* strings */
+.tiles{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0}
+.t{display:flex;flex-direction:column;align-items:center;min-width:30px;border:2px solid #17150c;border-radius:7px;background:#fff;color:#17150c;transition:background .2s}
+.t b{font:700 17px "JetBrains Mono",monospace;padding:4px 6px 0}.t i{font:normal 11px "JetBrains Mono",monospace;color:#7a745d;padding-bottom:2px}
+.t.hit{background:#f7df1e}.t.sel{background:#ffe1dc;border-color:#e2412f}
+.phone{max-width:380px;background:#17150c;border-radius:22px;padding:16px 12px;margin:12px 0}
+.notif{display:flex;gap:12px;background:#fff;color:#17150c;border-radius:14px;padding:12px;align-items:center}
+.notif p{margin:0;font-size:15px}.av{width:40px;height:40px;flex:none;border-radius:50%;background:#e2412f;color:#fff;display:grid;place-items:center;font-weight:700}
+.amz{display:flex;align-items:center;gap:18px;background:#131921;color:#fff;border-radius:10px;padding:12px 16px;margin:12px 0}
+.amz small{display:block;font-weight:700;font-size:14px}.amzlogo{font:700 22px "Space Grotesk",sans-serif;color:#ff9900}
+.doc{background:#fff;color:#17150c;border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-top:10px;box-shadow:0 6px 20px -12px rgba(0,0,0,.4);line-height:1.8}
+mark{background:#f7df1e;padding:0 2px}del{background:#ffe1dc;color:#a32314}ins{background:#d9f5e3;text-decoration:none;color:#0d5a2e}
+.post{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.board.cmp div{grid-template-columns:1.2fr 1.4fr 1fr}
+/* objects */
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px;min-height:60px}
+.kvp{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;background:#fff;color:#17150c;border:2px solid #17150c;border-radius:10px;padding:8px 12px;font:14px "JetBrains Mono",monospace}
+.kvp .k{font-weight:700;color:#b02a1b}.kvp .k::after{content:":";color:#17150c}.kvp .v{overflow-wrap:anywhere}
+.kvp .t{margin-left:auto;font:11px Figtree,sans-serif;background:#f4f1e2;padding:1px 7px;border-radius:99px;color:#5d584a}
+.kvp.hit{background:#d9f5e3;border-color:#1d9a52}.kvp.sel{background:#fff3a6}
+.kvq{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:10px;padding:6px 8px}
+.kvq.ok{border-color:var(--ok);background:var(--okbg)}.kvq.ok button{display:none}
+.pcard{background:#fff;color:#17150c;border:1px solid #d8d3bb;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px;box-shadow:0 8px 24px -14px rgba(0,0,0,.45)}
+.pcard ul{margin:6px 0 0;padding-left:18px;font-size:14px}.pcard .price{font:700 24px "Space Grotesk",sans-serif}
+.pcard .stars{color:#e2a400}.pcard .stars small{color:#5d584a}.pcard .in{color:#1d9a52;font-weight:700}.pcard .out{color:#e2412f;font-weight:700}
+.phonepic{width:70px;height:120px;border-radius:14px;background:linear-gradient(160deg,#3d4a8a,#151a33);border:4px solid #17150c;margin:0 auto 8px;position:relative}
+.phonepic i{position:absolute;top:8px;left:50%;width:18px;height:4px;border-radius:4px;background:#555;transform:translateX(-50%)}
+.pcard.rest{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin-top:10px}
+.pcard.rest .lbl{color:#7a745d}
+@media(max-width:600px){.days{display:none}.topin{gap:8px}.xp{width:auto;margin-left:auto}.xpbar{width:70px;flex:none}#resetXP{display:none}html{scroll-padding-top:100px}}
+</style></head>
+<body data-page="objects">
+<header class="top"><div class="topin"><span class="brand"><span class="logo">JS</span>Day 5 · Objects</span>
+<div class="days" title="Course days"><a href="https://claude.ai/artifact/7kGFKjaP22eZUcohsowoGK">Day 3 · Arrays</a><a href="https://claude.ai/artifact/416AuWmUYk2wADgCw8ah9d">Day 4 · Strings</a><a href="https://claude.ai/artifact/RcBGpMXhqAiZh27MVXky6u" aria-current=page>Day 5 · Objects</a></div>
+<div class="xp"><span class="lvl" id="lvl">Lv 1</span><span class="xpbar"><i id="xpFill"></i></span><span><b id="xpNum">0</b> XP</span><button class="btn sm" id="resetXP">Reset</button></div></div>
+<nav class="nav" id="nav" aria-label="Levels"></nav></header>
+<section class="hero"><div class="heroin">
+<h1>Objects: data with labels</h1>
+<p class="lead">Arrays remember order. Objects remember <b>meaning</b> — every value gets a key that says what it is. Build and edit a live object below.</p>
+<ul class="agenda"><li>Why arrays aren't efficient for info</li><li>What is an object</li><li>Creating objects</li><li>Real-life use</li><li>Getting values</li><li>Insertion</li><li>Updation</li><li>Delete</li><li>Iterating</li><li>What is JSON</li></ul>
+<div class="lab">
+ <div class="labhead"><h2>Object Inspector</h2><small><code>Userdetails</code> has <b id="kc">0</b> properties</small></div>
+ <div class="kv" id="kv"></div>
+ <div class="row ctl"><input type="text" id="oK" value="city" aria-label="key" placeholder="key" size="10"><input type="text" id="oV" value="Mumbai" aria-label="value" placeholder="value" size="12">
+ <button class="btn pri" data-o="set">Insert / update</button><button class="btn" data-o="dot">Read (dot)</button><button class="btn" data-o="br">Read [bracket]</button><button class="btn" data-o="del">delete</button><button class="btn" data-o="loop">for…in</button><button class="btn" data-o="reset">Reset</button></div>
+ <div class="stmt"><div><span class="lbl">You ran</span><code id="oStmt">// pick a key and press a button</code></div><div><span class="lbl">Result</span><code id="oRes">—</code></div></div>
+</div>
+</div></section>
+
+<main>
+<section class="sec" id="whynot" data-nav="Why not arrays">
+<span class="tag">Level 1</span>
+<h2>Why is an array not efficient for storing information?</h2>
+<p class="note">Overview of Objects (video reel): <a href="https://www.instagram.com/reel/C6d1FkcpdOw/">instagram.com/reel/C6d1FkcpdOw</a></p>
+<p>We already learnt arrays. Basically we store <b>some information</b> in them, right? Now let's store the details of a company employee:</p>
+<script type="text/x-code" data-run>
+let names="Sam"
+let employeeId = 1
+let salary = 300000
+console.log(names, employeeId, salary)
+</script>
+<p>Three variables for one employee. To add more details we could use an array:</p>
+<script type="text/x-code" data-run>
+let Userdetails = ["Sam",1,300000,22,"Bangalore"];
+console.log(Userdetails[3]) // 22 … but what IS 22?
+</script>
+<div class="play"><div class="ph"><span class="chip">Game</span><b>Guess the meaning</b></div>
+<p>Here is the array. Click each value and guess what it means.</p>
+<div class="row" id="gmVals"></div>
+<p class="fb" id="gmFb"></p>
+<button class="btn pri" id="gmObj" hidden>Show it as an object</button>
+<pre class="mini" id="gmCode" hidden></pre>
+</div>
+<p class="note warn">Looking at <code>Userdetails</code> we know "Sam" is a name. But what is <b>22</b>? Age? Years of experience? And "Bangalore" — is that where he lives now, or where he is from? Storing information like this in an array is <b>not a good option</b>.</p>
+<p>To overcome this we have a data type → <b>objects</b>. Objects are also called <b>key-value pairs</b>. We choose keys that make sense to the reader, and access values by them:</p>
+<script type="text/x-code" data-run>
+let Userdetails = {
+  name : "Sam",  // name is key here and sam is value.
+  employeeId : 1,
+  salary : 300000,
+  age : 22,     //  age is key here and 22 is value.
+  Live : "Bangalore" // Live is key and Bangalore is value.
+}
+console.log(Userdetails.age) // 22 — and now we know it's the age!
+</script>
+</section>
+
+<section class="sec" id="what" data-nav="What is an object">
+<span class="tag">Level 2</span>
+<h2>What is an Object?</h2>
+<p class="note key">In JavaScript, an object is an <b>unordered collection of key-value pairs</b>. Each key-value pair is called a <b>property</b>.</p>
+<script type="text/x-code" data-run>
+let obj = {
+  name : "Sam",  // name is key here and sam is value.
+  age : 22,     //  age is key here and 22 is value.
+  Live : "Bangalore" // Live is key and Bangalore is value.
+}
+console.log(obj)
+</script>
+<p class="note warn"><b>Keys must be unique.</b> If you write the same key twice, the last one wins: <code>{ a: 1, a: 2 }</code> becomes <code>{ a: 2 }</code>.</p>
+<p>A property's value can be a <b>string, number, boolean, object, array, null, undefined or a function</b>.</p>
+<script type="text/x-code" data-run>
+const person = {
+  firstName: 'Anuj Singh',
+  lastName: 'Negi',
+  age: 22,
+  country: 'India',
+  city: 'New Delhi',
+  skills: [
+    'HTML',
+    'CSS',
+    'JavaScript',
+    'React',
+    'Node',
+    'MongoDB',
+    'Python',
+    'D3.js'
+  ],
+  isMarried: false
+}
+console.log(person)
+console.log(person.skills[2]) // JavaScript
+</script>
+<h3>Creating an empty object vs. an object with values</h3>
+<script type="text/x-code" data-run>
+let empty = {};               // an empty object
+let filled = { name: "Sam" }; // an object with values
+console.log(empty, filled)
+</script>
+<div class="play"><div class="ph"><span class="chip">Game</span><b>Key or value?</b><span class="chip" id="kvScore">0 / 8</span></div>
+<p>In <code>{ name: "Sam", age: 22, isMarried: false, Live: "Bangalore" }</code> — tag each word.</p>
+<div class="row" id="kvItems"></div>
+<p class="fb" id="kvFb"></p>
+</div>
+</section>
+
+<section class="sec" id="real" data-nav="Real-life use">
+<span class="tag">Level 3</span>
+<h2>Real-life use of objects</h2>
+<p>When you search for a phone on Flipkart, it shows the available phones. Behind the scenes, all that data is typically stored as <b>objects</b>, and the page reads keys to build the UI. Edit the object and watch the product card change:</p>
+<div class="play"><div class="ph"><span class="chip">Try it</span><b>Object → product card</b></div>
+<div class="two">
+<div class="pcard" id="pCard"></div>
+<div>
+<label class="f">product.name<input type="text" id="pN" value="realme C51"></label>
+<label class="f">product.price<input type="number" id="pP" value="8999"></label>
+<label class="f">product.availability<select id="pA"><option>true</option><option>false</option></select></label>
+<div class="row" style="margin-top:8px"><button class="btn sm" id="pRev">reviews.push(new review)</button></div>
+</div></div>
+<pre class="mini" id="pCode"></pre>
+</div>
+<script type="text/x-code" data-run>
+const product = {
+  name: 'realme C51',
+  price: 8999,
+  description: 'A high-quality smartphone with advanced features.',
+  reviews: [
+    {
+      user: 'Priyanshu',
+      rating: 4,
+      comment: "I'm impressed with the performance of the realme C51."
+    },
+    {
+      user: 'Akhil',
+      rating: 5,
+      comment: "The realme C51 exceeded my expectations."
+    }
+  ],
+  availability: true
+}
+console.log(product)
+</script>
+</section>
+
+<section class="sec" id="get" data-nav="Getting values">
+<span class="tag">Level 4</span>
+<h2>Getting values from an object</h2>
+<p>How can I access a value of an object? Two ways:</p>
+<ul class="clean"><li><b>Dot notation</b>: <code>.</code> followed by the key name (when the key is one word)</li><li><b>Bracket notation</b>: square brackets and quotes: <code>obj["key"]</code></li></ul>
+<h3>Using dot notation</h3>
+<p>Write the object's name, a dot, then the property name.</p>
+<script type="text/x-code" data-run>
+const product = {
+  name: 'realme C51',
+  price: 8999,
+  description: 'A high-quality smartphone with advanced features.',
+  reviews: [
+    {
+      user: 'Priyanshu',
+      rating: 4,
+      comment: "I'm impressed with the performance of the realme C51."
+    },
+    {
+      user: 'Akhil',
+      rating: 5,
+      comment: "The realme C51 exceeded my expectations."
+    }
+  ],
+  availability: true
+}
+
+const productName = product.name;
+const productPrice = product.price;
+const productDescription = product.description;
+const review = product.reviews;
+
+console.log("Product Name:", productName);
+console.log("Product Price:", productPrice);
+console.log("Product Description:", productDescription);
+console.log("Product Review:" , review);
+</script>
+<h3>Using bracket notation</h3>
+<p>Write the object's name, then the property name as a string inside square brackets.</p>
+<script type="text/x-code" data-run>
+const product = {
+    name: "realme C51",
+    price: 8999,
+    description: "A high-quality smartphone with advanced features.",
+    reviews: [
+    {
+      user: 'Priyanshu',
+      rating: 4,
+      comment: "I'm impressed with the performance of the realme C51."
+    },
+    {
+      user: 'Akhil',
+      rating: 5,
+      comment: "The realme C51 exceeded my expectations."
+    }
+    ],
+    availability: true
+};
+
+const productName = product['name'];
+const productPrice = product['price'];
+const productDescription = product['description'];
+const review = product['reviews'];
+
+console.log("Product Name:", productName);
+console.log("Product Price:", productPrice);
+console.log("Product Description:", productDescription);
+console.log("Product Review:" , review);
+</script>
+<p class="note key">Both work. Use <b>dot notation</b> when you know the property name in advance. Use <b>bracket notation</b> when the name is <b>dynamic</b> (stored in a variable) or contains special characters like spaces or hyphens: <code>obj["first-name"]</code>, <code>obj[key]</code>.</p>
+<script type="text/x-code" data-run data-title="Bracket notation with a variable key">
+const product = { name: "realme C51", price: 8999, "launch-year": 2023 };
+let key = "price";
+console.log(product[key]);          // 8999  (product.key would be undefined!)
+console.log(product["launch-year"]); // 2023
+</script>
+<div class="play"><div class="ph"><span class="chip">Game</span><b>Path finder</b><span class="chip" id="pfScore">0 / 5</span></div>
+<p>Use the <code>product</code> object above. Type an expression that returns the target.</p>
+<p class="qq" id="pfQ"></p>
+<div class="row"><input type="text" id="pfIn" placeholder="product.name" style="flex:1;font-family:'JetBrains Mono',monospace" aria-label="Your expression"><button class="btn pri" id="pfGo">Check</button><button class="btn" id="pfHint">Hint</button></div>
+<p class="fb" id="pfFb"></p>
+</div>
+</section>
+
+<section class="sec" id="insert" data-nav="Insert">
+<span class="tag">Level 5</span>
+<h2>Insertion in an object</h2>
+<p>Suppose I want to add a new property. Insertion means adding a new key and its value to an existing object, using the assignment operator <code>=</code>:</p>
+<script type="text/x-code" data-run>
+const product = {
+    name: "realme C51",
+    price: 8999,
+    description: "A high-quality smartphone with advanced features.",
+    reviews: [],
+    availability: true
+};
+
+// Insert a new property "manufacturer" with a value
+product.manufacturer = "XYZ Corp";
+
+console.log(product);
+</script>
+<p class="note key">Wait — <code>product</code> is a <code>const</code>, yet we changed it? Yes! <code>const</code> stops you from <b>re-assigning</b> the variable (<code>product = {}</code>), but you can still change the object's properties.</p>
+</section>
+
+<section class="sec" id="update" data-nav="Update">
+<span class="tag">Level 6</span>
+<h2>Updation in an object</h2>
+<p>To update, reassign an existing property with a new value. (Same syntax as insert — if the key exists it is updated, if not it is added.)</p>
+<script type="text/x-code" data-run>
+const product = {
+    name: "realme C51",
+    price: 8999,
+    description: "A high-quality smartphone with advanced features.",
+    reviews: [],
+    availability: true
+};
+
+// Update the "price" property with a new value
+product.price = 12000;
+
+console.log(product);
+</script>
+</section>
+
+<section class="sec" id="del" data-nav="Delete">
+<span class="tag">Level 7</span>
+<h2>Delete in an object</h2>
+<p>Use the <code>delete</code> keyword followed by the object's name and the property to remove the property and its value:</p>
+<script type="text/x-code" data-run>
+const product = {
+    name: "realme C51",
+    price: 12000,
+    description: "A high-quality smartphone with advanced features.",
+    reviews: [],
+    availability: true
+};
+
+// Delete the "availability" property
+delete product.availability;
+
+console.log(product);
+console.log(product.availability); // undefined
+</script>
+<div class="play"><div class="ph"><span class="chip">Game</span><b>Predict the object</b></div>
+<div id="predQuiz" class="quiz"></div>
+</div>
+</section>
+
+<section class="sec" id="iter" data-nav="Iterating">
+<span class="tag">Level 8</span>
+<h2>Iterating over an object</h2>
+<p>Loop over all the properties with a <code>for...in</code> loop. On each round, <code>key</code> holds the next property name, and <code>product[key]</code> (bracket notation, because the key is in a variable) gives its value.</p>
+<script type="text/x-code" data-run>
+const product = {
+    name: "realme C51",
+    price: 12000,
+    description: "A high-quality smartphone with advanced features.",
+    reviews: [],
+    availability: true
+};
+
+for (const key in product) {
+    console.log(key + ": " + product[key]);
+}
+// name: realme C51
+// price: 12000
+// description: A high-quality smartphone with advanced features.
+// reviews:          ← an empty array becomes "" when joined to a string
+// availability: true
+</script>
+<div class="play"><div class="ph"><span class="chip">Step through</span><b>Watch for…in run</b></div>
+<div class="row"><button class="btn pri" id="itStep">Next round</button><button class="btn" id="itReset">Restart</button><code id="itState"></code></div>
+<div class="kv small" id="itKv"></div>
+<pre class="mini" id="itOut"></pre>
+</div>
+</section>
+
+<section class="sec" id="json" data-nav="JSON">
+<span class="tag">Level 9</span>
+<h2>What is JSON?</h2>
+<p class="note">Overview of JSON (video reel): <a href="https://www.instagram.com/reel/C5YUKYbtS8A/">instagram.com/reel/C5YUKYbtS8A</a></p>
+<ul class="clean">
+<li>JSON stands for <b>J</b>ava<b>S</b>cript <b>O</b>bject <b>N</b>otation.</li>
+<li>JSON is a lightweight format for <b>storing and transporting data</b>.</li>
+<li>JSON is often used when data is <b>sent from a server to a web page</b>.</li>
+<li>JSON is "self-describing" and easy to understand.</li>
+<li>JSON data is a collection of key-value pairs, similar to JavaScript objects — but stricter: <b>keys must be in double quotes</b>, strings use <b>double quotes</b>, and functions, <code>undefined</code>, comments and trailing commas are not allowed.</li>
+</ul>
+<script type="text/x-code" data-title="Example JSON">
+{
+  "name": "John Doe",
+  "age": 30,
+  "city": "New York"
+}
+</script>
+<p><b>Real-life example:</b> food apps like Swiggy get restaurant lists from their server as JSON, then show them in the UI. You can explore Swiggy's public listing API in your browser:</p>
+<p class="note"><a href="https://www.swiggy.com/dapi/restaurants/list/v5?lat=28.7040592&amp;lng=77.10249019999999&amp;is-seo-homepage-enabled=true&amp;page_type=DESKTOP_WEB_LISTING">Swiggy restaurants list API</a></p>
+<p>JavaScript converts between JSON text and objects with two built-in functions:</p>
+<script type="text/x-code" data-run>
+let text = '{ "name": "John Doe", "age": 30, "city": "New York" }';
+let obj = JSON.parse(text);          // JSON text → JS object
+console.log(obj.city);               // New York
+
+let back = JSON.stringify(obj);      // JS object → JSON text
+console.log(back);
+</script>
+<div class="play"><div class="ph"><span class="chip">Try it</span><b>JSON validator</b></div>
+<textarea id="jsonIn" rows="6">{
+  "restaurant": "Burger Point",
+  "rating": 4.3,
+  "cuisines": ["Burgers", "Fast Food"],
+  "open": true
+}</textarea>
+<p class="fb" id="jsonFb"></p>
+<div class="pcard rest" id="jsonCard"></div>
+</div>
+<div class="play"><div class="ph"><span class="chip">Game</span><b>Valid JSON or not?</b></div>
+<div id="jsonQuiz" class="quiz"></div>
+</div>
+</section>
+
+<section class="sec" id="boss" data-nav="Final quiz" data-nodone>
+<span class="tag">Boss level</span>
+<h2>Final quiz: Objects &amp; JSON</h2>
+<p>5 XP per correct answer, 30 XP bonus for a perfect run.</p>
+<div id="finalQuiz" class="quiz"></div>
+<h3>Badges</h3>
+<div class="badges">
+<span class="badge" data-need="sec-whynot sec-what sec-real">Object Thinker</span>
+<span class="badge" data-need="sec-get pf5">Path Finder</span>
+<span class="badge" data-need="sec-insert sec-update sec-del sec-iter">CRUD Hero</span>
+<span class="badge" data-need="sec-json jsonok">JSON Ninja</span>
+<span class="badge" data-need="finalQuiz-perfect">Objects Champion</span>
+</div>
+</section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<footer>Study notes · Day 5: Objects. Your XP is saved in this browser only.</footer>
+<script>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+window.$=$;window.$$=$$;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+window.esc=esc;
+
+$('#nav').innerHTML=$$('.sec[data-nav]').map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+/* ---------- syntax highlight ---------- */
+const RX=/(\/\/[^\n]*)|(`(?:\\[\s\S]|[^`\\])*`|"(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*')|\b(let|const|var|function|return|if|else|for|in|of|new|true|false|null|undefined|delete|typeof)\b|\b(\d+(?:\.\d+)?)\b|\.(\w+)(?=\()/g;
+function hl(src){let out='',last=0;src.replace(RX,(m,c,s,k,n,p,i)=>{out+=esc(src.slice(last,i));
+ if(c)out+=`<span class="tk-c">${esc(c)}</span>`;else if(s)out+=`<span class="tk-s">${esc(s)}</span>`;
+ else if(k)out+=`<span class="tk-k">${k}</span>`;else if(n)out+=`<span class="tk-n">${n}</span>`;
+ else out+=`.<span class="tk-p">${p}</span>`;last=i+m.length;return m});return out+esc(src.slice(last))}
+window.hl=hl;
+
+/* ---------- Node-like console formatting ---------- */
+function insp(v,d=0){
+ if(typeof v==='string')return d?`'${v}'`:v;
+ if(v===null)return'null';if(v===undefined)return'undefined';
+ if(typeof v==='function')return`[Function: ${v.name||'(anonymous)'}]`;
+ if(typeof v!=='object')return String(v);
+ const wrap=(parts,o,c)=>{if(!parts.length)return o+c;const one=o+' '+parts.join(', ')+' '+c;
+  if(one.length+d*2<=72&&!one.includes('\n'))return one;const pad='  '.repeat(d+1);
+  return o+'\n'+parts.map(p=>pad+p).join(',\n')+'\n'+'  '.repeat(d)+c};
+ if(Array.isArray(v)){const parts=[];let e=0;const flush=()=>{if(e){parts.push(`<${e} empty item${e>1?'s':''}>`);e=0}};
+  for(let i=0;i<v.length;i++){if(!(i in v)){e++;continue}flush();parts.push(insp(v[i],d+1))}flush();return wrap(parts,'[',']')}
+ return wrap(Object.keys(v).map(k=>(/^[A-Za-z_$][\w$]*$/.test(k)?k:`'${k}'`)+': '+insp(v[k],d+1)),'{','}');
+}
+window.insp=insp;
+function runCode(code){const lines=[];let err=false;const log=(...a)=>lines.push(a.map(x=>insp(x)).join(' '));
+ const con={log,info:log,warn:log,error:log,table:log};
+ try{new Function('console',code)(con)}catch(e){err=true;lines.push('⚠ '+e.name+': '+e.message)}
+ return{text:lines.join('\n')||'(nothing was logged)',err}}
+window.runCode=runCode;
+
+/* ---------- XP & progress ---------- */
+const KEY='jsnotes-'+document.body.dataset.page;
+let st={xp:0,done:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.done)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1900)}
+window.toast=toast;
+function renderXP(){$('#xpNum').textContent=st.xp;$('#lvl').textContent='Lv '+(Math.floor(st.xp/100)+1);
+ $('#xpFill').style.width=(st.xp%100)+'%';
+ $$('.nav a').forEach(a=>a.classList.toggle('done',!!st.done['sec-'+a.hash.slice(1)]));
+ $$('.done-btn').forEach(b=>{const on=st.done['sec-'+b.closest('.sec').id];b.textContent=on?'Level cleared ✓':'I understood this level (+10 XP)';b.classList.toggle('pri',!on)});
+ $$('.badge').forEach(b=>b.classList.toggle('on',(b.dataset.need||'').split(' ').every(k=>st.done[k])));}
+window.award=(id,pts,msg)=>{if(st.done[id])return false;st.done[id]=1;st.xp+=pts;save();renderXP();toast(`+${pts} XP · ${msg||'Nice!'}`);return true};
+window.isDone=id=>!!st.done[id];
+$('#resetXP')?.addEventListener('click',()=>{st={xp:0,done:{}};save();renderXP();toast('Progress reset')});
+
+/* level buttons */
+$$('.sec').forEach(s=>{if(s.dataset.nodone!==undefined)return;const b=document.createElement('button');b.className='btn done-btn';
+ b.addEventListener('click',()=>award('sec-'+s.id,10,'Level cleared'));s.appendChild(b)});
+
+/* ---------- code widgets ---------- */
+$$('script[type="text/x-code"]').forEach((s,i)=>{
+ const src=s.textContent.replace(/^\n/,'').replace(/\s+$/,'');const run=s.hasAttribute('data-run');
+ const w=document.createElement('div');w.className='code';
+ w.innerHTML=`<div class="bar"><span>${esc(s.dataset.title||(run?'Editable — change it and press Run':'JavaScript'))}</span>${run?'<button class="btn sm reset">Reset</button>':''}<button class="btn sm copy">Copy</button>${run?'<button class="btn sm go">Run ▶</button>':''}</div><pre${run?' contenteditable="plaintext-only" spellcheck="false"':''}>${hl(src)}</pre>${run?'<div class="out" hidden></div>':''}`;
+ s.replaceWith(w);const pre=$('pre',w),out=$('.out',w);
+ $('.copy',w).addEventListener('click',async e=>{try{await navigator.clipboard.writeText(pre.innerText);e.target.textContent='Copied'}catch(_){e.target.textContent='Select & copy'}setTimeout(()=>e.target.textContent='Copy',1400)});
+ if(!run)return;
+ $('.go',w).addEventListener('click',()=>{const r=runCode(pre.innerText);out.hidden=false;out.textContent=r.text;out.classList.toggle('err',r.err);out.classList.remove('pop');void out.offsetWidth;out.classList.add('pop');award('run-'+i,2,'Code executed')});
+ $('.reset',w).addEventListener('click',()=>{pre.innerHTML=hl(src);out.hidden=true});
+});
+
+/* ---------- quiz engine ---------- */
+window.quiz=(el,qs,opt={})=>{let i=0,score=0;const id=el.id;qs.forEach((q,k)=>q._k=k);
+ const draw=()=>{if(i>=qs.length){const pct=score/qs.length;
+   el.innerHTML=`<div class="qdone"><span class="big">${score}/${qs.length}</span><p>${pct===1?'Perfect run! You own this topic.':pct>=.6?'Great job — review the ones you missed and go again.':'Keep going — re-read the levels above and try again.'}</p><button class="btn pri again">Play again</button></div>`;
+   if(pct===1)award(id+'-perfect',30,'Perfect score!');$('.again',el).addEventListener('click',()=>{i=0;score=0;shuffle();draw()});return}
+  const q=qs[i];
+  el.innerHTML=`<div class="qhead"><span>${esc(opt.label||'Question')} ${i+1} of ${qs.length}</span><span>Score ${score}</span></div><p class="qq">${q.q}</p>${q.code?`<pre class="qcode">${hl(q.code)}</pre>`:''}<div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}</div><p class="why" hidden></p><button class="btn pri next" hidden>${i+1<qs.length?'Next question':'See score'}</button>`;
+  $$('.opt',el).forEach(b=>b.addEventListener('click',()=>{if(el.dataset.lock==='1')return;el.dataset.lock='1';const j=+b.dataset.j;
+   $$('.opt',el)[q.a].classList.add('right');if(j===q.a){score++;award(id+'-'+q._k,5,'Correct!')}else{b.classList.add('wrong','shake')}
+   const w=$('.why',el);w.hidden=false;w.innerHTML=(j===q.a?'<b>Correct.</b> ':'<b>Not quite.</b> ')+(q.why||'');const n=$('.next',el);n.hidden=false;n.focus()}));
+  el.dataset.lock='0';$('.next',el).addEventListener('click',()=>{i++;draw()})};
+ const shuffle=()=>{if(opt.shuffle===false)return;for(let k=qs.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[qs[k],qs[r]]=[qs[r],qs[k]]}};
+ shuffle();draw()};
+
+renderXP();
+}
+</script>
+<script>{
+const BASE={name:'Sam',employeeId:1,salary:300000,age:22,Live:'Bangalore'};
+let U={...BASE};
+const lit=v=>typeof v==='string'?`"${v}"`:insp(v,1);
+const parse=s=>{s=s.trim();if(s==='true')return true;if(s==='false')return false;if(s==='null')return null;if(s!==''&&!isNaN(s))return +s;return s};
+const kvHtml=(o,hot)=>Object.keys(o).map(k=>`<div class="kvp ${k===hot?'hit pop':''}"><span class="k">${esc(k)}</span><span class="v">${esc(lit(o[k]))}</span><span class="t">${o[k]===null?'null':Array.isArray(o[k])?'array':typeof o[k]}</span></div>`).join('')||'<p style="color:#7a745d">{} — an empty object</p>';
+const isId=k=>/^[A-Za-z_$][\w$]*$/.test(k);
+
+/* ---------- Inspector ---------- */
+function drawKV(hot){$('#kv').innerHTML=kvHtml(U,hot);$('#kc').textContent=Object.keys(U).length}
+const used=new Set();
+$$('.lab [data-o]').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.o,k=$('#oK').value.trim(),v=parse($('#oV').value);const acc=isId(k)?`.${k}`:`["${k}"]`;let st,res,hot;
+ if(m!=='reset'&&m!=='loop'&&!k){$('#oStmt').textContent='// type a key first';return}
+ if(m==='set'){const had=k in U;U[k]=v;st=`Userdetails${acc} = ${lit(v)};`;res=had?`updated "${k}"`:`inserted new key "${k}"`;hot=k;used.add(had?'upd':'ins')}
+ else if(m==='dot'){if(!isId(k)){st=`Userdetails.${k}`;res='SyntaxError — this key needs bracket notation';}else{st=`Userdetails.${k}`;res=lit(U[k]);hot=k}used.add('dot')}
+ else if(m==='br'){st=`Userdetails["${k}"]`;res=lit(U[k]);hot=k;used.add('br')}
+ else if(m==='del'){const had=k in U;delete U[k];st=`delete Userdetails${acc};`;res=had?`removed "${k}" → true`:`"${k}" did not exist → true (nothing happened)`;used.add('del')}
+ else if(m==='loop'){st='for (const key in Userdetails) console.log(key + ": " + Userdetails[key])';res=Object.keys(U).map(k=>k+': '+U[k]).join('\n');used.add('loop')}
+ else{U={...BASE};st='// reset';res='—'}
+ $('#oStmt').textContent=st;$('#oRes').textContent=res;drawKV(hot);if(used.size>=6)award('lab-all',20,'Used every object operation')}));
+drawKV();
+
+/* ---------- Guess the meaning ---------- */
+const GM=[['"Sam"','Probably the name'],['1','An id? A rank? A floor number?'],['300000','Salary? Price? Points?'],['22','Age? Experience? Employee number?'],['"Bangalore"','Lives there now, or born there?']];
+let gmSeen=new Set();
+$('#gmVals').innerHTML=GM.map((g,i)=>`<button class="pill" data-i="${i}">${g[0]}</button>`).join('');
+$$('#gmVals .pill').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;gmSeen.add(i);b.classList.add('sel');$('#gmFb').className='fb no';$('#gmFb').textContent=`Userdetails[${i}] = ${GM[i][0]} → ${GM[i][1]} No way to be sure!`;if(gmSeen.size===5)$('#gmObj').hidden=false}));
+$('#gmObj').addEventListener('click',()=>{const c=$('#gmCode');c.hidden=false;c.textContent=`let Userdetails = {\n  name: "Sam",\n  employeeId: 1,\n  salary: 300000,\n  age: 22,\n  Live: "Bangalore"\n}\n// Every value now has a label. No guessing!`;$('#gmFb').className='fb ok';$('#gmFb').textContent='With keys, the meaning is clear.';award('gm',5,'Saw why objects win')});
+
+/* ---------- Key or value ---------- */
+const KVI=[['name','key'],['"Sam"','value'],['age','key'],['22','value'],['isMarried','key'],['false','value'],['Live','key'],['"Bangalore"','value']];
+let kvOk=0;
+$('#kvItems').innerHTML=KVI.map((x,i)=>`<span class="kvq" data-i="${i}"><code>${esc(x[0])}</code><button class="btn sm" data-a="key">key</button><button class="btn sm" data-a="value">value</button></span>`).join('');
+$$('#kvItems .kvq').forEach(w=>$$('button',w).forEach(b=>b.addEventListener('click',()=>{if(w.classList.contains('ok'))return;const x=KVI[+w.dataset.i];
+ if(b.dataset.a===x[1]){w.classList.add('ok');kvOk++;$('#kvScore').textContent=kvOk+' / 8';$('#kvFb').className='fb ok';$('#kvFb').textContent=`${x[0]} is a ${x[1]}.`;if(kvOk===8)award('kvg',10,'Key or value cleared')}
+ else{w.classList.add('shake');setTimeout(()=>w.classList.remove('shake'),300);$('#kvFb').className='fb no';$('#kvFb').textContent=`Not quite — keys come before the colon, values after.`}})));
+
+/* ---------- product card ---------- */
+const REV=[{user:'Priyanshu',rating:4,comment:"I'm impressed with the performance of the realme C51."},{user:'Akhil',rating:5,comment:'The realme C51 exceeded my expectations.'}];
+const EXTRA=[{user:'Riya',rating:3,comment:'Good battery, average camera.'},{user:'Sohit',rating:5,comment:'Best phone at this price!'},{user:'Chandan',rating:4,comment:'Smooth and light.'}];
+const P={name:'realme C51',price:8999,description:'A high-quality smartphone with advanced features.',reviews:[...REV],availability:true};
+function card(){P.name=$('#pN').value;P.price=+$('#pP').value;P.availability=$('#pA').value==='true';
+ const avg=P.reviews.reduce((s,r)=>s+r.rating,0)/(P.reviews.length||1);
+ $('#pCard').innerHTML=`<div class="phonepic" aria-hidden="true"><i></i></div><b>${esc(P.name)}</b><span class="stars">${'★'.repeat(Math.round(avg))}${'☆'.repeat(5-Math.round(avg))} <small>${P.reviews.length} reviews</small></span><span class="price">₹${P.price.toLocaleString('en-IN')}</span><small>${esc(P.description)}</small><span class="${P.availability?'in':'out'}">${P.availability?'In stock':'Out of stock'}</span><ul>${P.reviews.map(r=>`<li><b>${esc(r.user)}</b> (${r.rating}★): ${esc(r.comment)}</li>`).join('')}</ul>`;
+ $('#pCode').textContent='const product = '+insp(P)}
+['#pN','#pP'].forEach(id=>$(id).addEventListener('input',()=>{card();award('card',3,'Edited the object')}));$('#pA').addEventListener('change',card);
+$('#pRev').addEventListener('click',()=>{if(P.reviews.length-2<EXTRA.length){P.reviews.push(EXTRA[P.reviews.length-2]);card();award('rev',3,'Pushed into a nested array')}});card();
+
+/* ---------- path finder ---------- */
+const PROD={name:'realme C51',price:8999,description:'A high-quality smartphone with advanced features.',reviews:[{user:'Priyanshu',rating:4,comment:"I'm impressed with the performance of the realme C51."},{user:'Akhil',rating:5,comment:'The realme C51 exceeded my expectations.'}],availability:true};
+const PF=[['the price → 8999','product.price'],['the availability → true','product["availability"]'],['the whole reviews array','product.reviews'],["Akhil's rating → 5",'product.reviews[1].rating'],['the first reviewer\'s name → "Priyanshu"','product.reviews[0].user']];
+let pfI=0;
+function pfDraw(){if(pfI>=PF.length){$('#pfQ').textContent='All paths found!';return}$('#pfQ').innerHTML='Get '+esc(PF[pfI][0]);$('#pfIn').value='';$('#pfFb').textContent=''}
+function ev(x){return new Function('product','return ('+x+')')(JSON.parse(JSON.stringify(PROD)))}
+$('#pfGo').addEventListener('click',()=>{if(pfI>=PF.length)return;const x=$('#pfIn').value.trim(),fb=$('#pfFb');let r,want=ev(PF[pfI][1]);
+ if(!/^product\b/.test(x)){fb.className='fb no';fb.textContent='Start your expression with product';return}
+ try{r=ev(x)}catch(e){fb.className='fb no';fb.textContent='⚠ '+e.message;return}
+ if(JSON.stringify(r)===JSON.stringify(want)){pfI++;$('#pfScore').textContent=pfI+' / 5';fb.className='fb ok';fb.textContent=`Correct → ${insp(r,1)}`;award('pf'+pfI,3,'Path found');if(pfI===5)award('pf5',10,'Path Finder');setTimeout(pfDraw,1100)}
+ else{fb.className='fb no';fb.textContent=`That gives ${insp(r,1)}. Try again.`}});
+$('#pfIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pfGo').click()});
+$('#pfHint').addEventListener('click',()=>{if(pfI<PF.length){$('#pfFb').className='fb';$('#pfFb').textContent='One answer: '+PF[pfI][1]}});pfDraw();
+
+/* ---------- predict quiz ---------- */
+quiz($('#predQuiz'),[
+ {q:'What is logged?',code:'const p = { price: 100 };\np.price = 150;\nconsole.log(p.price);',o:['100','150','undefined','Error: const'],a:1,why:'Properties of a const object can be updated.'},
+ {q:'What is logged?',code:'const p = { name: "Phone" };\np.color = "black";\nconsole.log(p);',o:['{ name: "Phone" }','{ name: "Phone", color: "black" }','Error','{ color: "black" }'],a:1,why:'Assigning a new key inserts it.'},
+ {q:'What is logged?',code:'const p = { a: 1, b: 2 };\ndelete p.a;\nconsole.log(p.a);',o:['1','null','undefined','0'],a:2,why:'A deleted (or missing) property reads as undefined.'},
+ {q:'What is logged?',code:'const p = { a: 1, a: 2 };\nconsole.log(p.a);',o:['1','2','[1, 2]','Error'],a:1,why:'Duplicate keys: the last one wins.'}
+],{label:'Puzzle'});
+
+/* ---------- for...in stepper ---------- */
+const IT={name:'realme C51',price:12000,description:'A high-quality smartphone with advanced features.',reviews:[],availability:true};const ITK=Object.keys(IT);
+let ii=0,iout=[];
+function itDraw(){$('#itKv').innerHTML=ITK.map((k,i)=>`<div class="kvp ${i===ii?'sel':i<ii?'hit':''}"><span class="k">${k}</span><span class="v">${esc(lit(IT[k]))}</span></div>`).join('');
+ $('#itState').textContent=ii<ITK.length?`key = "${ITK[ii]}"`:'no more keys — loop ends';$('#itOut').textContent=iout.join('\n')||'// console output appears here'}
+$('#itStep').addEventListener('click',()=>{if(ii<ITK.length){iout.push(ITK[ii]+': '+IT[ITK[ii]]);ii++;itDraw()}if(ii>=ITK.length)award('iter',5,'Traced for…in')});
+$('#itReset').addEventListener('click',()=>{ii=0;iout=[];itDraw()});itDraw();
+
+/* ---------- JSON validator ---------- */
+function jv(){const t=$('#jsonIn').value,fb=$('#jsonFb');try{const o=JSON.parse(t);fb.className='fb ok';fb.textContent='Valid JSON ✓ — JSON.parse gave a '+(Array.isArray(o)?'array':typeof o);
+ if(o&&typeof o==='object'&&!Array.isArray(o)){$('#jsonCard').innerHTML=Object.keys(o).map(k=>`<div><span class="lbl">${esc(k)}</span>${esc(Array.isArray(o[k])?o[k].join(', '):typeof o[k]==='object'&&o[k]?JSON.stringify(o[k]):String(o[k]))}</div>`).join('')}else $('#jsonCard').innerHTML='';
+ if(t.replace(/\s/g,'')!=='{"restaurant":"BurgerPoint","rating":4.3,"cuisines":["Burgers","FastFood"],"open":true}')award('jsonok',5,'Wrote valid JSON')}
+ catch(e){fb.className='fb no';fb.textContent='Invalid JSON ✗ — '+e.message}}
+$('#jsonIn').addEventListener('input',jv);jv();
+$('#jsonFb').insertAdjacentHTML('beforebegin','<p style="font-size:14px;color:var(--muted)">Edit it: add a new key, or break it (remove a quote, add a trailing comma) and read the error.</p>');
+
+quiz($('#jsonQuiz'),[
+ {q:'Valid JSON?',code:'{ "name": "John", "age": 30 }',o:['Valid','Invalid'],a:0,why:'Double-quoted keys and strings.'},
+ {q:'Valid JSON?',code:'{ name: "John" }',o:['Valid','Invalid'],a:1,why:'JSON keys must be in double quotes.'},
+ {q:'Valid JSON?',code:"{ 'name': 'John' }",o:['Valid','Invalid'],a:1,why:'JSON only allows double quotes.'},
+ {q:'Valid JSON?',code:'{ "a": 1, "b": 2, }',o:['Valid','Invalid'],a:1,why:'Trailing commas are not allowed in JSON.'},
+ {q:'Valid JSON?',code:'{ "list": [1, 2, 3], "ok": true, "x": null }',o:['Valid','Invalid'],a:0,why:'Arrays, booleans and null are all allowed.'}
+],{label:'Card'});
+
+/* ---------- final quiz ---------- */
+quiz($('#finalQuiz'),[
+ {q:'An object stores data as…',o:['key-value pairs','numbered indexes only','characters','rows and columns'],a:0,why:'Each key-value pair is a property.'},
+ {q:'What is logged?',code:'let user = { name: "Sam", age: 22 };\nconsole.log(user["age"]);',o:['22','"age"','undefined','Error'],a:0,why:'Bracket notation with the key as a string.'},
+ {q:'Which needs bracket notation?',o:['obj.name','obj["first-name"]','obj.age','obj.city'],a:1,why:'A key with a hyphen can\'t be written with a dot.'},
+ {q:'What is logged?',code:'let key = "city";\nlet o = { city: "Delhi" };\nconsole.log(o.key);',o:['Delhi','undefined','city','Error'],a:1,why:'o.key looks for a property literally called "key". Use o[key].'},
+ {q:'How do you remove the price property?',o:['delete product.price','product.price = 0','remove product.price','product.pop("price")'],a:0,why:'The delete keyword removes a property.'},
+ {q:'Which loop goes over the keys of an object?',o:['for...in','for...of on the object','while only','forEach on the object'],a:0,why:'for...in visits each key.'},
+ {q:'What is logged?',code:'const p = { reviews: [{ user: "Akhil", rating: 5 }] };\nconsole.log(p.reviews[0].user);',o:['Akhil','5','undefined','[object Object]'],a:0,why:'Go into reviews, take index 0, then read user.'},
+ {q:'JSON stands for…',o:['JavaScript Object Notation','Java Standard Output Network','JavaScript Online Node','Just Simple Object Names'],a:0,why:'JavaScript Object Notation.'},
+ {q:'Which turns JSON text into a JS object?',o:['JSON.parse()','JSON.stringify()','Object.keys()','toString()'],a:0,why:'parse reads text; stringify writes text.'},
+ {q:'Keys in an object should be…',o:['unique','numbers only','in alphabetical order','uppercase'],a:0,why:'Duplicate keys overwrite each other.'}
+]);
+
+}</script>
+</body></html>

@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JS Strings Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>/*
+VOICE: friendly study companion for students; playful but tidy, like a good game manual.
+IDEA: an arcade level-select notebook — each topic is a level you clear, with a live lab at the top.
+PICTURE: a working lab (leaderboard boxes / character tiles / object inspector) that fills the first screen.
+COLOUR and TYPE: JavaScript yellow field, warm ink, coral for the point that matters, green for wins; Space Grotesk + Figtree + JetBrains Mono.
+LAYOUT: sticky top bar with XP, yellow hero lab band, then one calm reading column of levels with try-it panels.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14130e);--ink:light-dark(#17150c,#f4f1e0);--muted:light-dark(#5d584a,#b9b39e);
+--card:light-dark(#f7f5ec,#1f1d15);--line:light-dark(#e4e0cf,#38352a);
+--y:#f7df1e;--yink:#17150c;--hot:#e2412f;--ok:#1d9a52;--okbg:light-dark(#e3f6ea,#173322);--badbg:light-dark(#fde7e4,#3a1b16);
+--code:#1b1a13;--codeink:#f2eedb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,34px);margin-top:.2em}h3{font-size:21px;margin-top:1.4em}
+p{margin:.6em 0}a{color:inherit;text-decoration-color:var(--hot);text-underline-offset:3px}
+code{font:0.88em "JetBrains Mono",ui-monospace,monospace;background:var(--card);border:1px solid var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+html{scroll-padding-top:120px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.topin{max-width:1240px;margin:auto;display:flex;align-items:center;gap:16px;padding:10px max(3vw,14px);flex-wrap:wrap}
+.brand{font:700 18px "Space Grotesk",sans-serif;display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo{width:34px;height:34px;background:var(--y);color:var(--yink);display:grid;place-items:center;border-radius:8px;font:800 15px "JetBrains Mono",monospace}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days a{font-size:14px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);text-decoration:none}
+.days a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.xp{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;white-space:nowrap}
+.xpbar{width:120px;height:10px;border-radius:99px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--hot);width:0;transition:width .5s}
+.lvl{font-weight:700;background:var(--y);color:var(--yink);padding:2px 9px;border-radius:99px}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:0 max(3vw,14px) 10px;max-width:1240px;margin:auto;scrollbar-width:thin}
+.nav a{flex:none;font-size:14px;text-decoration:none;padding:5px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.nav a.done{background:var(--okbg);border-color:var(--ok)}
+.nav a.done::before{content:"✓ ";color:var(--ok);font-weight:700}
+
+/* hero */
+.hero{background:var(--y);color:var(--yink);padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.heroin{max-width:1240px;margin:auto}
+.hero p.lead{font-size:18px;max-width:62ch;margin:0 0 18px}
+.agenda{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+.agenda li{background:rgba(23,21,12,.08);padding:4px 12px;border-radius:99px;font-size:14px;font-weight:600}
+.lab{background:#fffef6;color:#17150c;border-radius:18px;padding:clamp(14px,2.4vw,26px);box-shadow:0 2px 0 #17150c,0 18px 40px -20px rgba(23,21,12,.5);border:2px solid #17150c}
+.lab h2{font-size:22px;margin:0}
+.labhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.labhead small{color:#5d584a}
+
+/* body */
+main{max-width:860px;margin:auto;padding:10px max(4vw,16px) 80px}
+.sec{padding:44px 0 20px;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--hot);margin-bottom:6px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:16px 0}
+.note.key{border-color:var(--y);background:light-dark(#fffbe0,#26230f)}
+.note.warn{border-color:var(--hot);background:var(--badbg)}
+ul.clean{padding-left:1.2em}ul.clean li{margin:.3em 0}
+.play{border:2px solid var(--ink);border-radius:16px;padding:18px;margin:22px 0;background:var(--bg);box-shadow:4px 4px 0 var(--y)}
+.play>.ph{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.play>.ph b{font-family:"Space Grotesk",sans-serif;font-size:18px}
+.chip{font-size:12px;font-weight:700;background:var(--y);color:var(--yink);padding:2px 9px;border-radius:99px}
+.done-btn{margin-top:18px}
+
+/* buttons & inputs */
+.btn{font:600 15px Figtree,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;transition:transform .1s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.sm{min-height:34px;padding:3px 11px;font-size:13px;border-width:1px}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,pre[contenteditable]:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.lab .btn{background:#fff;color:#17150c;border-color:#17150c}.lab .btn.pri{background:#17150c;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text],input[type=number],textarea,select{font:16px Figtree,sans-serif;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+textarea{width:100%;resize:vertical;font-family:"JetBrains Mono",monospace;font-size:15px}
+.lab input,.lab textarea,.lab select{background:#fff;color:#17150c;border-color:#d8d3bb}
+input[type=range]{accent-color:var(--hot);width:100%}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+
+/* code widget */
+.code{margin:16px 0;border-radius:12px;overflow:hidden;background:var(--code);color:var(--codeink);border:1px solid #000}
+.code .bar{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#25231a;font-size:12px;color:#bdb69c}
+.code .bar span{margin-right:auto;font-family:"JetBrains Mono",monospace}
+.code .bar .btn{background:#2f2c21;color:#f2eedb;border-color:#4a4636}
+.code .bar .go{background:var(--y);color:#17150c;border-color:var(--y)}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto;font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;tab-size:2;outline:none}
+.code pre[contenteditable]{cursor:text}
+.code .out{border-top:1px dashed #4a4636;padding:10px 16px;font:13.5px/1.55 "JetBrains Mono",monospace;white-space:pre-wrap;color:#9ff0b9;background:#11100b}
+.code .out::before{content:"Console output";display:block;color:#7c775f;font-size:11px;margin-bottom:4px}
+.code .out.err{color:#ff9b8c}
+.tk-c{color:#8b8670;font-style:italic}.tk-s{color:#b8e986}.tk-k{color:#ff8f70}.tk-n{color:#f7df1e}.tk-p{color:#8fd3ff}
+
+/* quiz */
+.quiz{border:2px solid var(--ink);border-radius:16px;padding:18px;background:var(--card)}
+.qhead{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);font-weight:600}
+.qq{font-size:19px;font-weight:600;margin:10px 0}
+.qcode{background:var(--code);color:var(--codeink);padding:12px 14px;border-radius:10px;font:14px/1.55 "JetBrains Mono",monospace;overflow-x:auto;margin:8px 0}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.opt{font:15px "JetBrains Mono",monospace;text-align:left;min-height:48px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--ink)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--hot);background:var(--badbg)}
+.why{font-size:15px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.qdone{text-align:center;padding:10px}.qdone .big{font:700 52px "Space Grotesk",sans-serif;display:block}
+.fb{font-weight:700;min-height:1.5em}.fb.ok{color:var(--ok)}.fb.no{color:var(--hot)}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;z-index:50;transition:transform .35s;white-space:nowrap}
+#toast.show{transform:translate(-50%,0)}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.badge{font-size:13px;padding:4px 10px;border-radius:99px;border:1px dashed var(--line);color:var(--muted)}
+.badge.on{border-style:solid;border-color:var(--ok);color:var(--ink);background:var(--okbg)}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:30px 16px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.pop{animation:pop .35s ease}.shake{animation:shake .3s}
+@media(max-width:600px){.xp{margin-left:0;width:100%}.xpbar{flex:1}body{font-size:16px}}
+/* shared widgets */
+.lb{display:flex;flex-wrap:wrap;gap:8px;min-height:92px;align-items:flex-start}
+.box{position:relative;background:#fff;color:#17150c;border:2px solid #17150c;border-radius:10px;padding:16px 10px 8px;min-width:88px;text-align:center;transition:opacity .3s,transform .3s}
+.box .i{position:absolute;top:-10px;left:8px;background:#17150c;color:#f7df1e;font:700 11px "JetBrains Mono",monospace;padding:1px 7px;border-radius:99px}
+.box b{display:block;font-size:15px}.box span{font:13px "JetBrains Mono",monospace;color:#5d584a}
+.box.new{background:#fff3a6}.box.hit{background:#d9f5e3;border-color:#1d9a52}.box.dim{opacity:.35}.box.sel{background:#ffe1dc;border-color:#e2412f}
+.lb.small .box{min-width:72px;padding:14px 8px 6px}.lb.small .box b{font-size:14px}
+button.box{cursor:pointer;font:inherit}
+.stmt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin:14px 0}
+.stmt>div,.results>div{background:#f4f1e2;border-radius:10px;padding:8px 12px;color:#17150c}
+.results>div{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.stmt code{background:none;border:0;padding:0;font-size:14px;white-space:pre-wrap}
+.lbl{display:block;font-size:12px;font-weight:700;color:#7a745d}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;margin-top:12px}
+.ctl{margin-top:8px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:10px}
+pre.mini{background:var(--code);color:var(--codeink);border-radius:10px;padding:10px 12px;font:13px/1.55 "JetBrains Mono",monospace;min-height:60px;max-height:260px;overflow:auto;white-space:pre-wrap;margin:6px 0}
+.arrpic{display:flex;flex-wrap:wrap;gap:0;margin:18px 0;align-items:stretch}
+.arrpic>div{border:2px solid var(--ink);margin-left:-2px;padding:14px 12px 22px;position:relative;background:var(--card);font:14px "JetBrains Mono",monospace}
+.arrpic>div i{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;color:var(--hot);font-weight:700}
+.arrpic>span{flex-basis:100%;font-size:15px;color:var(--muted);margin-top:8px}
+.board{border-radius:14px;overflow:hidden;border:2px solid var(--ink);margin:14px 0}
+.board div{display:grid;grid-template-columns:44px 1fr auto;gap:10px;padding:9px 14px;border-top:1px solid var(--line);align-items:center}
+.board div:first-child{border-top:0;background:var(--ink);color:var(--bg);font-weight:700}
+.board .r{font:700 15px "JetBrains Mono",monospace;color:var(--hot)}.board div:first-child .r{color:var(--y)}
+.dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px}.dots i{width:14px;height:14px;border-radius:4px;background:var(--y);border:1px solid var(--ink)}
+.pill{font:14px "JetBrains Mono",monospace;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.pill.sel{border-color:var(--hot)}.pill.ok{border-color:var(--ok);background:var(--okbg);cursor:default}
+/* strings */
+.tiles{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0}
+.t{display:flex;flex-direction:column;align-items:center;min-width:30px;border:2px solid #17150c;border-radius:7px;background:#fff;color:#17150c;transition:background .2s}
+.t b{font:700 17px "JetBrains Mono",monospace;padding:4px 6px 0}.t i{font:normal 11px "JetBrains Mono",monospace;color:#7a745d;padding-bottom:2px}
+.t.hit{background:#f7df1e}.t.sel{background:#ffe1dc;border-color:#e2412f}
+.phone{max-width:380px;background:#17150c;border-radius:22px;padding:16px 12px;margin:12px 0}
+.notif{display:flex;gap:12px;background:#fff;color:#17150c;border-radius:14px;padding:12px;align-items:center}
+.notif p{margin:0;font-size:15px}.av{width:40px;height:40px;flex:none;border-radius:50%;background:#e2412f;color:#fff;display:grid;place-items:center;font-weight:700}
+.amz{display:flex;align-items:center;gap:18px;background:#131921;color:#fff;border-radius:10px;padding:12px 16px;margin:12px 0}
+.amz small{display:block;font-weight:700;font-size:14px}.amzlogo{font:700 22px "Space Grotesk",sans-serif;color:#ff9900}
+.doc{background:#fff;color:#17150c;border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-top:10px;box-shadow:0 6px 20px -12px rgba(0,0,0,.4);line-height:1.8}
+mark{background:#f7df1e;padding:0 2px}del{background:#ffe1dc;color:#a32314}ins{background:#d9f5e3;text-decoration:none;color:#0d5a2e}
+.post{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.board.cmp div{grid-template-columns:1.2fr 1.4fr 1fr}
+/* objects */
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px;min-height:60px}
+.kvp{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;background:#fff;color:#17150c;border:2px solid #17150c;border-radius:10px;padding:8px 12px;font:14px "JetBrains Mono",monospace}
+.kvp .k{font-weight:700;color:#b02a1b}.kvp .k::after{content:":";color:#17150c}.kvp .v{overflow-wrap:anywhere}
+.kvp .t{margin-left:auto;font:11px Figtree,sans-serif;background:#f4f1e2;padding:1px 7px;border-radius:99px;color:#5d584a}
+.kvp.hit{background:#d9f5e3;border-color:#1d9a52}.kvp.sel{background:#fff3a6}
+.kvq{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:10px;padding:6px 8px}
+.kvq.ok{border-color:var(--ok);background:var(--okbg)}.kvq.ok button{display:none}
+.pcard{background:#fff;color:#17150c;border:1px solid #d8d3bb;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px;box-shadow:0 8px 24px -14px rgba(0,0,0,.45)}
+.pcard ul{margin:6px 0 0;padding-left:18px;font-size:14px}.pcard .price{font:700 24px "Space Grotesk",sans-serif}
+.pcard .stars{color:#e2a400}.pcard .stars small{color:#5d584a}.pcard .in{color:#1d9a52;font-weight:700}.pcard .out{color:#e2412f;font-weight:700}
+.phonepic{width:70px;height:120px;border-radius:14px;background:linear-gradient(160deg,#3d4a8a,#151a33);border:4px solid #17150c;margin:0 auto 8px;position:relative}
+.phonepic i{position:absolute;top:8px;left:50%;width:18px;height:4px;border-radius:4px;background:#555;transform:translateX(-50%)}
+.pcard.rest{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin-top:10px}
+.pcard.rest .lbl{color:#7a745d}
+@media(max-width:600px){.days{display:none}.topin{gap:8px}.xp{width:auto;margin-left:auto}.xpbar{width:70px;flex:none}#resetXP{display:none}html{scroll-padding-top:100px}}
+</style></head>
+<body data-page="strings">
+<header class="top"><div class="topin"><span class="brand"><span class="logo">JS</span>Day 4 · Strings</span>
+<div class="days" title="Course days"><a href="https://claude.ai/artifact/7kGFKjaP22eZUcohsowoGK">Day 3 · Arrays</a><a href="https://claude.ai/artifact/416AuWmUYk2wADgCw8ah9d" aria-current=page>Day 4 · Strings</a><a href="https://claude.ai/artifact/RcBGpMXhqAiZh27MVXky6u">Day 5 · Objects</a></div>
+<div class="xp"><span class="lvl" id="lvl">Lv 1</span><span class="xpbar"><i id="xpFill"></i></span><span><b id="xpNum">0</b> XP</span><button class="btn sm" id="resetXP">Reset</button></div></div>
+<nav class="nav" id="nav" aria-label="Levels"></nav></header>
+<section class="hero"><div class="heroin">
+<h1>Strings: every word on the web</h1>
+<p class="lead">Search boxes, product names, notifications, greetings — they are all strings. Type in the lab below and watch every character get its own index.</p>
+<ul class="agenda"><li>Need of Strings</li><li>What is a String?</li><li>String properties &amp; methods with real-life examples</li><li>String Documentation</li></ul>
+<div class="lab">
+ <div class="labhead"><h2>String Lab</h2><small>length = <b id="sLen">0</b></small></div>
+ <input type="text" id="sIn" value="Hello, World!" aria-label="Your string" style="width:100%;font-family:'JetBrains Mono',monospace">
+ <div class="tiles" id="tiles"></div>
+ <div class="two"><label class="f">start: <span id="vS">0</span><input type="range" id="rS" min="-13" max="13" value="0"></label><label class="f">end / length: <span id="vE">5</span><input type="range" id="rE" min="-13" max="13" value="5"></label></div>
+ <div class="stmt" id="sOut"></div>
+</div>
+</div></section>
+
+<main>
+<section class="sec" id="need" data-nav="Need of strings">
+<span class="tag">Level 1</span>
+<h2>Need of Strings</h2>
+<p class="note">Overview of Strings (video reel): <a href="https://www.instagram.com/reel/C6bRuaNtfhM/">instagram.com/reel/C6bRuaNtfhM</a></p>
+<ul class="clean">
+<li>Lots of the information we store or show on a website is actually stored as a <b>string</b>.</li>
+<li>When you type anything in the <b>Google search box</b>, that is a string. Every <b>product name on Amazon</b> is a string, and every <b>restaurant name on Zomato</b> is a string.</li>
+<li>Notifications from a social network app: the app <b>dynamically changes the name</b> for each user. We use strings to achieve this.</li>
+</ul>
+<div class="play"><div class="ph"><span class="chip">Try it</span><b>Notification builder</b></div>
+<div class="row"><input type="text" id="nName" value="Matt" aria-label="Recipient name"><select id="nAct" aria-label="Action"><option>sent you a friend request.</option><option>liked your photo.</option><option>commented on your post.</option><option>started following you.</option></select></div>
+<div class="phone"><div class="notif"><span class="av" id="nAv">M</span><div><b>SocialApp</b><p id="nText"></p></div></div></div>
+<pre class="mini" id="nCode"></pre>
+</div>
+<script type="text/x-code" data-run>
+let recipient_name = "Matt"
+// Dynamic notification content
+let notification_content = `${recipient_name}, sent you a friend request.`
+// Send the notification content
+console.log(notification_content) // Matt, sent you a friend request.
+</script>
+</section>
+
+<section class="sec" id="what" data-nav="What is a string">
+<span class="tag">Level 2</span>
+<h2>What is a String?</h2>
+<ul class="clean">
+<li>A string is a <b>group of characters</b>.</li>
+<li>It can include a–z, A–Z, 0–9, and special characters like #, @, $ and so on (JavaScript strings can even hold emoji and letters from any language).</li>
+<li>Each character in a string has an <b>index</b>, starting from <b>0</b> up to <code>length - 1</code>.</li>
+<li>Strings are text written inside <b>single</b> <code>' '</code>, <b>double</b> <code>" "</code> or <b>back-tick</b> <code>` `</code> quotes. To declare a string, we need a variable name, the assignment operator, and a value inside quotes.</li>
+</ul>
+<h3>How to declare a String?</h3>
+<script type="text/x-code" data-run>
+let s1 = "Mirai";
+let s2 = 'Mirai';
+let s3 = `Mirai`;
+
+// They create practically the same string.
+console.log(s1===s2) // true
+console.log(s2===s3) // true
+console.log(s1===s3) // true
+</script>
+<div class="play"><div class="ph"><span class="chip">Game</span><b>Valid string or not?</b></div>
+<div id="qValid" class="quiz"></div>
+</div>
+</section>
+
+<section class="sec" id="long" data-nav="Long literal">
+<span class="tag">Level 3</span>
+<h2>Long literal strings</h2>
+<p>A string could be a single character, a paragraph or a whole page. If the string is too long for one line, put a <b>backslash</b> <code>\</code> at the end of each line to say "the string continues on the next line".</p>
+<script type="text/x-code" data-run>
+let paragraph = "My name is Anuj. I live in India.\
+I am a teacher and I love teaching. I teach HTML, CSS, JavaScript, React, Redux, \
+Node.js, Python, Data Analysis and D3.js for anyone who is interested to learn. \
+In the end of 2019, I was thinking to expand my teaching and to reach \
+to global audience and I started a Python challenge from November 20 - December 19.\
+It was one of the most rewarding and inspiring experience.\
+Now, we are in 2020. I am enjoying preparing the 30DaysOfJavaScript challenge and \
+I hope you are enjoying too."
+
+console.log(paragraph)
+</script>
+<p class="note key">Notice: the backslash does <b>not</b> add a new line or space. "India.\" + "I am" becomes "India.I am". Add a space before the <code>\</code> if you need one. Template strings (back-ticks) can span lines naturally.</p>
+</section>
+
+<section class="sec" id="concat" data-nav="Concatenation">
+<span class="tag">Level 4</span>
+<h2>String concatenation</h2>
+<p>When you log in to Amazon it greets you with "Hello, [Your Name]". That's done by <b>joining strings</b>. Two ways:</p>
+<ul class="clean"><li>The <code>+</code> operator</li><li>Template strings</li></ul>
+<div class="play"><div class="ph"><span class="chip">Try it</span><b>Greeting bar</b></div>
+<div class="row"><input type="text" id="gName" value="anuj" aria-label="Your name"></div>
+<div class="amz"><span class="amzlogo">shop</span><span>Hello, <b id="gOut">anuj</b><small>Account &amp; Lists</small></span></div>
+<pre class="mini" id="gCode"></pre>
+</div>
+<h3>Using the + operator</h3>
+<p>Concatenating with the addition operator is the old way. It is tedious and error-prone (easy to forget the spaces). Good to know, but prefer ES6 template strings.</p>
+<script type="text/x-code" data-run>
+let greeting = "Hello,"
+let username = "anuj";
+
+let message = greeting +" "+username;
+console.log(message); // Hello, anuj
+</script>
+<h3>Using template strings</h3>
+<p>Create a template string with two <b>back-ticks</b>. Inject data with <code>${ }</code> — a <b>$</b> sign followed by curly brackets around any expression.</p>
+<script type="text/x-code" data-run>
+let greeting = "Hello,"
+let username = "anuj";
+
+let message = `${greeting} ${username}`;
+console.log(message); // Hello, anuj
+</script>
+<p><b>Example 2</b></p>
+<script type="text/x-code" data-run>
+let firstName = 'Anuj'
+let lastName = 'Negi'
+let country = 'India'
+let city = 'Delhi'
+let language = 'JavaScript'
+let job = 'TPM'
+let age = 21
+let fullName = firstName + ' ' + lastName
+
+let personInfo1 = `I am ${fullName}. I am ${age}. I live in ${country}.` //ES6 - String interpolation method
+let personInfo2 = `I am ${fullName}. I live in ${city}, ${country}. I am a ${job}. I teach ${language}.`
+console.log(personInfo1)
+console.log(personInfo2)
+// I am Anuj Negi. I am 21. I live in India.
+// I am Anuj Negi. I live in Delhi, India. I am a TPM. I teach JavaScript.
+</script>
+<div class="play"><div class="ph"><span class="chip">Game</span><b>Fix the template</b></div>
+<p>Make the output exactly: <code>Order #42 for Riya is on the way!</code></p>
+<div class="row"><code>let id = 42, user = "Riya";</code></div>
+<input type="text" id="ftIn" value="`Order # for  is on the way!`" style="width:100%;font-family:'JetBrains Mono',monospace;margin-top:8px" aria-label="Your template string">
+<div class="row" style="margin-top:8px"><button class="btn pri" id="ftGo">Check</button><code id="ftOut"></code></div>
+<p class="fb" id="ftFb"></p>
+</div>
+</section>
+
+<section class="sec" id="length" data-nav="length">
+<span class="tag">Level 5</span>
+<h2>The <code>length</code> property</h2>
+<p>Character-counter websites count your text as you type. How? With the string's <code>length</code> property.</p>
+<div class="play"><div class="ph"><span class="chip">Try it</span><b>Character counter</b></div>
+<textarea id="ccIn" rows="4">I love Mirai</textarea>
+<div class="results"><div><span class="lbl">Characters (s.length)</span><b id="ccC"></b></div><div><span class="lbl">Without spaces</span><b id="ccNS"></b></div><div><span class="lbl">Words</span><b id="ccW"></b></div><div><span class="lbl">Tweet limit (280) left</span><b id="ccT"></b></div></div>
+</div>
+<script type="text/x-code" data-run>
+let s = "I love Mirai";
+console.log(s.length); // 12  (spaces count too!)
+</script>
+</section>
+
+<section class="sec" id="case" data-nav="Upper · Lower case">
+<span class="tag">Level 6</span>
+<h2><code>toUpperCase()</code> and <code>toLowerCase()</code></h2>
+<p>Some websites can convert all your text to UPPERCASE or lowercase. You can do this with <code>toUpperCase()</code> and <code>toLowerCase()</code>. They return a <b>new</b> string; the original is unchanged.</p>
+<div class="play"><div class="ph"><span class="chip">Try it</span><b>Case converter</b></div>
+<textarea id="cvIn" rows="2">I love Mirai</textarea>
+<div class="row" style="margin-top:8px"><button class="btn" data-cv="up">UPPER CASE</button><button class="btn" data-cv="low">lower case</button><button class="btn" data-cv="title">Title Case (bonus)</button></div>
+<pre class="mini" id="cvOut"></pre>
+</div>
+<script type="text/x-code" data-run>
+let s = "I love Mirai";
+let s1 = s.toUpperCase();
+console.log(s1); // I LOVE MIRAI
+</script>
+<script type="text/x-code" data-run>
+let s = "I love Mirai";
+let s1 = s.toLowerCase();
+console.log(s1); // i love mirai
+</script>
+</section>
+
+<section class="sec" id="search" data-nav="search">
+<span class="tag">Level 7</span>
+<h2>The <code>search()</code> method</h2>
+<p>When you look for a word in a Word document, how does the search work? You can do it with <code>search()</code>.</p>
+<p>The <code>search()</code> method returns the <b>index of the first occurrence</b> of the substring in the string, or <code>-1</code> if it is not found.</p>
+<div class="play"><div class="ph"><span class="chip">Try it</span><b>Find in document</b></div>
+<div class="row"><input type="text" id="fdK" value="about" aria-label="Keyword"></div>
+<div class="doc" id="fdDoc"></div>
+<p class="fb" id="fdRes"></p>
+</div>
+<script type="text/x-code" data-run>
+let text = "Hi there today we will learn about String and its method let’s see:-";
+let keyword = "about";
+let position = text.search(keyword);
+if (position !== -1) {
+  console.log(`The keyword "${keyword}" was found at position ${position}.`);
+} else {
+  console.log(`The keyword "${keyword}" was not found in the text.`);
+}
+// The keyword "about" was found at position 29.
+</script>
+</section>
+
+<section class="sec" id="replace" data-nav="replace">
+<span class="tag">Level 8</span>
+<h2>The <code>replace()</code> method</h2>
+<p>You can replace any word in Docs. How? The <code>replace()</code> method replaces a specified substring (or regular-expression pattern) with another string. It returns a <b>new string</b> and leaves the original unchanged. With a plain string, only the <b>first</b> match is replaced.</p>
+<div class="play"><div class="ph"><span class="chip">Try it</span><b>Find &amp; replace</b></div>
+<div class="row"><input type="text" id="rpF" value="about" aria-label="Find"><input type="text" id="rpR" value="Something" aria-label="Replace with"></div>
+<div class="doc" id="rpDoc"></div>
+</div>
+<script type="text/x-code" data-run>
+let text = "Hi there today we will learn about String and its method let’s see:-";
+let keyword = "about";
+const replacedText1 = text.replace(keyword, "Something");
+console.log(replacedText1); // Output: "Hi there today we will learn Something String and its method let’s see:-"
+</script>
+</section>
+
+<section class="sec" id="slice" data-nav="slice">
+<span class="tag">Level 9</span>
+<h2>The <code>slice()</code> method</h2>
+<p>Websites show some text followed by a "Continue reading" option. How do they cut the string and show only part of it? With <code>slice()</code>.</p>
+<div class="play"><div class="ph"><span class="chip">Try it</span><b>Continue reading</b></div>
+<div class="post"><b>My favourite WordPress snippets</b><p id="crText"></p><button class="btn sm" id="crBtn">Continue reading</button></div>
+<label class="f" style="margin-top:10px">Preview length: <span id="crN">87</span><input type="range" id="crR" min="20" max="200" value="87"></label>
+</div>
+<p><code>slice()</code> extracts part of a string and returns a new string. It takes two arguments:</p>
+<ul class="clean"><li><b>start</b> (required): where extraction begins. <b>Inclusive</b> — the character at start is included.</li><li><b>end</b> (optional): where extraction ends. <b>Exclusive</b> — the character at end is not included. Omit it to go to the end of the string.</li></ul>
+<script type="text/x-code" data-run>
+let text = "I've been developing WordPress themes for more\
+ than 2 years and based from my own experience and personal \
+preferences, here are the most common WordPress code snippets\
+ that I use. Please do check it out and you learn a thing or two, \
+let me know in the comments. carbon.sh, VsCode"
+let sliceText = text.slice(0,261)
+console.log(sliceText+"..")
+</script>
+<p><b>Example</b></p>
+<script type="text/x-code" data-run>
+let text = "Hello, World!";
+let slicedText1 = text.slice(0, 5);
+console.log(slicedText1); // Output: "Hello"
+
+let slicedText2 = text.slice(7); // If no end index is provided, it goes to the end
+console.log(slicedText2); // Output: "World!"
+
+let slicedText3 = text.slice(-6); // Negative index counts from the end of the string
+console.log(slicedText3); // Output: "World!"
+
+let slicedText4 = text.slice(7, -1); // Negative index for 'end' also counts from the end
+console.log(slicedText4); // Output: "World"
+</script>
+<div class="play"><div class="ph"><span class="chip">Game</span><b>Slice Sniper</b><span class="chip" id="snScore">0 hits</span></div>
+<p>Cut out the target word with <code>slice(start, end)</code>.</p>
+<p class="qq">Target: <code id="snT"></code></p>
+<div class="tiles" id="snTiles"></div>
+<div class="row"><code>word.slice(</code><input type="number" id="snS" value="0" style="width:80px" aria-label="start"><code>,</code><input type="number" id="snE" value="1" style="width:80px" aria-label="end"><code>)</code><button class="btn pri" id="snGo">Fire</button><button class="btn" id="snSkip">New word</button></div>
+<p class="fb" id="snFb"></p>
+</div>
+</section>
+
+<section class="sec" id="substring" data-nav="substring">
+<span class="tag">Level 10</span>
+<h2>The <code>substring()</code> method</h2>
+<p>We used <code>slice</code> for the task, but <code>substring</code> can do it too. It extracts part of a string and returns a new string, with the same two arguments:</p>
+<ul class="clean"><li><b>start</b> (required): inclusive — the character at start is included.</li><li><b>end</b> (optional): exclusive — the character at end is not included. Omit it to go to the end.</li></ul>
+<script type="text/x-code" data-run>
+let text = "I've been developing WordPress themes for more\
+ than 2 years and based from my own experience and personal \
+preferences, here are the most common WordPress code snippets\
+ that I use. Please do check it out and you learn a thing or two, \
+let me know in the comments. carbon.sh, VsCode"
+let sliceText = text.substring(0,87)
+console.log(sliceText+"..")
+// I've been developing WordPress themes for more than 2 years and based from my own exper..
+</script>
+<p><b>Example 2</b></p>
+<script type="text/x-code" data-run>
+let text = "Hello, World!";
+let subText1 = text.substring(0, 5);
+console.log(subText1); // Output: "Hello"
+
+let subText2 = text.substring(7); // If no end index is provided, it goes to the end
+console.log(subText2); // Output: "World!"
+
+let subText3 = text.substring(6, 0); // start > end? substring swaps them → substring(0, 6)
+console.log(subText3); // Output: "Hello,"
+
+let subText4 = text.substring(7, 20); // End index goes beyond the actual end
+console.log(subText4); // Output: "World!" (it stops at the end)
+
+let subText5 = text.substring(-5); // Negative index is treated as 0
+console.log(subText5); // Output: "Hello, World!"
+</script>
+<div class="note key"><b>slice vs substring:</b> they are the same for normal positive indexes. Differences: <code>slice</code> counts <b>negative</b> numbers from the end; <code>substring</code> treats negatives as 0 and <b>swaps</b> start and end if start is bigger.</div>
+</section>
+
+<section class="sec" id="substr" data-nav="substr">
+<span class="tag">Level 11</span>
+<h2>The <code>substr()</code> method</h2>
+<p>A third option is <code>substr</code>. The difference: its second argument is a <b>length</b> (how many characters), not an end index.</p>
+<ul class="clean"><li><b>start</b> (required): inclusive starting index.</li><li><b>length</b> (optional): number of characters to extract. Omit it to go to the end.</li></ul>
+<p class="note warn"><code>substr()</code> is marked <b>deprecated</b> (legacy) on MDN. It still works in browsers, but prefer <code>slice()</code> in new code.</p>
+<script type="text/x-code" data-run>
+let text = "I've been developing WordPress themes for more\
+ than 2 years and based from my own experience and personal \
+preferences, here are the most common WordPress code snippets\
+ that I use. Please do check it out and you learn a thing or two, \
+let me know in the comments. carbon.sh, VsCode"
+let sliceText = text.substr(0,87)
+console.log(sliceText+"..")
+// I've been developing WordPress themes for more than 2 years and based from my own exper..
+</script>
+<p><b>Example 2</b></p>
+<script type="text/x-code" data-run>
+let text = "Hello, World!";
+let subStr1 = text.substr(0, 5);
+console.log(subStr1); // Output: "Hello"
+
+let subStr2 = text.substr(7); // If no length is provided, it goes to the end
+console.log(subStr2); // Output: "World!"
+
+let subStr3 = text.substr(7, 3); // Starts at index 7 and extracts 3 characters
+console.log(subStr3); // Output: "Wor"
+
+let subStr4 = text.substr(-6); // Negative index counts from the end of the string
+console.log(subStr4); // Output: "World!"
+
+let subStr5 = text.substr(20); // If 'start' exceeds the string length, it returns an empty string
+console.log(subStr5); // Output: ""
+</script>
+<div class="board cmp"><div><span>Method</span><span>2nd argument</span><span>Negative start</span></div><div><span>slice(s, e)</span><span>end index (excluded)</span><span>counts from end</span></div><div><span>substring(s, e)</span><span>end index (excluded)</span><span>treated as 0</span></div><div><span>substr(s, len)</span><span>how many characters</span><span>counts from end</span></div></div>
+</section>
+
+<section class="sec" id="docs" data-nav="Documentation">
+<span class="tag">Level 12</span>
+<h2>String documentation</h2>
+<p>There are many more string methods (<code>includes</code>, <code>indexOf</code>, <code>trim</code>, <code>split</code>, <code>startsWith</code>, <code>repeat</code>, <code>padStart</code> …). Explore them all on MDN:</p>
+<p class="note"><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String">developer.mozilla.org — String reference</a></p>
+<script type="text/x-code" data-run data-title="Bonus: a few more methods to try">
+let s = "  I love Mirai  ";
+console.log(s.trim());              // removes spaces at both ends
+console.log(s.includes("love"));    // true
+console.log(s.trim().split(" "));   // [ 'I', 'love', 'Mirai' ]
+console.log("ha".repeat(3));        // hahaha
+</script>
+</section>
+
+<section class="sec" id="boss" data-nav="Final quiz" data-nodone>
+<span class="tag">Boss level</span>
+<h2>Final quiz: Strings</h2>
+<p>5 XP per correct answer, 30 XP bonus for a perfect run.</p>
+<div id="finalQuiz" class="quiz"></div>
+<h3>Badges</h3>
+<div class="badges">
+<span class="badge" data-need="sec-need sec-what sec-long sec-concat">String Starter</span>
+<span class="badge" data-need="sec-length sec-case sec-search sec-replace">Text Tools Pro</span>
+<span class="badge" data-need="sec-slice sec-substring sec-substr">Slice Master</span>
+<span class="badge" data-need="sniper5">Sharp Shooter</span>
+<span class="badge" data-need="finalQuiz-perfect">Strings Champion</span>
+</div>
+</section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<footer>Study notes · Day 4: Strings. Your XP is saved in this browser only.</footer>
+<script>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+window.$=$;window.$$=$$;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+window.esc=esc;
+
+$('#nav').innerHTML=$$('.sec[data-nav]').map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+/* ---------- syntax highlight ---------- */
+const RX=/(\/\/[^\n]*)|(`(?:\\[\s\S]|[^`\\])*`|"(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*')|\b(let|const|var|function|return|if|else|for|in|of|new|true|false|null|undefined|delete|typeof)\b|\b(\d+(?:\.\d+)?)\b|\.(\w+)(?=\()/g;
+function hl(src){let out='',last=0;src.replace(RX,(m,c,s,k,n,p,i)=>{out+=esc(src.slice(last,i));
+ if(c)out+=`<span class="tk-c">${esc(c)}</span>`;else if(s)out+=`<span class="tk-s">${esc(s)}</span>`;
+ else if(k)out+=`<span class="tk-k">${k}</span>`;else if(n)out+=`<span class="tk-n">${n}</span>`;
+ else out+=`.<span class="tk-p">${p}</span>`;last=i+m.length;return m});return out+esc(src.slice(last))}
+window.hl=hl;
+
+/* ---------- Node-like console formatting ---------- */
+function insp(v,d=0){
+ if(typeof v==='string')return d?`'${v}'`:v;
+ if(v===null)return'null';if(v===undefined)return'undefined';
+ if(typeof v==='function')return`[Function: ${v.name||'(anonymous)'}]`;
+ if(typeof v!=='object')return String(v);
+ const wrap=(parts,o,c)=>{if(!parts.length)return o+c;const one=o+' '+parts.join(', ')+' '+c;
+  if(one.length+d*2<=72&&!one.includes('\n'))return one;const pad='  '.repeat(d+1);
+  return o+'\n'+parts.map(p=>pad+p).join(',\n')+'\n'+'  '.repeat(d)+c};
+ if(Array.isArray(v)){const parts=[];let e=0;const flush=()=>{if(e){parts.push(`<${e} empty item${e>1?'s':''}>`);e=0}};
+  for(let i=0;i<v.length;i++){if(!(i in v)){e++;continue}flush();parts.push(insp(v[i],d+1))}flush();return wrap(parts,'[',']')}
+ return wrap(Object.keys(v).map(k=>(/^[A-Za-z_$][\w$]*$/.test(k)?k:`'${k}'`)+': '+insp(v[k],d+1)),'{','}');
+}
+window.insp=insp;
+function runCode(code){const lines=[];let err=false;const log=(...a)=>lines.push(a.map(x=>insp(x)).join(' '));
+ const con={log,info:log,warn:log,error:log,table:log};
+ try{new Function('console',code)(con)}catch(e){err=true;lines.push('⚠ '+e.name+': '+e.message)}
+ return{text:lines.join('\n')||'(nothing was logged)',err}}
+window.runCode=runCode;
+
+/* ---------- XP & progress ---------- */
+const KEY='jsnotes-'+document.body.dataset.page;
+let st={xp:0,done:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.done)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1900)}
+window.toast=toast;
+function renderXP(){$('#xpNum').textContent=st.xp;$('#lvl').textContent='Lv '+(Math.floor(st.xp/100)+1);
+ $('#xpFill').style.width=(st.xp%100)+'%';
+ $$('.nav a').forEach(a=>a.classList.toggle('done',!!st.done['sec-'+a.hash.slice(1)]));
+ $$('.done-btn').forEach(b=>{const on=st.done['sec-'+b.closest('.sec').id];b.textContent=on?'Level cleared ✓':'I understood this level (+10 XP)';b.classList.toggle('pri',!on)});
+ $$('.badge').forEach(b=>b.classList.toggle('on',(b.dataset.need||'').split(' ').every(k=>st.done[k])));}
+window.award=(id,pts,msg)=>{if(st.done[id])return false;st.done[id]=1;st.xp+=pts;save();renderXP();toast(`+${pts} XP · ${msg||'Nice!'}`);return true};
+window.isDone=id=>!!st.done[id];
+$('#resetXP')?.addEventListener('click',()=>{st={xp:0,done:{}};save();renderXP();toast('Progress reset')});
+
+/* level buttons */
+$$('.sec').forEach(s=>{if(s.dataset.nodone!==undefined)return;const b=document.createElement('button');b.className='btn done-btn';
+ b.addEventListener('click',()=>award('sec-'+s.id,10,'Level cleared'));s.appendChild(b)});
+
+/* ---------- code widgets ---------- */
+$$('script[type="text/x-code"]').forEach((s,i)=>{
+ const src=s.textContent.replace(/^\n/,'').replace(/\s+$/,'');const run=s.hasAttribute('data-run');
+ const w=document.createElement('div');w.className='code';
+ w.innerHTML=`<div class="bar"><span>${esc(s.dataset.title||(run?'Editable — change it and press Run':'JavaScript'))}</span>${run?'<button class="btn sm reset">Reset</button>':''}<button class="btn sm copy">Copy</button>${run?'<button class="btn sm go">Run ▶</button>':''}</div><pre${run?' contenteditable="plaintext-only" spellcheck="false"':''}>${hl(src)}</pre>${run?'<div class="out" hidden></div>':''}`;
+ s.replaceWith(w);const pre=$('pre',w),out=$('.out',w);
+ $('.copy',w).addEventListener('click',async e=>{try{await navigator.clipboard.writeText(pre.innerText);e.target.textContent='Copied'}catch(_){e.target.textContent='Select & copy'}setTimeout(()=>e.target.textContent='Copy',1400)});
+ if(!run)return;
+ $('.go',w).addEventListener('click',()=>{const r=runCode(pre.innerText);out.hidden=false;out.textContent=r.text;out.classList.toggle('err',r.err);out.classList.remove('pop');void out.offsetWidth;out.classList.add('pop');award('run-'+i,2,'Code executed')});
+ $('.reset',w).addEventListener('click',()=>{pre.innerHTML=hl(src);out.hidden=true});
+});
+
+/* ---------- quiz engine ---------- */
+window.quiz=(el,qs,opt={})=>{let i=0,score=0;const id=el.id;qs.forEach((q,k)=>q._k=k);
+ const draw=()=>{if(i>=qs.length){const pct=score/qs.length;
+   el.innerHTML=`<div class="qdone"><span class="big">${score}/${qs.length}</span><p>${pct===1?'Perfect run! You own this topic.':pct>=.6?'Great job — review the ones you missed and go again.':'Keep going — re-read the levels above and try again.'}</p><button class="btn pri again">Play again</button></div>`;
+   if(pct===1)award(id+'-perfect',30,'Perfect score!');$('.again',el).addEventListener('click',()=>{i=0;score=0;shuffle();draw()});return}
+  const q=qs[i];
+  el.innerHTML=`<div class="qhead"><span>${esc(opt.label||'Question')} ${i+1} of ${qs.length}</span><span>Score ${score}</span></div><p class="qq">${q.q}</p>${q.code?`<pre class="qcode">${hl(q.code)}</pre>`:''}<div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}</div><p class="why" hidden></p><button class="btn pri next" hidden>${i+1<qs.length?'Next question':'See score'}</button>`;
+  $$('.opt',el).forEach(b=>b.addEventListener('click',()=>{if(el.dataset.lock==='1')return;el.dataset.lock='1';const j=+b.dataset.j;
+   $$('.opt',el)[q.a].classList.add('right');if(j===q.a){score++;award(id+'-'+q._k,5,'Correct!')}else{b.classList.add('wrong','shake')}
+   const w=$('.why',el);w.hidden=false;w.innerHTML=(j===q.a?'<b>Correct.</b> ':'<b>Not quite.</b> ')+(q.why||'');const n=$('.next',el);n.hidden=false;n.focus()}));
+  el.dataset.lock='0';$('.next',el).addEventListener('click',()=>{i++;draw()})};
+ const shuffle=()=>{if(opt.shuffle===false)return;for(let k=qs.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[qs[k],qs[r]]=[qs[r],qs[k]]}};
+ shuffle();draw()};
+
+renderXP();
+}
+</script>
+<script>{
+const tiles=(str,cls=()=>'')=>[...str].map((c,i)=>`<span class="t ${cls(i)}"><b>${c===' '?'␣':esc(c)}</b><i>${i}</i></span>`).join('');
+const q=s=>JSON.stringify(s);
+
+/* ---------- String Lab ---------- */
+function lab(){const s=$('#sIn').value,n=s.length;$('#sLen').textContent=n;
+ ['#rS','#rE'].forEach(id=>{$(id).min=-n;$(id).max=n});
+ const a=+$('#rS').value,b=+$('#rE').value;$('#vS').textContent=a;$('#vE').textContent=b;
+ const norm=x=>x<0?Math.max(n+x,0):Math.min(x,n);const ss=norm(a),se=norm(b);
+ $('#tiles').innerHTML=tiles(s,i=>i>=ss&&i<se?'hit':'');
+ const rows=[[`s.slice(${a}, ${b})`,s.slice(a,b)],[`s.substring(${a}, ${b})`,s.substring(a,b)],[`s.substr(${a}, ${b})`,s.substr(a,b)],['s.length',n],['s.toUpperCase()',s.toUpperCase()],[`s[${Math.max(0,a)}]`,s[Math.max(0,a)]]];
+ $('#sOut').innerHTML=rows.map(([k,v])=>`<div><span class="lbl">${esc(k)}</span><code>${esc(typeof v==='string'?q(v):String(v))}</code></div>`).join('');
+ if(a<0)award('labneg',5,'Used a negative index');if(n>20)award('labtype',3,'Typed your own string')}
+['#sIn','#rS','#rE'].forEach(id=>$(id).addEventListener('input',lab));lab();
+
+/* ---------- notification ---------- */
+function notif(){const n=$('#nName').value||'Someone',a=$('#nAct').value;$('#nText').textContent=`${n}, ${a}`;$('#nAv').textContent=n[0].toUpperCase();
+ $('#nCode').textContent=`let recipient_name = ${q(n)}\nlet notification_content = \`\${recipient_name}, ${a}\`\n// → ${n}, ${a}`;if(n!=='Matt')award('notif',3,'Personalised a notification')}
+$('#nName').addEventListener('input',notif);$('#nAct').addEventListener('change',notif);notif();
+
+/* ---------- valid string quiz ---------- */
+quiz($('#qValid'),[
+ {q:'Is this a valid string?',code:'let a = "Mirai";',o:['Valid','Invalid'],a:0,why:'Double quotes on both sides.'},
+ {q:'Is this a valid string?',code:"let b = 'Mirai\";",o:['Valid','Invalid'],a:1,why:'The quotes must match: started with \' but ended with ".'},
+ {q:'Is this a valid string?',code:'let c = `Mirai`;',o:['Valid','Invalid'],a:0,why:'Back-ticks make template strings.'},
+ {q:'Is this a valid string?',code:"let d = 'It's me';",o:['Valid','Invalid'],a:1,why:'The apostrophe in It\'s ends the string early. Use "It\'s me" or `It\'s me`.'},
+ {q:'Is this a valid string?',code:'let e = "123";',o:['Valid','Invalid'],a:0,why:'Digits in quotes are a string, not a number.'}
+],{label:'Card'});
+
+/* ---------- greeting ---------- */
+function greet(){const n=$('#gName').value;$('#gOut').textContent=n||'sign in';
+ $('#gCode').textContent=`// with +\nlet message = "Hello," + " " + ${q(n)};\n// with a template string\nlet message = \`Hello, \${username}\`;\n// both give → Hello, ${n}`}
+$('#gName').addEventListener('input',greet);greet();
+
+/* ---------- fix the template ---------- */
+$('#ftGo').addEventListener('click',()=>{const src=$('#ftIn').value.trim();let r;
+ try{r=new Function('let id = 42, user = "Riya"; return ('+src+');')()}catch(e){r='⚠ '+e.message}
+ $('#ftOut').textContent=String(r);const ok=r==='Order #42 for Riya is on the way!';const fb=$('#ftFb');
+ fb.className='fb '+(ok?'ok':'no');fb.textContent=ok?'Perfect template string!':'Not yet. Hint: use ${id} and ${user} inside the back-ticks.';if(ok)award('ft',10,'Template fixed')});
+
+/* ---------- counter ---------- */
+function cc(){const s=$('#ccIn').value;$('#ccC').textContent=s.length;$('#ccNS').textContent=s.replace(/\s/g,'').length;
+ $('#ccW').textContent=(s.trim().match(/\S+/g)||[]).length;const left=280-s.length;$('#ccT').textContent=left;$('#ccT').style.color=left<0?'var(--hot)':'';if(s.length>=50)award('cc',3,'Counted 50+ characters')}
+$('#ccIn').addEventListener('input',cc);cc();
+
+/* ---------- case ---------- */
+$$('[data-cv]').forEach(b=>b.addEventListener('click',()=>{const s=$('#cvIn').value,m=b.dataset.cv;
+ const r=m==='up'?s.toUpperCase():m==='low'?s.toLowerCase():s.toLowerCase().split(' ').map(w=>w.slice(0,1).toUpperCase()+w.slice(1)).join(' ');
+ const code=m==='up'?'s.toUpperCase()':m==='low'?'s.toLowerCase()':'s.toLowerCase().split(" ").map(w => w.slice(0,1).toUpperCase() + w.slice(1)).join(" ")';
+ $('#cvOut').textContent=`${code}\n→ ${q(r)}`;award('cv-'+m,2,'Case converted')}));
+$('#cvOut').textContent='// press a button';
+
+/* ---------- search ---------- */
+const DOC="Hi there today we will learn about String and its method let’s see:-";
+const escRx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function fd(){const k=$('#fdK').value,p=k?DOC.search(escRx(k)):-1;
+ $('#fdDoc').innerHTML=p<0?esc(DOC):esc(DOC.slice(0,p))+`<mark>${esc(DOC.slice(p,p+k.length))}</mark>`+esc(DOC.slice(p+k.length));
+ $('#fdRes').className='fb '+(p<0?'no':'ok');$('#fdRes').textContent=`text.search(${q(k)}) → ${p}`+(p<0?'  (not found)':`  (the match starts at index ${p})`);if(p>=0&&k!=='about')award('fd',3,'Searched a new word')}
+$('#fdK').addEventListener('input',fd);fd();
+
+/* ---------- replace ---------- */
+function rp(){const f=$('#rpF').value,r=$('#rpR').value;const p=f?DOC.indexOf(f):-1;
+ $('#rpDoc').innerHTML=p<0?esc(DOC)+'<br><small>(no match — returned the same text)</small>':esc(DOC.slice(0,p))+`<del>${esc(f)}</del><ins>${esc(r)}</ins>`+esc(DOC.slice(p+f.length));if(p>=0&&f!=='about')award('rp',3,'Replaced a word')}
+$('#rpF').addEventListener('input',rp);$('#rpR').addEventListener('input',rp);rp();
+
+/* ---------- continue reading ---------- */
+const POST="I've been developing WordPress themes for more than 2 years and based from my own experience and personal preferences, here are the most common WordPress code snippets that I use. Please do check it out and you learn a thing or two, let me know in the comments. carbon.sh, VsCode";
+let open=false;function cr(){const n=+$('#crR').value;$('#crN').textContent=n;$('#crText').textContent=open?POST:POST.slice(0,n)+'...';$('#crBtn').textContent=open?'Show less':'Continue reading'}
+$('#crR').addEventListener('input',cr);$('#crBtn').addEventListener('click',()=>{open=!open;cr();award('cr',3,'Expanded the post')});cr();
+$('#crText').insertAdjacentHTML('afterend','<pre class="mini" id="crCode"></pre>');
+const crc=()=>$('#crCode').textContent=open?'// full text shown':`text.slice(0, ${$('#crR').value}) + "..."`;$('#crR').addEventListener('input',crc);$('#crBtn').addEventListener('click',crc);crc();
+
+/* ---------- slice sniper ---------- */
+const WORDS=['JavaScript','Mirai','leaderboard','notification','template','substring','developer'];
+let sn,hits=0;
+function snNew(){const w=WORDS[Math.floor(Math.random()*WORDS.length)];const len=2+Math.floor(Math.random()*Math.min(4,w.length-2));const s=Math.floor(Math.random()*(w.length-len+1));
+ sn={w,t:w.slice(s,s+len)};$('#snT').textContent=q(sn.t)+'  from  '+q(w);$('#snTiles').innerHTML=tiles(w);$('#snFb').textContent=''}
+$('#snGo').addEventListener('click',()=>{const a=+$('#snS').value,b=+$('#snE').value,r=sn.w.slice(a,b),fb=$('#snFb');
+ const ss=a<0?Math.max(sn.w.length+a,0):a,se=b<0?sn.w.length+b:b;$('#snTiles').innerHTML=tiles(sn.w,i=>i>=ss&&i<se?(r===sn.t?'hit':'sel'):'');
+ if(r===sn.t){hits++;$('#snScore').textContent=hits+' hits';fb.className='fb ok';fb.textContent=`Bullseye! ${q(sn.w)}.slice(${a}, ${b}) → ${q(r)}`;award('sn'+hits,3,'Hit!');if(hits>=5)award('sniper5',10,'Sharp Shooter');setTimeout(snNew,1200)}
+ else{fb.className='fb no';fb.textContent=`You got ${q(r)}. Remember: end is NOT included.`}});
+$('#snSkip').addEventListener('click',snNew);snNew();
+
+/* ---------- final quiz ---------- */
+quiz($('#finalQuiz'),[
+ {q:'What does this print?',code:'let s = "I love Mirai";\nconsole.log(s.length);',o:['10','12','11','15'],a:1,why:'Spaces count: I(1) + space + love(4) + space + Mirai(5) = 12.'},
+ {q:'What does this print?',code:'console.log("Hello, World!".slice(7));',o:['"World!"','"Hello,"',' World!','"W"'],a:0,why:'No end index means "to the end".'},
+ {q:'What does this print?',code:'console.log("Hello, World!".slice(-6));',o:['"World!"','"Hello,"','""','Error'],a:0,why:'-6 counts 6 characters from the end.'},
+ {q:'What does this print?',code:'console.log("Hello".substring(4, 1));',o:['"ell"','""','"oll"','Error'],a:0,why:'substring swaps start and end when start is bigger → substring(1, 4).'},
+ {q:'What does this print?',code:'console.log("Hello, World!".substr(7, 3));',o:['"Wor"','"Wo"','"World"','"o, W"'],a:0,why:'Start at 7, take 3 characters.'},
+ {q:'What does search() return when the word is not found?',o:['0','-1','undefined','false'],a:1,why:'-1 means not found.'},
+ {q:'What does this print?',code:'let a = "cat cat";\nconsole.log(a.replace("cat", "dog"));',o:['"dog cat"','"dog dog"','"cat dog"','"cat cat"'],a:0,why:'A string pattern replaces only the first match (use replaceAll for every match).'},
+ {q:'What does this print?',code:'let name = "Riya";\nconsole.log(`Hi ${name}!`);',o:['Hi Riya!','Hi ${name}!','Hi name!','Error'],a:0,why:'${ } injects the value into a template string.'},
+ {q:'What does this print?',code:'let s = "Mirai";\ns.toUpperCase();\nconsole.log(s);',o:['Mirai','MIRAI','mirai','undefined'],a:0,why:'String methods return a NEW string; s itself never changes.'},
+ {q:'Which quotes allow ${ } inside the string?',o:["'single'",'"double"','`back-tick`','All three'],a:2,why:'Only template strings (back-ticks) do interpolation.'}
+]);
+
+}</script>
+</body></html>
