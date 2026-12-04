@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recursion Playground</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the same cheerful JS workbook as Loops and Patterns: encouraging, hands-on, never babyish
+   IDEA: nesting dolls: every call opens a smaller doll until the smallest one, then they close back up
+   PICTURE: clickable dolls in the hero; a live call stack of boxes that pile up and pop off; a fib call tree
+   COLOUR and TYPE: JS yellow + ink black, coral for calls going down, blue for answers coming back; Baloo 2 / Nunito / JetBrains Mono
+   LAYOUT: sticky lesson strip, sticker cards with offset shadows, code beside its picture, one column under 760px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#131317);--ink:light-dark(#17171b,#f2f1ec);--mut:light-dark(#5a5a66,#a9a9b3);
+--y:#f7df1e;--yt:light-dark(#fff7b8,#2a2711);--card:light-dark(#ffffff,#1c1c22);--line:light-dark(#17171b,#43434d);
+--pink:#ff5470;--blue:#3d6bff;--ok:#169a52;--bad:#e5484d;--code:#1a1a21;--soft:light-dark(#f4f4f1,#202027)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(38px,6vw,60px);font-weight:800}
+h2{font-size:clamp(30px,4vw,44px);font-weight:800}
+h3{font-size:22px;font-weight:800;margin-top:1.2em}
+p{margin:.5em 0 .9em;max-width:70ch}
+code{font-family:"JetBrains Mono",monospace;font-size:.88em;background:var(--yt);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.yel{background:var(--y);color:#17171b}.yel code{background:#fff6}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
+.xp{margin-top:18px;background:#17171b;border-radius:99px;padding:5px;max-width:460px}
+.xp div{height:16px;border-radius:99px;background:var(--pink);width:0;transition:width .6s}
+.xpl{font-weight:800;font-size:15px;margin-top:6px}
+.stage{background:#17171b;color:#fff;border-radius:22px;padding:18px;box-shadow:6px 6px 0 #00000055}
+.dolls{display:flex;align-items:flex-end;justify-content:center;gap:4px;min-height:230px;padding-top:10px}
+.doll{display:flex;flex-direction:column;align-items:center;gap:4px;transition:opacity .3s}
+.doll svg{display:block;overflow:visible}
+.doll.hide{opacity:0;pointer-events:none}
+.doll.pop svg{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.2) translateY(30px);opacity:0}}
+.doll span{font:600 12px/1.2 "JetBrains Mono",monospace;color:#f7df1e;text-align:center;white-space:nowrap}
+.doll.back span{color:#8fb0ff}
+.dmsg{font-weight:800;min-height:3.2em;margin:10px 0;color:#fff}
+.dmsg b{color:var(--y)}
+.bub{background:#fff;color:#17171b;border:3px solid #17171b;border-radius:18px 18px 18px 4px;padding:8px 14px;font-weight:800;box-shadow:4px 4px 0 #17171b;display:inline-block;margin-top:14px}
+nav.strip{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:3px solid var(--line)}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:thin}
+.scroll a{flex:none;text-decoration:none;color:inherit;font-weight:800;font-size:14px;padding:7px 12px;border-radius:99px;border:2px solid var(--line);white-space:nowrap}
+.scroll a.done{background:var(--y);color:#17171b}
+.scroll a.done::after{content:" ✓"}
+@media(max-width:900px){nav.strip{position:static}}
+.lesson{border-top:3px solid var(--line)}
+.lesson:nth-of-type(even){background:var(--soft)}
+.tag{display:inline-block;font-weight:800;font-size:14px;background:var(--pink);color:#fff;border-radius:99px;padding:2px 12px;margin-bottom:10px}
+.card{background:var(--card);border:2.5px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:5px 5px 0 var(--line);margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.grid .card{margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.tip,.fix{border-radius:16px;padding:12px 16px 12px 64px;margin:16px 0;position:relative;border:2.5px solid var(--line);font-size:16px}
+.tip{background:var(--yt)}.fix{background:light-dark(#ffe7ec,#33191f)}
+.tip::before,.fix::before{position:absolute;left:12px;top:10px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-family:"Baloo 2";border:2.5px solid #17171b}
+.tip::before{content:"J";background:var(--y);color:#17171b}
+.fix::before{content:"!";background:var(--pink);color:#fff}
+.tip b:first-child,.fix b:first-child{display:block}
+.big3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.big3 .card{margin:0}
+.num{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--y);color:#17171b;border:2.5px solid #17171b;font:800 24px "Baloo 2";margin-bottom:6px}
+details{border:2.5px solid var(--line);border-radius:14px;padding:10px 14px;margin:10px 0;background:var(--card)}
+summary{font-weight:800;cursor:pointer;min-height:28px}
+.code{background:var(--code);border-radius:16px;border:2.5px solid var(--line);margin:14px 0;overflow:hidden;box-shadow:5px 5px 0 var(--line)}
+.code textarea{display:block;width:100%;resize:none;border:0;background:transparent;color:#f4f1d8;font:14.5px/1.6 "JetBrains Mono",monospace;padding:14px 16px;outline:none;white-space:pre;overflow-x:auto;tab-size:2}
+.code textarea:focus{box-shadow:inset 0 0 0 2px var(--y)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 10px;background:#25252e;border-top:1px solid #3a3a45}
+.bar .lab{color:#b9b9c4;font-size:13px;font-weight:700;margin-right:auto;font-family:"JetBrains Mono",monospace}
+.out{font:14px/1.45 "JetBrains Mono",monospace;color:#d6f5dd;background:#101015;padding:10px 16px;white-space:pre;overflow-x:auto;border-top:1px dashed #3a3a45;display:none;max-height:340px;overflow-y:auto}
+.out.on{display:block}
+.out .e{color:#ff8a98;white-space:pre-wrap}.out .d{color:#7d7d8a}
+button{font:800 15px Nunito,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:2.5px solid #17171b;background:var(--y);color:#17171b;cursor:pointer;box-shadow:3px 3px 0 #17171b;transition:transform .08s}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #17171b}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.ghost{background:#fff}
+button.sm{min-height:36px;padding:3px 10px;font-size:13.5px}
+.done-btn{margin-top:18px;font-size:17px;min-height:48px}
+.done-btn.got{background:var(--ok);color:#fff}
+input,select{font:16px Nunito,sans-serif;min-height:44px;padding:6px 12px;border-radius:12px;border:2.5px solid var(--line);background:var(--card);color:var(--ink)}
+input[type=number]{width:90px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.why{font-size:15.5px;color:var(--mut);margin-top:8px}
+.ok{color:var(--ok);font-weight:800}.no{color:var(--bad);font-weight:800}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:3px 3px 0 var(--line);font-size:14px}
+.chips button.sel{background:var(--y);color:#17171b}
+.glab{font:700 13px "JetBrains Mono",monospace;color:var(--mut);margin:6px 0}
+/* call stack stepper */
+.codelines{font:14.5px/1.55 "JetBrains Mono",monospace;background:var(--code);color:#f4f1d8;border-radius:14px;padding:10px 0;overflow-x:auto}
+.codelines div{padding:1px 16px;white-space:pre;border-left:5px solid transparent;min-height:1.55em}
+.codelines div.on{background:#ff547033;border-left-color:var(--pink)}
+.codelines.up div.on{background:#3d6bff33;border-left-color:var(--blue)}
+.phase{display:inline-block;font-weight:800;border-radius:99px;padding:4px 14px;border:2.5px solid var(--line);margin:10px 0 4px}
+.phase.down{background:var(--pink);color:#fff}.phase.up{background:var(--blue);color:#fff}
+.msg{font-weight:800;font-size:17px;min-height:3.2em;margin:6px 0}
+.stack{display:flex;flex-direction:column-reverse;gap:8px;min-height:280px;justify-content:flex-start;padding:12px;border:2.5px dashed light-dark(#c9c9c0,#45454f);border-radius:16px;background:var(--card);position:relative}
+.stack::after{content:"bottom of the stack";position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);background:var(--bg);padding:0 8px;font:700 12px "JetBrains Mono",monospace;color:var(--mut)}
+.frame{border:2.5px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--yt);box-shadow:3px 3px 0 var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.frame b{font:700 15px "JetBrains Mono",monospace}
+.frame span{font-size:14px;font-weight:700;color:var(--mut)}
+.frame.top{background:var(--pink);color:#fff}.frame.top span{color:#fff}
+.frame.ret{background:var(--blue);color:#fff}.frame.ret span{color:#fff}
+.frame.new{animation:drop .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes drop{from{transform:translateY(-30px);opacity:0}}
+.stackempty{color:var(--mut);font-weight:700;text-align:center;margin:auto}
+.console{font:14.5px/1.45 "JetBrains Mono",monospace;background:#101015;color:#d6f5dd;border-radius:14px;padding:10px 14px;min-height:4em;white-space:pre;overflow-x:auto}
+/* overflow demo */
+.ovf{display:flex;flex-direction:column-reverse;gap:3px;height:220px;overflow:hidden;border:2.5px dashed var(--line);border-radius:14px;padding:8px;background:var(--card)}
+.ovf i{font:600 12px "JetBrains Mono",monospace;font-style:normal;background:var(--yt);border:2px solid var(--line);border-radius:8px;padding:1px 8px;flex:none;animation:drop .2s}
+.ovf.boom{animation:shake .5s;border-color:var(--bad);background:light-dark(#ffe7ec,#33191f)}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+/* fib tree */
+.treebox{overflow-x:auto;padding:12px 4px 4px;border:2.5px solid var(--line);border-radius:16px;background:var(--card)}
+.tn{display:flex;flex-direction:column;align-items:center;flex:none}
+.kids{display:flex;gap:6px;margin-top:14px;position:relative}
+.tb{font:700 13px "JetBrains Mono",monospace;border:2.5px solid var(--line);border-radius:10px;padding:4px 7px;background:var(--card);white-space:nowrap;visibility:hidden;position:relative}
+.tb.on{visibility:visible;background:var(--pink);color:#fff;animation:pop .35s}
+.tb.done{visibility:visible;background:var(--blue);color:#fff}
+.tb.dup.done{background:light-dark(#9db2ff,#2a3e8f)}
+.tb em{font-style:normal;color:var(--y)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.stats div{font:600 15px "JetBrains Mono",monospace;padding:6px 12px;border-radius:12px;border:2.5px solid var(--line);background:var(--card)}
+.stats b{color:var(--pink)}
+.ch-status{font-weight:800;margin:6px 0;min-height:1.6em}
+.tests{list-style:none;padding:0;margin:6px 0;font:14px/1.5 "JetBrains Mono",monospace}
+.tests li{padding:3px 0}
+.qz{max-width:720px}
+.qz .opts{display:grid;gap:10px;margin-top:12px}
+.qz .opts button{text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:3px 3px 0 var(--line)}
+.qz .opts button.right{background:var(--ok);color:#fff}
+.qz .opts button.wrong{background:var(--bad);color:#fff}
+.qz pre{font:15px/1.5 "JetBrains Mono",monospace;background:var(--code);color:#f4f1d8;padding:12px 14px;border-radius:12px;overflow-x:auto}
+.code pre.syn{margin:0;color:#f4f1d8;font:14.5px/1.6 "JetBrains Mono",monospace;padding:14px 16px;overflow-x:auto;white-space:pre}
+.code pre.syn .c{color:#8f8fa0}.code pre.syn .k{color:#ff8fa3}.code pre.syn .h{background:#f7df1e;color:#17171b;border-radius:4px;padding:0 3px}
+.synlab{display:inline-block;font-weight:800;font-size:14px;border-radius:99px;padding:2px 12px;color:#fff}
+.vs{border-collapse:collapse;width:100%;font-size:15.5px;background:var(--card)}
+.vs th,.vs td{text-align:left;padding:9px 12px;border-bottom:1.5px solid light-dark(#e3e3dc,#33333b);vertical-align:top}
+.vs th{background:var(--y);color:#17171b;font-family:"Baloo 2";font-size:17px}
+.tscroll{overflow-x:auto;border:2.5px solid var(--line);border-radius:14px;margin:14px 0}
+.tg{display:grid;gap:12px}
+.tg .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:2.5px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card)}
+.tg pre{margin:0;font:14px/1.5 "JetBrains Mono",monospace;background:var(--code);color:#f4f1d8;padding:8px 12px;border-radius:10px;overflow-x:auto}
+.tg .fb{grid-column:1/-1;font-size:15px;font-weight:700;min-height:0}
+.tg .item.right{border-color:var(--ok)}.tg .item.wrong{border-color:var(--bad)}
+@media(max-width:600px){.tg .item{grid-template-columns:minmax(0,1fr)}}
+footer{text-align:center;font-weight:700}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
+#confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(max-width:760px){.hero,.two{grid-template-columns:minmax(0,1fr)}.dolls{min-height:180px}}
+</style>
+</head>
+<body>
+<div id="confetti" aria-hidden="true"></div>
+
+<header class="band yel">
+ <div class="wrap hero">
+  <div>
+   <h1>Recursion: a function that calls itself</h1>
+   <p style="font-size:19px">Like a set of nesting dolls: open one and there's a smaller one inside, and another, until you reach the tiniest doll that doesn't open. A recursive function solves a big problem by calling itself on a smaller one. Every grey code box is live: edit it and press <b>Run</b>.</p>
+   <div class="xp" role="progressbar" aria-label="Lessons completed" aria-valuemin="0" aria-valuemax="100" id="xpbar"><div id="xpfill"></div></div>
+   <div class="xpl" id="xptext">0 lessons done.</div>
+  </div>
+  <div class="stage">
+   <div class="dolls" id="dolls" aria-live="polite"></div>
+   <div class="dmsg" id="dmsg">Press <b>Open</b> to call <code style="background:#ffffff22;color:#fff">openDoll(5)</code>.</div>
+   <div class="row"><button id="dOpen">Open ▶</button><button class="ghost" id="dReset">Start again</button></div>
+  </div>
+ </div>
+</header>
+
+<nav class="strip" aria-label="Lessons"><div class="scroll" id="navlinks">
+ <a href="#what">What is recursion</a><a href="#first">First recursive function</a><a href="#stack">The call stack</a><a href="#recipe">3-question recipe</a><a href="#tail">Tail vs non-tail</a><a href="#examples">Examples</a><a href="#tree">Fibonacci tree</a><a href="#mistakes">Common mistakes</a><a href="#versus">Loop or recursion?</a><a href="#challenges">Challenges</a><a href="#quiz">Quiz</a>
+</div></nav>
+
+<main>
+<!-- WHAT -->
+<section class="band lesson" id="what"><div class="wrap">
+ <span class="tag">Lesson 1</span>
+ <h2>What is recursion?</h2>
+ <p>A <b>recursive function</b> is a function that calls <b>itself</b>. Each call works on a <b>smaller</b> version of the problem, until the problem is so small that the answer is obvious.</p>
+ <div class="big3">
+  <div class="card"><span class="num">1</span><h3 style="margin-top:0">Base case: when to stop</h3><p>The smallest doll. The function knows the answer straight away, so it <b>does not</b> call itself. Without it, the calls never end.</p></div>
+  <div class="card"><span class="num">2</span><h3 style="margin-top:0">Recursive case: call yourself</h3><p>Every other doll. The function does a tiny bit of work and calls itself with a <b>smaller</b> input.</p></div>
+  <div class="card"><span class="num">3</span><h3 style="margin-top:0">Always getting smaller</h3><p>Each call must move closer to the base case: <code>n - 1</code>, a shorter word, a shorter list.</p></div>
+ </div>
+ <div class="tip"><b>Real-life recursion</b>Folders inside folders on your computer. Two mirrors facing each other. Asking "what row am I in?" in a cinema: ask the person in front, who asks the person in front of them… until the first row, who just knows (base case!). Then each answer comes back, plus one.</div>
+ <button class="done-btn" data-id="what">I've got this</button>
+</div></section>
+
+<!-- FIRST -->
+<section class="band lesson" id="first"><div class="wrap">
+ <span class="tag">Lesson 2</span>
+ <h2>Your first recursive function</h2>
+ <p>A countdown without a loop! <code>countdown(3)</code> prints 3, then asks <code>countdown(2)</code> to do the rest, and so on, until <code>countdown(0)</code> shouts "Blast off!".</p>
+ <div class="code"><textarea spellcheck="false">function countdown(n) {
+  if (n === 0) {                // base case: stop here
+    console.log("Blast off!");
+    return;
+  }
+  console.log(n);               // do a tiny bit of work
+  countdown(n - 1);             // recursive case: call myself with a SMALLER n
+}
+
+countdown(3);   // try countdown(10)!</textarea></div>
+ <div class="tip"><b>Read it like a story</b>"To count down from n: if n is 0, say Blast off. Otherwise, say n, then count down from n − 1."</div>
+ <h3>Try this twist: move one line</h3>
+ <p>Put <code>console.log(n)</code> <b>after</b> the recursive call. Now each number is printed on the way <b>back up</b>, so the order flips!</p>
+ <div class="code"><textarea spellcheck="false">function countUp(n) {
+  if (n === 0) {      // base case
+    return;
+  }
+  countUp(n - 1);     // first: let the smaller calls finish
+  console.log(n);     // then print, on the way back up
+}
+
+countUp(3);</textarea></div>
+ <button class="done-btn" data-id="first">I've got this</button>
+</div></section>
+
+<!-- STACK -->
+<section class="band lesson" id="stack"><div class="wrap">
+ <span class="tag">Lesson 3</span>
+ <h2>The call stack: watch the boxes pile up</h2>
+ <p>Every time a function is called, JavaScript puts a new <b>box</b> (a "frame") on top of a pile called the <b>call stack</b>. A box can't finish until the box above it gives back its answer. So the boxes pile <b style="color:var(--pink)">up while calling</b>, then come <b style="color:var(--blue)">off one by one while returning</b>.</p>
+ <div class="card">
+  <div class="row">
+   <div class="chips" id="csPick"></div>
+   <label><span id="csNt">n = </span><input type="number" id="csN" value="4" min="0" max="6"></label>
+  </div>
+  <div class="two" style="margin-top:14px">
+   <div>
+    <div class="codelines" id="csCode"></div>
+    <div class="phase" id="csPhase">Ready</div>
+    <div class="msg" id="csMsg" aria-live="polite">Press Step to begin.</div>
+    <div class="row"><button id="csStep">Step ▶</button><button class="ghost" id="csPlay">Play</button><button class="ghost" id="csReset">Reset</button></div>
+    <div class="glab" style="margin-top:12px">Console</div><div class="console" id="csOut"></div>
+   </div>
+   <div><div class="glab">Call stack (newest box on top)</div><div class="stack" id="csStack"></div></div>
+  </div>
+ </div>
+ <div class="tip"><b>Two directions</b><b style="color:var(--pink)">Going down:</b> each call waits for a smaller call. <b style="color:var(--blue)">Coming back up:</b> each answer is passed back and used to finish the waiting box.</div>
+ <button class="done-btn" data-id="stack">I've got this</button>
+</div></section>
+
+<!-- RECIPE -->
+<section class="band lesson" id="recipe"><div class="wrap">
+ <span class="tag">Lesson 4</span>
+ <h2>The 3-question recipe for any recursive function</h2>
+ <div class="big3">
+  <div class="card"><span class="num">1</span><h3 style="margin-top:0">What's the smallest case?</h3><p>What input is so small that I already know the answer? That's the <b>base case</b>. For a sum: <code>sum(0)</code> is <code>0</code>.</p></div>
+  <div class="card"><span class="num">2</span><h3 style="margin-top:0">How do I make it smaller?</h3><p><code>n - 1</code>? Remove the first letter? Drop the first item? That's what you pass to the <b>recursive call</b>.</p></div>
+  <div class="card"><span class="num">3</span><h3 style="margin-top:0">How do I use the smaller answer?</h3><p>Pretend the smaller call already works. If <code>sum(4)</code> is 10, then <code>sum(5)</code> is <code>5 + sum(4)</code>.</p></div>
+ </div>
+ <h3>Using the recipe: sum of 1 to n</h3>
+ <div class="code"><textarea spellcheck="false">function sum(n) {
+  // 1. Smallest case: the sum of nothing is 0
+  if (n === 0) {
+    return 0;
+  }
+  // 2. Make it smaller: n - 1
+  // 3. Use the smaller answer: add n to it
+  return n + sum(n - 1);
+}
+
+console.log(sum(5));   // 5 + 4 + 3 + 2 + 1 = 15</textarea></div>
+ <div class="tip"><b>The leap of faith</b>Don't try to follow every call in your head. Trust that <code>sum(n - 1)</code> gives the right answer, and just think about how to use it. That trust is the secret skill of recursion.</div>
+ <button class="done-btn" data-id="recipe">I've got this</button>
+</div></section>
+
+<!-- TAIL -->
+<section class="band lesson" id="tail"><div class="wrap">
+ <span class="tag">Lesson 5</span>
+ <h2>Tail and non-tail recursion</h2>
+ <p>There are two kinds of recursive function. The difference is one question: <b>is the recursive call the very last thing the function does?</b></p>
+ <div class="two">
+  <div class="card" style="margin:0"><span class="synlab" style="background:var(--pink)">Non-tail recursion</span><h3>Work is left AFTER the call</h3><p>The function calls itself, <b>waits</b> for the answer, then still has work to do with it (multiply, add, print…). Every box on the stack is waiting.</p></div>
+  <div class="card" style="margin:0"><span class="synlab" style="background:var(--blue)">Tail recursion</span><h3>The call is the LAST step</h3><p>All the work is done <b>before</b> the call. The answer so far is carried along in an extra parameter (often called <code>acc</code>, short for accumulator). When the call comes back, there is nothing left to do.</p></div>
+ </div>
+
+ <h3>Syntax</h3>
+ <div class="two">
+  <div><span class="synlab" style="background:var(--pink)">Non-tail recursion</span>
+  <div class="code"><pre class="syn"><span class="k">function</span> name(input) {
+  <span class="k">if</span> (smallest case) {
+    <span class="k">return</span> simple answer;          <span class="c">// base case</span>
+  }
+  <span class="k">return</span> <span class="h">work with</span> name(smaller input);
+  <span class="c">// the call comes back, THEN the work happens</span>
+}</pre></div></div>
+  <div><span class="synlab" style="background:var(--blue)">Tail recursion</span>
+  <div class="code"><pre class="syn"><span class="k">function</span> name(input, acc) {
+  <span class="k">if</span> (smallest case) {
+    <span class="k">return</span> acc;                   <span class="c">// base case: answer is ready</span>
+  }
+  <span class="k">return</span> name(smaller input, <span class="h">acc updated</span>);
+  <span class="c">// the call is the LAST step: nothing after it</span>
+}
+
+<span class="c">// first call: give acc its starting value</span>
+name(input, start value);</pre></div></div>
+ </div>
+
+ <h3>Same problem, both ways</h3>
+ <div class="two">
+  <div><span class="synlab" style="background:var(--pink)">Non-tail factorial</span><div class="code"><textarea spellcheck="false">function factorial(n) {
+  if (n === 1) {                 // base case
+    return 1;
+  }
+  return n * factorial(n - 1);   // must WAIT, then multiply
+}
+
+console.log(factorial(5));   // 120</textarea></div></div>
+  <div><span class="synlab" style="background:var(--blue)">Tail factorial</span><div class="code"><textarea spellcheck="false">function factTail(n, acc) {
+  if (n === 1) {                     // base case
+    return acc;                      // the answer is already in acc
+  }
+  return factTail(n - 1, n * acc);   // multiply FIRST, then call (last step)
+}
+
+console.log(factTail(5, 1));   // start acc at 1 → 120</textarea></div></div>
+  <div><span class="synlab" style="background:var(--pink)">Non-tail sum</span><div class="code"><textarea spellcheck="false">function sum(n) {
+  if (n === 0) {
+    return 0;
+  }
+  return n + sum(n - 1);   // add AFTER the call comes back
+}
+
+console.log(sum(5));   // 15</textarea></div></div>
+  <div><span class="synlab" style="background:var(--blue)">Tail sum</span><div class="code"><textarea spellcheck="false">function sumTail(n, acc) {
+  if (n === 0) {
+    return acc;
+  }
+  return sumTail(n - 1, acc + n);   // add first, then call
+}
+
+console.log(sumTail(5, 0));   // start acc at 0 → 15</textarea></div></div>
+  <div><span class="synlab" style="background:var(--pink)">Non-tail: print after the call</span><div class="code"><textarea spellcheck="false">function countUp(n) {
+  if (n === 0) return;
+  countUp(n - 1);    // call first…
+  console.log(n);    // …work left to do after it
+}
+
+countUp(3);   // 1 2 3</textarea></div></div>
+  <div><span class="synlab" style="background:var(--blue)">Tail: print before the call</span><div class="code"><textarea spellcheck="false">function countdown(n) {
+  if (n === 0) return;
+  console.log(n);    // work first…
+  countdown(n - 1);  // …the call is the last step
+}
+
+countdown(3);   // 3 2 1</textarea></div></div>
+ </div>
+ <div class="tip"><b>How to turn non-tail into tail</b>1. Add an extra parameter <code>acc</code> for the answer so far. 2. Do the work on <code>acc</code> before the call. 3. In the base case, return <code>acc</code>. 4. Start the first call with the "empty" value: 1 for multiplying, 0 for adding, <code>""</code> for words.</div>
+
+ <h3>Side by side</h3>
+ <div class="tscroll"><table class="vs"><thead><tr><th></th><th>Non-tail recursion</th><th>Tail recursion</th></tr></thead><tbody>
+  <tr><td><b>Last step</b></td><td>Some work with the answer: <code>n * f(n - 1)</code></td><td>The call itself: <code>return f(n - 1, acc)</code></td></tr>
+  <tr><td><b>When the work happens</b></td><td>On the way back up</td><td>On the way down</td></tr>
+  <tr><td><b>Extra parameter</b></td><td>Not needed</td><td>Usually an accumulator <code>acc</code></td></tr>
+  <tr><td><b>Base case returns</b></td><td>The smallest answer (like 1 or 0)</td><td><code>acc</code>, the finished answer</td></tr>
+  <tr><td><b>Boxes on the stack</b></td><td>Every box waits to finish its work</td><td>Boxes have nothing left to do, they just pass the answer back</td></tr>
+  <tr><td><b>Easier to read?</b></td><td>Usually, yes</td><td>Needs the extra parameter</td></tr>
+ </tbody></table></div>
+ <div class="fix"><b>Good to know</b>Some languages can reuse the same stack box for a tail call, so tail recursion never overflows. Most JavaScript engines (Chrome, Node.js, Firefox) don't do this, so a very deep tail-recursive function can still overflow in JavaScript. Safari is the exception.</div>
+ <p>Want to see the difference? In <a href="#stack">the call stack stepper</a>, compare <b>factorial</b> with <b>factTail</b>: on the way back up, factTail's boxes just hand the same answer back.</p>
+
+ <h3>Game: tail or not?</h3>
+ <p>Look at what happens <b>after</b> the recursive call.</p>
+ <div class="tg" id="tgame"></div>
+ <p class="why" id="tscore"></p>
+ <button class="done-btn" data-id="tail">I've got this</button>
+</div></section>
+
+<!-- EXAMPLES -->
+<section class="band lesson" id="examples"><div class="wrap">
+ <span class="tag">Lesson 6</span>
+ <h2>Recursion examples to try</h2>
+ <p>Change the numbers and words, press Run, and see what happens.</p>
+ <div class="two">
+  <div><h3>Factorial (4! = 4 × 3 × 2 × 1)</h3><div class="code"><textarea spellcheck="false">function factorial(n) {
+  if (n === 1) {                 // base case
+    return 1;
+  }
+  return n * factorial(n - 1);   // n times the smaller factorial
+}
+
+console.log(factorial(5));   // 120</textarea></div></div>
+  <div><h3>Power (2 to the power 5)</h3><div class="code"><textarea spellcheck="false">function power(base, exp) {
+  if (exp === 0) {                      // anything to the power 0 is 1
+    return 1;
+  }
+  return base * power(base, exp - 1);   // one less power
+}
+
+console.log(power(2, 5));   // 32</textarea></div></div>
+  <div><h3>Reverse a word</h3><div class="code"><textarea spellcheck="false">function reverse(word) {
+  if (word === "") {         // empty word: nothing to reverse
+    return "";
+  }
+  let first = word[0];       // first letter
+  let rest = word.slice(1);  // everything after it
+  return reverse(rest) + first;   // reversed rest, then first letter
+}
+
+console.log(reverse("hello"));   // olleh</textarea></div></div>
+  <div><h3>Count the digits</h3><div class="code"><textarea spellcheck="false">function countDigits(n) {
+  if (n < 10) {                         // one digit left
+    return 1;
+  }
+  return 1 + countDigits(Math.floor(n / 10));   // chop off the last digit
+}
+
+console.log(countDigits(2026));   // 4</textarea></div></div>
+  <div><h3>Add up a list</h3><div class="code"><textarea spellcheck="false">function sumList(list) {
+  if (list.length === 0) {          // empty list adds up to 0
+    return 0;
+  }
+  return list[0] + sumList(list.slice(1));   // first item + sum of the rest
+}
+
+console.log(sumList([5, 10, 15]));   // 30</textarea></div></div>
+  <div><h3>Is it a palindrome?</h3><div class="code"><textarea spellcheck="false">function isPalindrome(word) {
+  if (word.length <= 1) {             // 0 or 1 letters: always yes
+    return true;
+  }
+  let first = word[0];
+  let last = word[word.length - 1];
+  if (first !== last) {               // ends don't match: no
+    return false;
+  }
+  return isPalindrome(word.slice(1, -1));   // check the middle part
+}
+
+console.log(isPalindrome("racecar"));   // true
+console.log(isPalindrome("hello"));     // false</textarea></div></div>
+  <div><h3>A row of stars</h3><div class="code"><textarea spellcheck="false">function stars(n) {
+  if (n === 0) {              // no stars left
+    return "";
+  }
+  return "* " + stars(n - 1); // one star + the rest
+}
+
+console.log(stars(5));</textarea></div></div>
+  <div><h3>A triangle pattern, no loops!</h3><div class="code"><textarea spellcheck="false">function stars(n) {
+  if (n === 0) return "";
+  return "* " + stars(n - 1);
+}
+
+function triangle(n) {
+  if (n === 0) {        // base case: nothing to draw
+    return;
+  }
+  triangle(n - 1);      // first draw the smaller triangle
+  console.log(stars(n)); // then add the bottom row
+}
+
+triangle(4);</textarea></div></div>
+ </div>
+ <button class="done-btn" data-id="examples">I've got this</button>
+</div></section>
+
+<!-- TREE -->
+<section class="band lesson" id="tree"><div class="wrap">
+ <span class="tag">Lesson 7</span>
+ <h2>Fibonacci: a function that calls itself twice</h2>
+ <p>Fibonacci numbers go 0, 1, 1, 2, 3, 5, 8, 13… Each one is the sum of the two before it. So <code>fib(n)</code> makes <b>two</b> smaller calls, and the calls grow into a tree.</p>
+ <div class="code"><textarea spellcheck="false">function fib(n) {
+  if (n <= 1) {        // base case: fib(0) = 0, fib(1) = 1
+    return n;
+  }
+  return fib(n - 1) + fib(n - 2);   // two smaller calls
+}
+
+console.log(fib(6));   // 8</textarea></div>
+ <div class="card">
+  <div class="row"><label>fib( <input type="number" id="fbN" value="4" min="1" max="6"> )</label><button id="fbStep">Step ▶</button><button class="ghost" id="fbPlay">Play</button><button class="ghost" id="fbReset">Reset</button></div>
+  <div class="stats"><div>calls so far: <b id="fbCalls">0</b></div><div>answer: <b id="fbAns">?</b></div></div>
+  <div class="msg" id="fbMsg" aria-live="polite">Press Step or Play to grow the call tree.</div>
+  <div class="treebox" id="fbTree"></div>
+  <p class="why">Pink = called, still waiting. Blue = finished, with its answer in yellow. Lighter blue = this exact call was already worked out somewhere else in the tree.</p>
+ </div>
+ <div class="fix"><b>Spot the repeated work</b>Look how many times the same small call appears! <code>fib(30)</code> makes over a million calls. Recursion is neat to write, but some problems need a smarter plan (like remembering answers you've already worked out).</div>
+ <button class="done-btn" data-id="tree">I've got this</button>
+</div></section>
+
+<!-- MISTAKES -->
+<section class="band lesson" id="mistakes"><div class="wrap">
+ <span class="tag">Lesson 8</span>
+ <h2>Common mistakes (run them!)</h2>
+ <p>Don't worry, this page catches runaway recursion for you.</p>
+ <div class="two">
+  <div class="card"><h3 style="margin-top:0">Watch a stack overflow</h3><p>With no base case, boxes keep piling up until JavaScript runs out of room.</p>
+   <div class="ovf" id="ovf"></div>
+   <div class="row" style="margin-top:10px"><button id="ovfGo">Call forever ▶</button><span class="no" id="ovfMsg"></span></div></div>
+  <div class="card"><h3 style="margin-top:0">1. No base case</h3><p>Nothing tells it to stop. Fix: add <code>if (n === 0) return;</code></p>
+  <div class="code"><textarea spellcheck="false">function countdown(n) {
+  console.log(n);
+  countdown(n - 1);   // never stops!
+}
+
+countdown(3);</textarea></div></div>
+  <div class="card"><h3 style="margin-top:0">2. Not getting smaller</h3><p><code>n + 1</code> moves <b>away</b> from the base case. Fix: <code>n - 1</code>.</p>
+  <div class="code"><textarea spellcheck="false">function sum(n) {
+  if (n === 0) {
+    return 0;
+  }
+  return n + sum(n + 1);   // oops: going the wrong way
+}
+
+console.log(sum(3));</textarea></div></div>
+  <div class="card"><h3 style="margin-top:0">3. Forgetting return</h3><p>The answer is worked out but never handed back, so you get <code>undefined</code> or <code>NaN</code>. Fix: <code>return n * factorial(n - 1);</code></p>
+  <div class="code"><textarea spellcheck="false">function factorial(n) {
+  if (n === 1) {
+    return 1;
+  }
+  n * factorial(n - 1);   // missing "return"!
+}
+
+console.log(factorial(4));</textarea></div></div>
+ </div>
+ <button class="done-btn" data-id="mistakes">I've got this</button>
+</div></section>
+
+<!-- VERSUS -->
+<section class="band lesson" id="versus"><div class="wrap">
+ <span class="tag">Lesson 9</span>
+ <h2>Loop or recursion?</h2>
+ <p>Many problems can be solved both ways. Here's the same sum of 1 to 5, twice.</p>
+ <div class="two">
+  <div><h3>With a loop</h3><div class="code"><textarea spellcheck="false">let total = 0;
+for (let i = 1; i <= 5; i++) {
+  total = total + i;
+}
+console.log(total);   // 15</textarea></div></div>
+  <div><h3>With recursion</h3><div class="code"><textarea spellcheck="false">function sum(n) {
+  if (n === 0) return 0;
+  return n + sum(n - 1);
+}
+console.log(sum(5));   // 15</textarea></div></div>
+ </div>
+ <div class="grid">
+  <div class="card"><b>Use a loop when…</b><p>you just repeat the same step a known number of times: counting, going through a list, printing rows.</p></div>
+  <div class="card"><b>Use recursion when…</b><p>the problem contains smaller copies of itself: folders inside folders, family trees, mazes, splitting a problem in halves.</p></div>
+ </div>
+ <button class="done-btn" data-id="versus">I've got this</button>
+</div></section>
+
+<!-- CHALLENGES -->
+<section class="band lesson" id="challenges"><div class="wrap">
+ <span class="tag">Lesson 10</span>
+ <h2>Challenges: Jay tests your function</h2>
+ <p>Finish each function, then press <b>Run</b>. Jay calls it with some test inputs and checks the answers. Your function must call itself (no loops!).</p>
+ <div id="chList"></div>
+ <p class="why" id="chScore"></p>
+ <button class="done-btn" data-id="challenges">I've got this</button>
+</div></section>
+
+<!-- QUIZ -->
+<section class="band lesson" id="quiz"><div class="wrap">
+ <span class="tag">Lesson 11</span>
+ <h2>Final boss quiz</h2>
+ <div class="card qz" id="qz"></div>
+ <button class="done-btn" data-id="quiz">I've got this</button>
+</div></section>
+</main>
+
+<footer class="band yel"><div class="wrap">Recursion mastered? Try writing a function that prints a pattern of your own, without a single loop!</div></footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- code runner (in a worker, so runaway code can be stopped) ---------- */
+function show(v,d){
+  d=d||0;const t=typeof v;
+  if(t==='string')return d?'"'+v+'"':v;
+  if(t==='function')return '[Function: '+(v.name||'anonymous')+']';
+  if(v===null)return 'null';if(v===undefined)return 'undefined';
+  if(Array.isArray(v))return '[ '+v.map(x=>show(x,d+1)).join(', ')+' ]';
+  if(t==='object'){if(d>2)return '{…}';const k=Object.keys(v);return k.length?'{ '+k.map(x=>x+': '+show(v[x],d+1)).join(', ')+' }':'{}';}
+  return String(v);
+}
+function runSync(code,tests){
+  const out=[];const lg=t=>(...a)=>{out.push([t,a.map(x=>show(x)).join(' ')]);if(out.length>3000)throw new Error('More than 3000 lines printed. Is your function calling itself forever?');};
+  let res=null;
+  const tail=tests?'\n;return ['+tests.map(e=>'(function(){try{var v=('+e+');return {s:v===undefined?"undefined":JSON.stringify(v)}}catch(err){return {e:err.name+": "+err.message}}})()').join(',')+'];':'';
+  try{res=new Function('console',code+tail)({log:lg('l'),info:lg('l'),warn:lg('l'),error:lg('e')});}catch(e){out.push(['e',e.name+': '+e.message]);}
+  return {out,res};
+}
+const WSRC=show.toString()+';'+runSync.toString()+';self.onmessage=function(e){postMessage(runSync(e.data.code,e.data.tests))};';
+let wurl=null;try{wurl=URL.createObjectURL(new Blob([WSRC],{type:'text/javascript'}));}catch(e){}
+function runCode(code,tests){
+  return new Promise(res=>{
+    let w;try{w=new Worker(wurl);}catch(e){res(runSync(code,tests));return;}
+    const t=setTimeout(()=>{w.terminate();res({out:[['e','Stopped after 2 seconds: this looks like it never ends. Check your base case!']],res:null});},2000);
+    w.onmessage=e=>{clearTimeout(t);w.terminate();res(e.data);};
+    w.onerror=e=>{e.preventDefault();clearTimeout(t);w.terminate();res({out:[['e',e.message||'Error']],res:null});};
+    w.postMessage({code,tests});
+  });
+}
+const friendly=m=>/Maximum call stack|too much recursion/i.test(m)?m+'\n   Stack overflow! The function called itself too many times. Is the base case missing, or is the input not getting smaller?':m;
+
+/* ---------- editable code boxes ---------- */
+function fit(ta){ta.rows=Math.max(1,ta.value.split('\n').length);}
+function wire(box,onOut,tests){
+  if(box.dataset.wired)return;box.dataset.wired=1;
+  const ta=$('textarea',box);box._orig=ta.value;fit(ta);
+  ta.addEventListener('input',()=>fit(ta));
+  const bar=document.createElement('div');bar.className='bar';
+  bar.innerHTML='<span class="lab">editable · Ctrl+Enter runs</span><button class="sm">Run ▶</button><button class="sm ghost">Reset</button><button class="sm ghost">Copy</button>';
+  const out=document.createElement('div');out.className='out';out.setAttribute('aria-live','polite');
+  box.append(bar,out);
+  const [r,re,cp]=$$('button',bar);
+  async function go(){
+    r.disabled=true;r.textContent='Running…';
+    const res=await runCode(ta.value,tests);
+    r.disabled=false;r.textContent='Run ▶';
+    out.innerHTML='';
+    const lines=res.out.slice();if(!lines.length)lines.push(['d','(ran fine, nothing was printed)']);
+    for(const [t,s] of lines){const d=document.createElement('div');if(t!=='l')d.className=t;d.textContent=t==='e'?'✖ '+friendly(s):s;out.append(d);}
+    out.classList.add('on');
+    if(onOut)onOut(res,ta.value);
+  }
+  r.onclick=go;
+  re.onclick=()=>{ta.value=box._orig;fit(ta);out.classList.remove('on');};
+  ta.addEventListener('keydown',e=>{
+    if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end');fit(ta);}
+    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();go();}
+  });
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);cp.textContent='Copied!';}catch(e){ta.select();cp.textContent='Selected: press Ctrl+C';}setTimeout(()=>cp.textContent='Copy',1600);};
+}
+
+/* ---------- confetti + progress ---------- */
+function confetti(n){
+  if(reduce)return;const c=$('#confetti'),cols=['#f7df1e','#ff5470','#3d6bff','#169a52','#17171b'];
+  for(let i=0;i<n;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'vw';p.style.background=cols[i%5];p.style.animationDelay=Math.random()*.5+'s';p.style.animationDuration=1.2+Math.random()+'s';c.append(p);setTimeout(()=>p.remove(),3000);}
+}
+let done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem('jsrecursion')||'[]'));}catch(e){}
+const doneBtns=$$('.done-btn'),total=doneBtns.length;
+function paint(){
+  for(const b of doneBtns){const g=done.has(b.dataset.id);b.classList.toggle('got',g);b.textContent=g?'Done! (tap to undo)':"I've got this";}
+  for(const a of $$('#navlinks a'))a.classList.toggle('done',done.has(a.hash.slice(1)));
+  const pct=Math.round(done.size/total*100);$('#xpfill').style.width=pct+'%';$('#xpbar').setAttribute('aria-valuenow',pct);
+  $('#xptext').textContent=done.size===total?`All ${total} lessons done. Recursion legend!`:`${done.size} of ${total} lessons done. Tap "I've got this" at the end of each one.`;
+}
+for(const b of doneBtns)b.onclick=()=>{
+  const id=b.dataset.id;if(done.has(id))done.delete(id);else{done.add(id);confetti(done.size===total?160:40);}
+  try{localStorage.setItem('jsrecursion',JSON.stringify([...done]));}catch(e){}
+  paint();
+};
+paint();
+
+/* ---------- hero: nesting dolls ---------- */
+const DN=5,DC=['#ff5470','#3d6bff','#169a52','#f7df1e','#ff8a3d'];
+function dollSVG(k){
+  const s=1-k*.16,w=Math.round(78*s),h=Math.round(150*s),c=DC[k];
+  return `<svg width="${w}" height="${h}" viewBox="0 0 78 150" aria-hidden="true"><ellipse cx="39" cy="146" rx="30" ry="4" fill="#000" opacity=".3"/>
+  <path d="M39 4C22 4 16 18 18 34 6 50 4 82 8 110c3 22 14 34 31 34s28-12 31-34c4-28 2-60-10-76 2-16-4-30-21-30z" fill="${c}" stroke="#fff" stroke-width="3"/>
+  <circle cx="39" cy="34" r="17" fill="#ffe8d6"/><path d="M22 30c4-12 30-12 34 0" fill="none" stroke="#17171b" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="33" cy="35" r="2.6" fill="#17171b"/><circle cx="45" cy="35" r="2.6" fill="#17171b"/><circle cx="29" cy="42" r="3" fill="#ff5470" opacity=".6"/><circle cx="49" cy="42" r="3" fill="#ff5470" opacity=".6"/>
+  <path d="M34 43q5 4 10 0" fill="none" stroke="#17171b" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="39" cy="96" rx="19" ry="24" fill="#fff" opacity=".9"/><circle cx="39" cy="96" r="8" fill="${c}"/><path d="M39 84v-6M39 108v6M27 96h-6M51 96h6" stroke="${c}" stroke-width="3" stroke-linecap="round"/></svg>`;
+}
+let dk=0; // 0..DN-1 opening, DN..2DN-1 closing
+function dolls(pop){
+  const opened=Math.min(dk,DN),closing=Math.max(0,dk-DN);
+  $('#dolls').innerHTML=Array.from({length:DN},(_,k)=>{
+    const vis=k<opened||(k===0&&dk===0),back=k>=DN-closing&&closing>0;
+    const n=DN-k,val=back?` → ${n}`:'';
+    return `<div class="doll${vis?'':' hide'}${pop===k?' pop':''}${back?' back':''}">${dollSVG(k)}<span>openDoll(${n})${val}</span></div>`}).join('');
+  const m=$('#dmsg');
+  if(dk===0)m.innerHTML='Press <b>Open</b> to call <b>openDoll(5)</b>.';
+  else if(dk<DN)m.innerHTML=`<b>openDoll(${DN-dk+1})</b> found a smaller doll inside, so it calls <b>openDoll(${DN-dk})</b>.`;
+  else if(dk===DN)m.innerHTML='<b>openDoll(1)</b> is the smallest doll. Nothing inside: <b>BASE CASE</b>, stop calling! Now we go back.';
+  else if(dk<2*DN)m.innerHTML=`<b>openDoll(${dk-DN+1})</b> is finished and reports back: "${dk-DN+1} doll${dk-DN+1>1?'s':''} inside me, counting myself".`;
+  else m.innerHTML='All done! Each call waited for the smaller one, then added 1. <b>openDoll(5) → 5</b>.';
+  $('#dOpen').textContent=dk<DN?'Open ▶':dk<2*DN?'Go back ◀':'Again ↺';
+}
+$('#dOpen').onclick=()=>{if(dk>=2*DN){dk=0;dolls();return;}dk++;dolls(dk<=DN?dk-1:null);};
+$('#dReset').onclick=()=>{dk=0;dolls();};
+dolls();
+
+/* ---------- call stack stepper ---------- */
+const CS={
+ countdown:{name:'countdown',show:n=>`countdown(${n})`,min:0,lines:['function countdown(n) {','  if (n === 0) {              // base case','    console.log("Blast off!");','    return;','  }','  console.log(n);','  countdown(n - 1);           // recursive case','}','','countdown(N);'],void:true},
+ factorial:{name:'factorial',show:n=>`factorial(${n})`,min:1,lines:['function factorial(n) {','  if (n === 1) {                 // base case','    return 1;','  }','  return n * factorial(n - 1);   // recursive case','}','','console.log(factorial(N));'],
+   base:n=>n===1,bv:()=>1,op:(n,r)=>n*r,opt:(n,r)=>`${n} * ${r} = ${n*r}`,chk:n=>`n === 1`},
+ sum:{name:'sum',show:n=>`sum(${n})`,min:0,lines:['function sum(n) {','  if (n === 0) {           // base case','    return 0;','  }','  return n + sum(n - 1);   // recursive case','}','','console.log(sum(N));'],
+   base:n=>n===0,bv:()=>0,op:(n,r)=>n+r,opt:(n,r)=>`${n} + ${r} = ${n+r}`,chk:n=>`n === 0`},
+ factTail:{name:'factTail',tail:true,min:1,show:a=>`factTail(${a[0]}, ${a[1]})`,lines:['function factTail(n, acc) {','  if (n === 1) {                     // base case','    return acc;                      // the answer is ready','  }','  return factTail(n - 1, n * acc);   // tail call: the LAST step','}','','console.log(factTail(N, 1));'],
+   base:a=>a[0]===1,bv:a=>a[1],chk:()=>'n === 1',smaller:a=>[a[0]-1,a[0]*a[1]]},
+ reverse:{name:'reverse',show:w=>`reverse("${w}")`,word:true,lines:['function reverse(word) {','  if (word === "") {                     // base case','    return "";','  }','  return reverse(word.slice(1)) + word[0];   // rest reversed + first letter','}','','console.log(reverse("WORD"));'],
+   base:w=>w==='',bv:()=>'',op:(w,r)=>r+w[0],opt:(w,r)=>`"${r}" + "${w[0]}" = "${r+w[0]}"`,chk:()=>'word === ""'}
+};
+const WORDS=['','a','hi','cat','code','hello','banana'];
+let cs={f:'factorial',steps:[],k:-1,timer:null};
+$('#csPick').innerHTML=Object.keys(CS).map(k=>`<button data-f="${k}"${k===cs.f?' class="sel"':''}>${k}</button>`).join('');
+function csBuild(){
+  const F=CS[cs.f];let n=Math.max(F.min||0,Math.min(6,parseInt($('#csN').value)||0));
+  const arg=F.word?WORDS[n]:F.tail?[n,1]:n;
+  const lines=F.lines.map(l=>l.replace('N',n).replace('WORD',arg));
+  $('#csCode').innerHTML=lines.map(l=>`<div>${esc(l)}</div>`).join('');
+  const callLine=lines.length-1,S=[],stack=[],out=[];
+  const snap=(line,msg,dir,extra)=>S.push({line,msg,dir,out:out.slice(),stack:stack.map(f=>({...f})),...extra});
+  function rec(x){
+    const fr={label:F.show(x),note:'just called',state:'top'};
+    stack.forEach(f=>{if(f.state==='top')f.state=''});stack.push(fr);
+    snap(0,`Call ${F.show(x)}. A new box goes on top of the stack.`,'down',{pushed:true});
+    if(F.void){
+      const isBase=x===0;
+      snap(1,`Is n === 0? ${x} === 0 is ${isBase?'true':'false'}${isBase?': base case!':', so keep going.'}`,'down');
+      if(isBase){out.push('Blast off!');fr.note='prints "Blast off!"';snap(2,'Base case: print "Blast off!" and stop calling.','down');
+        fr.note='finished';fr.state='ret';snap(3,`${F.show(x)} returns. Its box comes off the stack.`,'up');stack.pop();if(stack.length){stack[stack.length-1].state='top'}return;}
+      out.push(String(x));fr.note=`printed ${x}`;snap(5,`Print ${x}.`,'down');
+      fr.note=`waiting for countdown(${x-1})…`;fr.state='';snap(6,`Now call countdown(${x-1}) to do the rest. This box waits.`,'down');
+      rec(x-1);
+      fr.note='nothing left to do';fr.state='ret';snap(7,`Back in ${F.show(x)}: nothing left after the call, so it finishes and comes off the stack.`,'up');
+      stack.pop();if(stack.length)stack[stack.length-1].state='top';return;
+    }
+    const isBase=F.base(x);
+    snap(1,`Is ${F.chk(x)}? ${isBase?'Yes: this is the base case!':'No, so it is not the base case.'}`,'down');
+    if(isBase){const v=F.bv(x);fr.note=`returns ${JSON.stringify(v)}`;fr.state='ret';
+      snap(2,`Base case: ${F.show(x)} knows the answer straight away and returns ${JSON.stringify(v)}. No more calls! Now the answers travel back up.`,'up');
+      stack.pop();if(stack.length)stack[stack.length-1].state='top';return v;}
+    const sm=F.tail?F.smaller(x):F.word?x.slice(1):x-1;
+    fr.note=`waiting for ${F.show(sm)}…`;fr.state='';
+    snap(4,F.tail?`Work first: ${x[0]} * ${x[1]} = ${sm[1]} goes into acc. Then call ${F.show(sm)} as the very LAST step.`:`${F.show(x)} can't finish yet. It pauses and calls ${F.show(sm)} first.`,'down');
+    const r=rec(sm),v=F.tail?r:F.op(x,r);
+    fr.note=F.tail?`passes ${r} straight back`:`${F.opt(x,r)}`;fr.state='ret';
+    snap(4,F.tail?`Back in ${F.show(x)}: nothing left to do! It just passes ${r} straight back.`:`Back in ${F.show(x)}: ${F.show(sm)} gave back ${JSON.stringify(r)}, so ${F.opt(x,r)}. Return it.`,'up');
+    stack.pop();if(stack.length)stack[stack.length-1].state='top';return v;
+  }
+  const v=rec(arg);
+  if(!F.void){out.push(String(v));snap(callLine,`The first call is finished. console.log prints ${JSON.stringify(v)}.`,'up');}
+  else snap(callLine,'The stack is empty again. All done!','up');
+  cs.steps=S;cs.k=-1;csRender();
+}
+function csRender(){
+  const s=cs.steps[cs.k];
+  $$('#csCode div').forEach((d,i)=>d.classList.toggle('on',!!s&&i===s.line));
+  $('#csCode').classList.toggle('up',!!s&&s.dir==='up');
+  const ph=$('#csPhase');ph.className='phase'+(s?' '+s.dir:'');ph.textContent=!s?'Ready':s.dir==='down'?'⬇ Going down: calling':'⬆ Coming back up: returning';
+  $('#csMsg').textContent=s?s.msg:'Press Step to begin.';
+  $('#csOut').textContent=s?s.out.join('\n'):'';
+  const st=s?s.stack:[];
+  $('#csStack').innerHTML=st.length?st.map((f,i)=>`<div class="frame ${f.state}${s.pushed&&i===st.length-1?' new':''}"><b>${esc(f.label)}</b><span>${esc(f.note)}</span></div>`).join(''):`<div class="stackempty">${s?'Stack is empty':'No calls yet'}</div>`;
+  const end=cs.k>=cs.steps.length-1;$('#csStep').disabled=end;if(end)csStop();
+}
+function csStop(){clearInterval(cs.timer);cs.timer=null;$('#csPlay').textContent='Play';}
+$('#csStep').onclick=()=>{cs.k++;csRender();};
+$('#csPlay').onclick=()=>{if(cs.timer){csStop();return;}if(cs.k>=cs.steps.length-1)cs.k=-1;$('#csPlay').textContent='Pause';cs.timer=setInterval(()=>{cs.k++;csRender();},reduce?400:1100);};
+$('#csReset').onclick=()=>{csStop();cs.k=-1;csRender();};
+$('#csPick').onclick=e=>{const b=e.target.closest('button');if(!b)return;cs.f=b.dataset.f;$$('#csPick button').forEach(x=>x.classList.toggle('sel',x===b));
+  const F=CS[cs.f];const inp=$('#csN');inp.min=F.min||0;if(+inp.value<(F.min||0))inp.value=F.min;
+  $('#csNt').textContent=F.word?'letters = ':'n = ';csStop();csBuild();};
+$('#csN').onchange=()=>{csStop();csBuild();};
+csBuild();
+
+/* ---------- fibonacci tree ---------- */
+let fb={ev:[],k:-1,timer:null};
+function fbBuild(){
+  const n=Math.max(1,Math.min(6,parseInt($('#fbN').value)||1));$('#fbN').value=n;
+  let id=0;const ev=[],seen={};
+  function node(m){const me=id++;ev.push({t:'call',id:me,m});
+    let html='',v;
+    if(m<=1){v=m;html=`<div class="tn"><div class="tb" data-id="${me}">fib(${m})</div></div>`;}
+    else{const a=node(m-1),b=node(m-2);v=a.v+b.v;html=`<div class="tn"><div class="tb" data-id="${me}">fib(${m})</div><div class="kids">${a.html}${b.html}</div></div>`;}
+    const dup=!!seen[m];seen[m]=(seen[m]||0)+1;
+    ev.push({t:'ret',id:me,m,v,dup});return {html,v};}
+  const r=node(n);
+  $('#fbTree').innerHTML=`<div style="display:flex;justify-content:center;min-width:max-content;padding:0 8px">${r.html}</div>`;
+  fb.ev=ev;fb.k=-1;fb.n=n;fb.seen=seen;fbRender();
+}
+function fbRender(){
+  const shown=fb.ev.slice(0,fb.k+1);let calls=0;
+  $$('#fbTree .tb').forEach(b=>{b.className='tb';const t=b.textContent.replace(/ =.*/,'');b.textContent=t;});
+  for(const e of shown){const b=$(`#fbTree .tb[data-id="${e.id}"]`);
+    if(e.t==='call'){calls++;b.classList.add('on');}
+    else{b.classList.remove('on');b.classList.add('done');if(e.dup)b.classList.add('dup');b.innerHTML=`fib(${e.m}) <em>= ${e.v}</em>`;}}
+  $('#fbCalls').textContent=calls;
+  const last=shown[shown.length-1],end=fb.k>=fb.ev.length-1;
+  $('#fbAns').textContent=end?fb.ev[fb.ev.length-1].v:'?';
+  if(!last)$('#fbMsg').textContent='Press Step or Play to grow the call tree.';
+  else if(end){const reps=Object.entries(fb.seen).filter(([m,c])=>c>1&&m>1).map(([m,c])=>`fib(${m}) ${c} times`);
+    $('#fbMsg').textContent=`fib(${fb.n}) = ${last.v}, using ${calls} calls.${reps.length?' Repeated work: '+reps.join(', ')+'.':''}`;}
+  else if(last.t==='call')$('#fbMsg').textContent=last.m<=1?`Call fib(${last.m}): base case, the answer is ${last.m}.`:`Call fib(${last.m}). It needs fib(${last.m-1}) and fib(${last.m-2}), starting with fib(${last.m-1}).`;
+  else $('#fbMsg').textContent=`fib(${last.m}) is finished: it returns ${last.v}.`;
+  $('#fbStep').disabled=end;if(end)fbStop();
+}
+function fbStop(){clearInterval(fb.timer);fb.timer=null;$('#fbPlay').textContent='Play';}
+$('#fbStep').onclick=()=>{fb.k++;fbRender();};
+$('#fbPlay').onclick=()=>{if(fb.timer){fbStop();return;}if(fb.k>=fb.ev.length-1)fb.k=-1;$('#fbPlay').textContent='Pause';fb.timer=setInterval(()=>{fb.k++;fbRender();},reduce?200:550);};
+$('#fbReset').onclick=()=>{fbStop();fb.k=-1;fbRender();};
+$('#fbN').onchange=()=>{fbStop();fbBuild();};
+fbBuild();
+
+
+/* ---------- tail or not game ---------- */
+const TG=[
+ ['return n * f(n - 1);',0,'After f(n - 1) comes back, it still has to multiply by n.'],
+ ['return f(n - 1, acc * n);',1,'The multiplying happens before the call. The call is the last step.'],
+ ['f(n - 1);\nconsole.log(n);',0,'console.log runs after the call comes back.'],
+ ['console.log(n);\nf(n - 1);',1,'The printing is done first. Nothing runs after the call.'],
+ ['return 1 + f(n - 1);',0,'It has to add 1 after the call comes back.'],
+ ['return f(n - 1) + f(n - 2);',0,'Two calls, then an addition. Work is left after the calls.'],
+ ['return f(word.slice(1), word[0] + acc);',1,'The new acc is built first, then the call is the last step.']
+];
+let tgDone={},tgScore=0;
+$('#tgame').innerHTML=TG.map(([c],i)=>`<div class="item" data-i="${i}"><pre>${esc(c)}</pre><div class="row"><button class="sm" data-a="1">Tail</button><button class="sm ghost" data-a="0">Non-tail</button></div><div class="fb" id="tgf${i}"></div></div>`).join('');
+const tgPaint=()=>$('#tscore').textContent=`Score: ${tgScore} of ${TG.length}`+(Object.keys(tgDone).length===TG.length?(tgScore===TG.length?'. Perfect!':'. Read the explanations, then try the quiz.'):'');
+$('#tgame').onclick=e=>{const b=e.target.closest('button');if(!b)return;const it=b.closest('.item'),i=+it.dataset.i;if(tgDone[i]!==undefined)return;
+  const right=+b.dataset.a===TG[i][1];tgDone[i]=right;if(right)tgScore++;it.classList.add(right?'right':'wrong');
+  $$('button',it).forEach(x=>x.disabled=true);
+  $('#tgf'+i).innerHTML=`<span class="${right?'ok':'no'}">${right?'Yes!':'Not quite:'}</span> It's <b>${TG[i][1]?'tail':'non-tail'}</b>. ${esc(TG[i][2])}`;
+  tgPaint();if(Object.keys(tgDone).length===TG.length&&tgScore===TG.length)confetti(60);};
+tgPaint();
+
+/* ---------- stack overflow demo ---------- */
+let ovT=null;
+$('#ovfGo').onclick=()=>{
+  clearInterval(ovT);const box=$('#ovf');box.classList.remove('boom');box.innerHTML='';$('#ovfMsg').textContent='';
+  let n=3;$('#ovfGo').disabled=true;
+  ovT=setInterval(()=>{const i=document.createElement('i');i.textContent=`countdown(${n})`;box.append(i);n--;
+    if(box.childElementCount>=24){clearInterval(ovT);box.classList.add('boom');$('#ovfMsg').textContent='RangeError: Maximum call stack size exceeded!';$('#ovfGo').disabled=false;$('#ovfGo').textContent='Try again ↺';}},reduce?20:110);
+};
+
+/* ---------- challenges ---------- */
+const CH=[
+ {t:'Sum of 1 to n',fn:'sumTo',d:'sumTo(n) should return 1 + 2 + … + n. sumTo(0) is 0.',start:`function sumTo(n) {
+  if (n === 0) {
+    return 0;   // base case
+  }
+  // your recursive case here
+}`,sol:`function sumTo(n) {
+  if (n === 0) {
+    return 0;
+  }
+  return n + sumTo(n - 1);
+}`,tests:[['sumTo(0)',0],['sumTo(3)',6],['sumTo(10)',55]],hint:'Add n to sumTo(n - 1).'},
+ {t:'Power',fn:'power',d:'power(base, exp) should return base multiplied by itself exp times.',start:`function power(base, exp) {
+  // base case: when exp is 0 the answer is 1
+
+  // recursive case
+}`,sol:`function power(base, exp) {
+  if (exp === 0) {
+    return 1;
+  }
+  return base * power(base, exp - 1);
+}`,tests:[['power(2, 0)',1],['power(2, 5)',32],['power(3, 3)',27]],hint:'base * power(base, exp - 1)'},
+ {t:'Count down to a list',fn:'countList',d:'countList(n) should return a list counting down from n to 1. countList(0) is [].',start:`function countList(n) {
+  if (n === 0) {
+    return [];
+  }
+  // put n in front of the smaller list
+}`,sol:`function countList(n) {
+  if (n === 0) {
+    return [];
+  }
+  return [n].concat(countList(n - 1));
+}`,tests:[['countList(0)',[]],['countList(3)',[3,2,1]],['countList(5)',[5,4,3,2,1]]],hint:'[n].concat(countList(n - 1)) joins two lists.'},
+ {t:'Reverse a word',fn:'reverse',d:'reverse(word) should return the word backwards. reverse("") is "".',start:`function reverse(word) {
+  if (word === "") {
+    return "";
+  }
+  // reverse the rest, then add the first letter
+}`,sol:`function reverse(word) {
+  if (word === "") {
+    return "";
+  }
+  return reverse(word.slice(1)) + word[0];
+}`,tests:[['reverse("")',''],['reverse("abc")','cba'],['reverse("hello")','olleh']],hint:'word.slice(1) is everything except the first letter. word[0] is the first letter.'},
+ {t:'Sum of digits',fn:'sumDigits',d:'sumDigits(n) should add up the digits of n. sumDigits(345) is 3 + 4 + 5 = 12.',start:`function sumDigits(n) {
+  // base case: a number below 10 is just one digit
+
+  // n % 10 is the last digit
+  // Math.floor(n / 10) is the number without its last digit
+}`,sol:`function sumDigits(n) {
+  if (n < 10) {
+    return n;
+  }
+  return n % 10 + sumDigits(Math.floor(n / 10));
+}`,tests:[['sumDigits(7)',7],['sumDigits(345)',12],['sumDigits(9999)',36]],hint:'Last digit + sumDigits(the rest).'},
+ {t:'Count a letter',fn:'countA',d:'countA(word) should return how many times "a" appears in the word.',start:`function countA(word) {
+  if (word === "") {
+    return 0;
+  }
+  // is the first letter an "a"? Then add 1 to the count of the rest
+}`,sol:`function countA(word) {
+  if (word === "") {
+    return 0;
+  }
+  let first = word[0] === "a" ? 1 : 0;
+  return first + countA(word.slice(1));
+}`,tests:[['countA("")',0],['countA("banana")',3],['countA("sky")',0]],hint:'Check word[0], then call countA(word.slice(1)).'}
+];
+const solved=new Set();
+$('#chList').innerHTML=CH.map((c,i)=>`<div class="card"><h3 style="margin-top:0">${i+1}. ${esc(c.t)}</h3><p>${esc(c.d)}</p>
+ <div class="two"><div><div class="glab">Your code</div><div class="code ch" data-i="${i}"><textarea spellcheck="false">${esc(c.start)}</textarea></div></div>
+ <div><div class="glab">Jay's tests</div><ul class="tests" id="cht${i}">${c.tests.map(([e,w])=>`<li>⬜ ${esc(e)} should be ${esc(JSON.stringify(w))}</li>`).join('')}</ul><div class="ch-status" id="chs${i}" aria-live="polite"></div>
+ <details><summary>Hint</summary><p>${esc(c.hint)}</p></details>
+ <details><summary>Show a solution</summary><div class="code sol"><textarea spellcheck="false">${esc(c.sol)}</textarea></div></details></div></div></div>`).join('');
+function chScore(){$('#chScore').textContent=`Challenges solved: ${solved.size} of ${CH.length}`;}
+for(const box of $$('#chList .code.ch')){
+  const i=+box.dataset.i,c=CH[i];
+  wire(box,(res,code)=>{
+    const st=$('#chs'+i),list=$('#cht'+i);
+    if(!res.res){st.innerHTML='<span class="no">✖ Your code has an error. Read the red message.</span>';return;}
+    let pass=0;
+    list.innerHTML=c.tests.map(([e,w],k)=>{const r=res.res[k],want=JSON.stringify(w),ok=r&&r.s===want;if(ok)pass++;
+      const got=!r?'?':r.e?friendly(r.e).split('\n')[0]:r.s;return `<li>${ok?'✅':'❌'} ${esc(e)} → ${esc(got)}${ok?'':` (should be ${esc(want)})`}</li>`}).join('');
+    const calls=(code.match(new RegExp('\\b'+c.fn+'\\s*\\(','g'))||[]).length,loops=/\b(for|while)\s*\(/.test(code);
+    if(pass<c.tests.length)st.innerHTML=`<span class="no">${pass} of ${c.tests.length} tests pass.</span> Keep going!`;
+    else if(calls<2||loops)st.innerHTML=`<span class="no">Right answers, but ${loops?'no loops allowed':'your function must call itself'}!</span> Use recursion.`;
+    else{st.innerHTML='<span class="ok">✔ All tests pass, using recursion. Challenge solved!</span>';if(!solved.has(i)){solved.add(i);confetti(solved.size===CH.length?160:40);}}
+    chScore();
+  },c.tests.map(t=>t[0]));
+}
+$$('#chList .code.sol').forEach(b=>wire(b));
+chScore();
+$$('.code').filter(b=>$('textarea',b)).forEach(b=>wire(b));
+
+/* ---------- quiz ---------- */
+const QZ=[
+ ['What are the two parts every recursive function needs?','',['A loop and a counter','A base case and a recursive case','Two functions','A return and a console.log'],1,'The base case says when to stop. The recursive case calls the function again with a smaller input.'],
+ ['What happens if there is no base case?','',['It returns 0','It runs once','It keeps calling itself until a stack overflow error','JavaScript adds one for you'],2,'The calls never stop, the call stack fills up, and you get "Maximum call stack size exceeded".'],
+ ['What does factorial(3) return?','function factorial(n) {\n  if (n === 1) return 1;\n  return n * factorial(n - 1);\n}',['3','6','9','1'],1,'3 * factorial(2) = 3 * 2 * factorial(1) = 3 * 2 * 1 = 6.'],
+ ['What does this print?','function f(n) {\n  if (n === 0) return;\n  console.log(n);\n  f(n - 1);\n}\nf(3);',['1 2 3','3 2 1','3','0 1 2 3'],1,'It prints n before the call, so on the way down: 3, 2, 1.'],
+ ['And this one? (the print is AFTER the call)','function f(n) {\n  if (n === 0) return;\n  f(n - 1);\n  console.log(n);\n}\nf(3);',['1 2 3','3 2 1','3','Nothing'],0,'Each call waits for the smaller one to finish first, so the printing happens on the way back up: 1, 2, 3.'],
+ ['Which box is on top of the call stack?','',['The first call','The newest call, still running','The base case, always','The biggest number'],1,'New calls go on top. The top box is the one running right now.'],
+ ['What does sum(4) return?','function sum(n) {\n  if (n === 0) return 0;\n  return n + sum(n - 1);\n}',['4','10','24','0'],1,'4 + 3 + 2 + 1 + 0 = 10.'],
+ ['Which one is TAIL recursion?','',['return n * f(n - 1);','return f(n - 1) + 1;','return f(n - 1, acc * n);','f(n - 1); console.log(n);'],2,'In tail recursion the call is the very last step. The others still have work to do after the call comes back.'],
+ ['In tail recursion, what does the base case usually return?','function sumTail(n, acc) {\n  if (n === 0) return ???;\n  return sumTail(n - 1, acc + n);\n}',['0','n','acc','sumTail(n)'],2,'acc carries the answer so far, so when we reach the base case the answer is already finished.'],
+ ['How many calls does fib(4) make in total (counting fib(4) itself)?','function fib(n) {\n  if (n <= 1) return n;\n  return fib(n - 1) + fib(n - 2);\n}',['4','5','9','16'],2,'fib(4) calls fib(3) and fib(2), and they keep splitting: 9 calls in total. Try it in the Fibonacci tree!']
+];
+let qi=0,qs=0;
+function qRender(){
+  const box=$('#qz');
+  if(qi>=QZ.length){box.innerHTML=`<h3 style="margin-top:0">You scored ${qs} / ${QZ.length}</h3><p>${qs===QZ.length?'Perfect! You are a recursion legend.':qs>=8?'Great job! Review the ones you missed.':'Good start. Play with the call stack stepper and try again.'}</p><button id="qagain">Play again</button>`;$('#qagain').onclick=()=>{qi=0;qs=0;qRender();};if(qs===QZ.length)confetti(160);return;}
+  const [q,code,opts]=QZ[qi];
+  box.innerHTML=`<p class="why" style="margin-top:0">Question ${qi+1} of ${QZ.length} · Score ${qs}</p><h3 style="margin-top:0">${esc(q)}</h3>${code?`<pre>${esc(code)}</pre>`:''}<div class="opts">${opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div><p class="why" id="qexp"></p>`;
+}
+$('#qz').addEventListener('click',e=>{
+  const b=e.target.closest('.opts button');if(!b||b.disabled)return;
+  const ans=QZ[qi][3],exp=QZ[qi][4],pick=+b.dataset.i;
+  $$('#qz .opts button').forEach((x,i)=>{x.disabled=true;if(i===ans)x.classList.add('right');else if(i===pick)x.classList.add('wrong');});
+  if(pick===ans)qs++;
+  $('#qexp').textContent=(pick===ans?'Correct! ':'Not quite. ')+exp;
+  const n=document.createElement('button');n.textContent=qi===QZ.length-1?'See my score':'Next question';n.style.marginTop='10px';n.onclick=()=>{qi++;qRender();};$('#qz').append(n);
+});
+qRender();
+}
+</script>
+</body>
+</html>
