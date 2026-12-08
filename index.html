@@ -89,6 +89,20 @@ header h1 {
     word-break: break-word;
 }
 
+#refresh {
+    padding: 8px 14px;
+    margin-bottom: 15px;
+    border: 1px solid #172554;
+    border-radius: 8px;
+    background: white;
+    color: #172554;
+    cursor: pointer;
+}
+
+#refresh:hover {
+    background: #dbeafe;
+}
+
 #status {
     color: #64748b;
     margin: 15px 0;
@@ -113,6 +127,7 @@ footer {
 
     <h2>Explore Learning Materials</h2>
     <p id="status">Loading HTML pages...</p>
+    <button id="refresh" type="button">Refresh list</button>
 
     <input
         type="text"
@@ -139,37 +154,100 @@ const apiURL =
 
 let allPages = [];
 
-async function loadPages() {
+// Save the page list in the browser so refreshing doesn't ask GitHub again.
+// GitHub allows only 60 requests per hour per internet connection (a whole
+// college lab shares one), so asking every time quickly gets blocked.
+const CACHE_KEY = "miraiNotesPages";
+const CACHE_MINUTES = 10;   // renamed or new pages show up within 10 minutes
+
+function readCache() {
+    try {
+        return JSON.parse(localStorage.getItem(CACHE_KEY));
+    } catch (e) {
+        return null;
+    }
+}
+
+function saveCache(pages) {
+    try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), pages: pages }));
+    } catch (e) { /* storage blocked: just skip caching */ }
+}
+
+function showPages(pages, message) {
+    allPages = pages;
+    document.getElementById("status").textContent = message;
+    const keyword = document.getElementById("search").value.toLowerCase();
+    displayPages(keyword
+        ? allPages.filter(file => file.path.toLowerCase().includes(keyword))
+        : allPages);
+}
+
+async function loadPages(forceRefresh) {
 
     const status = document.getElementById("status");
+    const cache = readCache();
+
+    // 1. Fresh copy saved recently? Use it, no request needed.
+    if (!forceRefresh && cache && Date.now() - cache.time < CACHE_MINUTES * 60 * 1000) {
+        showPages(cache.pages, `${cache.pages.length} HTML pages available`);
+        return;
+    }
+
+    status.textContent = "Loading HTML pages...";
 
     try {
 
-        const response = await fetch(apiURL);
+        const response = await fetch(apiURL, { cache: "no-store" });
 
         if (!response.ok) {
-            throw new Error("Unable to load repository");
+            // Explain the real reason instead of blaming the internet
+            const remaining = response.headers.get("x-ratelimit-remaining");
+            const reset = response.headers.get("x-ratelimit-reset");
+
+            if ((response.status === 403 || response.status === 429) && remaining === "0") {
+                const at = reset
+                    ? new Date(reset * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                    : "in a while";
+                throw new Error(`GitHub's hourly limit is used up on this network. It resets at ${at}.`);
+            }
+            if (response.status === 404) {
+                throw new Error("Repository or branch not found. Check username, repository and branch.");
+            }
+            if (response.status === 403 || response.status === 429) {
+                throw new Error("GitHub refused the request, usually because the 60-requests-per-hour limit for this network is used up. Try again later.");
+            }
+            throw new Error(`GitHub answered with error ${response.status}.`);
         }
 
         const data = await response.json();
 
-        allPages = data.tree.filter(file =>
-            file.type === "blob" &&
-            file.path.toLowerCase().endsWith(".html") &&
-            file.path.toLowerCase() !== "index.html"
-        );
+        const pages = data.tree
+            .filter(file =>
+                file.type === "blob" &&
+                file.path.toLowerCase().endsWith(".html") &&
+                file.path.toLowerCase() !== "index.html"
+            )
+            .map(file => ({ path: file.path }));   // keep only what we need
 
-        status.textContent =
-            `${allPages.length} HTML pages available`;
-
-        displayPages(allPages);
+        saveCache(pages);
+        showPages(pages, `${pages.length} HTML pages available`);
 
     } catch (error) {
 
-        status.textContent =
-            "Unable to load pages. Please check your internet connection.";
-
         console.error(error);
+
+        const reason = error instanceof TypeError
+            ? "Could not reach GitHub (network or browser blocked the request)."
+            : error.message;
+
+        // 2. GitHub refused, but we have an older saved list: show that instead
+        if (cache && cache.pages && cache.pages.length) {
+            showPages(cache.pages,
+                `${cache.pages.length} HTML pages (saved list; it may miss renamed pages). ${reason}`);
+        } else {
+            status.textContent = "Unable to load pages. " + reason;
+        }
     }
 }
 
@@ -258,7 +336,11 @@ document.getElementById("search").addEventListener(
     }
 );
 
-loadPages();
+document.getElementById("refresh").addEventListener("click", function () {
+    loadPages(true);   // ask GitHub again, e.g. after renaming pages
+});
+
+loadPages(false);
 
 </script>
 
