@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JS Arrays Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>/*
+VOICE: friendly study companion for students; playful but tidy, like a good game manual.
+IDEA: an arcade level-select notebook — each topic is a level you clear, with a live lab at the top.
+PICTURE: a working lab (leaderboard boxes / character tiles / object inspector) that fills the first screen.
+COLOUR and TYPE: JavaScript yellow field, warm ink, coral for the point that matters, green for wins; Space Grotesk + Figtree + JetBrains Mono.
+LAYOUT: sticky top bar with XP, yellow hero lab band, then one calm reading column of levels with try-it panels.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14130e);--ink:light-dark(#17150c,#f4f1e0);--muted:light-dark(#5d584a,#b9b39e);
+--card:light-dark(#f7f5ec,#1f1d15);--line:light-dark(#e4e0cf,#38352a);
+--y:#f7df1e;--yink:#17150c;--hot:#e2412f;--ok:#1d9a52;--okbg:light-dark(#e3f6ea,#173322);--badbg:light-dark(#fde7e4,#3a1b16);
+--code:#1b1a13;--codeink:#f2eedb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,34px);margin-top:.2em}h3{font-size:21px;margin-top:1.4em}
+p{margin:.6em 0}a{color:inherit;text-decoration-color:var(--hot);text-underline-offset:3px}
+code{font:0.88em "JetBrains Mono",ui-monospace,monospace;background:var(--card);border:1px solid var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+html{scroll-padding-top:120px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.topin{max-width:1240px;margin:auto;display:flex;align-items:center;gap:16px;padding:10px max(3vw,14px);flex-wrap:wrap}
+.brand{font:700 18px "Space Grotesk",sans-serif;display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo{width:34px;height:34px;background:var(--y);color:var(--yink);display:grid;place-items:center;border-radius:8px;font:800 15px "JetBrains Mono",monospace}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days a{font-size:14px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);text-decoration:none}
+.days a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.xp{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;white-space:nowrap}
+.xpbar{width:120px;height:10px;border-radius:99px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--hot);width:0;transition:width .5s}
+.lvl{font-weight:700;background:var(--y);color:var(--yink);padding:2px 9px;border-radius:99px}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:0 max(3vw,14px) 10px;max-width:1240px;margin:auto;scrollbar-width:thin}
+.nav a{flex:none;font-size:14px;text-decoration:none;padding:5px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.nav a.done{background:var(--okbg);border-color:var(--ok)}
+.nav a.done::before{content:"✓ ";color:var(--ok);font-weight:700}
+
+/* hero */
+.hero{background:var(--y);color:var(--yink);padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.heroin{max-width:1240px;margin:auto}
+.hero p.lead{font-size:18px;max-width:62ch;margin:0 0 18px}
+.agenda{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+.agenda li{background:rgba(23,21,12,.08);padding:4px 12px;border-radius:99px;font-size:14px;font-weight:600}
+.lab{background:#fffef6;color:#17150c;border-radius:18px;padding:clamp(14px,2.4vw,26px);box-shadow:0 2px 0 #17150c,0 18px 40px -20px rgba(23,21,12,.5);border:2px solid #17150c}
+.lab h2{font-size:22px;margin:0}
+.labhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.labhead small{color:#5d584a}
+
+/* body */
+main{max-width:860px;margin:auto;padding:10px max(4vw,16px) 80px}
+.sec{padding:44px 0 20px;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--hot);margin-bottom:6px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:16px 0}
+.note.key{border-color:var(--y);background:light-dark(#fffbe0,#26230f)}
+.note.warn{border-color:var(--hot);background:var(--badbg)}
+ul.clean{padding-left:1.2em}ul.clean li{margin:.3em 0}
+.play{border:2px solid var(--ink);border-radius:16px;padding:18px;margin:22px 0;background:var(--bg);box-shadow:4px 4px 0 var(--y)}
+.play>.ph{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.play>.ph b{font-family:"Space Grotesk",sans-serif;font-size:18px}
+.chip{font-size:12px;font-weight:700;background:var(--y);color:var(--yink);padding:2px 9px;border-radius:99px}
+.done-btn{margin-top:18px}
+
+/* buttons & inputs */
+.btn{font:600 15px Figtree,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;transition:transform .1s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.sm{min-height:34px;padding:3px 11px;font-size:13px;border-width:1px}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,pre[contenteditable]:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.lab .btn{background:#fff;color:#17150c;border-color:#17150c}.lab .btn.pri{background:#17150c;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text],input[type=number],textarea,select{font:16px Figtree,sans-serif;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+textarea{width:100%;resize:vertical;font-family:"JetBrains Mono",monospace;font-size:15px}
+.lab input,.lab textarea,.lab select{background:#fff;color:#17150c;border-color:#d8d3bb}
+input[type=range]{accent-color:var(--hot);width:100%}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+
+/* code widget */
+.code{margin:16px 0;border-radius:12px;overflow:hidden;background:var(--code);color:var(--codeink);border:1px solid #000}
+.code .bar{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#25231a;font-size:12px;color:#bdb69c}
+.code .bar span{margin-right:auto;font-family:"JetBrains Mono",monospace}
+.code .bar .btn{background:#2f2c21;color:#f2eedb;border-color:#4a4636}
+.code .bar .go{background:var(--y);color:#17150c;border-color:var(--y)}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto;font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;tab-size:2;outline:none}
+.code pre[contenteditable]{cursor:text}
+.code .out{border-top:1px dashed #4a4636;padding:10px 16px;font:13.5px/1.55 "JetBrains Mono",monospace;white-space:pre-wrap;color:#9ff0b9;background:#11100b}
+.code .out::before{content:"Console output";display:block;color:#7c775f;font-size:11px;margin-bottom:4px}
+.code .out.err{color:#ff9b8c}
+.tk-c{color:#8b8670;font-style:italic}.tk-s{color:#b8e986}.tk-k{color:#ff8f70}.tk-n{color:#f7df1e}.tk-p{color:#8fd3ff}
+
+/* quiz */
+.quiz{border:2px solid var(--ink);border-radius:16px;padding:18px;background:var(--card)}
+.qhead{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);font-weight:600}
+.qq{font-size:19px;font-weight:600;margin:10px 0}
+.qcode{background:var(--code);color:var(--codeink);padding:12px 14px;border-radius:10px;font:14px/1.55 "JetBrains Mono",monospace;overflow-x:auto;margin:8px 0}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.opt{font:15px "JetBrains Mono",monospace;text-align:left;min-height:48px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--ink)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--hot);background:var(--badbg)}
+.why{font-size:15px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.qdone{text-align:center;padding:10px}.qdone .big{font:700 52px "Space Grotesk",sans-serif;display:block}
+.fb{font-weight:700;min-height:1.5em}.fb.ok{color:var(--ok)}.fb.no{color:var(--hot)}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;z-index:50;transition:transform .35s;white-space:nowrap}
+#toast.show{transform:translate(-50%,0)}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.badge{font-size:13px;padding:4px 10px;border-radius:99px;border:1px dashed var(--line);color:var(--muted)}
+.badge.on{border-style:solid;border-color:var(--ok);color:var(--ink);background:var(--okbg)}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:30px 16px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.pop{animation:pop .35s ease}.shake{animation:shake .3s}
+@media(max-width:600px){.xp{margin-left:0;width:100%}.xpbar{flex:1}body{font-size:16px}}
+/* shared widgets */
+.lb{display:flex;flex-wrap:wrap;gap:8px;min-height:92px;align-items:flex-start}
+.box{position:relative;background:#fff;color:#17150c;border:2px solid #17150c;border-radius:10px;padding:16px 10px 8px;min-width:88px;text-align:center;transition:opacity .3s,transform .3s}
+.box .i{position:absolute;top:-10px;left:8px;background:#17150c;color:#f7df1e;font:700 11px "JetBrains Mono",monospace;padding:1px 7px;border-radius:99px}
+.box b{display:block;font-size:15px}.box span{font:13px "JetBrains Mono",monospace;color:#5d584a}
+.box.new{background:#fff3a6}.box.hit{background:#d9f5e3;border-color:#1d9a52}.box.dim{opacity:.35}.box.sel{background:#ffe1dc;border-color:#e2412f}
+.lb.small .box{min-width:72px;padding:14px 8px 6px}.lb.small .box b{font-size:14px}
+button.box{cursor:pointer;font:inherit}
+.stmt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin:14px 0}
+.stmt>div,.results>div{background:#f4f1e2;border-radius:10px;padding:8px 12px;color:#17150c}
+.results>div{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.stmt code{background:none;border:0;padding:0;font-size:14px;white-space:pre-wrap}
+.lbl{display:block;font-size:12px;font-weight:700;color:#7a745d}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;margin-top:12px}
+.ctl{margin-top:8px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:10px}
+pre.mini{background:var(--code);color:var(--codeink);border-radius:10px;padding:10px 12px;font:13px/1.55 "JetBrains Mono",monospace;min-height:60px;max-height:260px;overflow:auto;white-space:pre-wrap;margin:6px 0}
+.arrpic{display:flex;flex-wrap:wrap;gap:0;margin:18px 0;align-items:stretch}
+.arrpic>div{border:2px solid var(--ink);margin-left:-2px;padding:14px 12px 22px;position:relative;background:var(--card);font:14px "JetBrains Mono",monospace}
+.arrpic>div i{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;color:var(--hot);font-weight:700}
+.arrpic>span{flex-basis:100%;font-size:15px;color:var(--muted);margin-top:8px}
+.board{border-radius:14px;overflow:hidden;border:2px solid var(--ink);margin:14px 0}
+.board div{display:grid;grid-template-columns:44px 1fr auto;gap:10px;padding:9px 14px;border-top:1px solid var(--line);align-items:center}
+.board div:first-child{border-top:0;background:var(--ink);color:var(--bg);font-weight:700}
+.board .r{font:700 15px "JetBrains Mono",monospace;color:var(--hot)}.board div:first-child .r{color:var(--y)}
+.dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px}.dots i{width:14px;height:14px;border-radius:4px;background:var(--y);border:1px solid var(--ink)}
+.pill{font:14px "JetBrains Mono",monospace;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.pill.sel{border-color:var(--hot)}.pill.ok{border-color:var(--ok);background:var(--okbg);cursor:default}
+/* strings */
+.tiles{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0}
+.t{display:flex;flex-direction:column;align-items:center;min-width:30px;border:2px solid #17150c;border-radius:7px;background:#fff;color:#17150c;transition:background .2s}
+.t b{font:700 17px "JetBrains Mono",monospace;padding:4px 6px 0}.t i{font:normal 11px "JetBrains Mono",monospace;color:#7a745d;padding-bottom:2px}
+.t.hit{background:#f7df1e}.t.sel{background:#ffe1dc;border-color:#e2412f}
+.phone{max-width:380px;background:#17150c;border-radius:22px;padding:16px 12px;margin:12px 0}
+.notif{display:flex;gap:12px;background:#fff;color:#17150c;border-radius:14px;padding:12px;align-items:center}
+.notif p{margin:0;font-size:15px}.av{width:40px;height:40px;flex:none;border-radius:50%;background:#e2412f;color:#fff;display:grid;place-items:center;font-weight:700}
+.amz{display:flex;align-items:center;gap:18px;background:#131921;color:#fff;border-radius:10px;padding:12px 16px;margin:12px 0}
+.amz small{display:block;font-weight:700;font-size:14px}.amzlogo{font:700 22px "Space Grotesk",sans-serif;color:#ff9900}
+.doc{background:#fff;color:#17150c;border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-top:10px;box-shadow:0 6px 20px -12px rgba(0,0,0,.4);line-height:1.8}
+mark{background:#f7df1e;padding:0 2px}del{background:#ffe1dc;color:#a32314}ins{background:#d9f5e3;text-decoration:none;color:#0d5a2e}
+.post{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.board.cmp div{grid-template-columns:1.2fr 1.4fr 1fr}
+/* objects */
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px;min-height:60px}
+.kvp{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;background:#fff;color:#17150c;border:2px solid #17150c;border-radius:10px;padding:8px 12px;font:14px "JetBrains Mono",monospace}
+.kvp .k{font-weight:700;color:#b02a1b}.kvp .k::after{content:":";color:#17150c}.kvp .v{overflow-wrap:anywhere}
+.kvp .t{margin-left:auto;font:11px Figtree,sans-serif;background:#f4f1e2;padding:1px 7px;border-radius:99px;color:#5d584a}
+.kvp.hit{background:#d9f5e3;border-color:#1d9a52}.kvp.sel{background:#fff3a6}
+.kvq{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:10px;padding:6px 8px}
+.kvq.ok{border-color:var(--ok);background:var(--okbg)}.kvq.ok button{display:none}
+.pcard{background:#fff;color:#17150c;border:1px solid #d8d3bb;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px;box-shadow:0 8px 24px -14px rgba(0,0,0,.45)}
+.pcard ul{margin:6px 0 0;padding-left:18px;font-size:14px}.pcard .price{font:700 24px "Space Grotesk",sans-serif}
+.pcard .stars{color:#e2a400}.pcard .stars small{color:#5d584a}.pcard .in{color:#1d9a52;font-weight:700}.pcard .out{color:#e2412f;font-weight:700}
+.phonepic{width:70px;height:120px;border-radius:14px;background:linear-gradient(160deg,#3d4a8a,#151a33);border:4px solid #17150c;margin:0 auto 8px;position:relative}
+.phonepic i{position:absolute;top:8px;left:50%;width:18px;height:4px;border-radius:4px;background:#555;transform:translateX(-50%)}
+.pcard.rest{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin-top:10px}
+.pcard.rest .lbl{color:#7a745d}
+@media(max-width:600px){.days{display:none}.topin{gap:8px}.xp{width:auto;margin-left:auto}.xpbar{width:70px;flex:none}#resetXP{display:none}html{scroll-padding-top:100px}}
+
+/* playground */
+.pggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;align-items:start;margin-top:8px}
+#pgBtns{display:flex;flex-wrap:wrap;gap:6px}#pgBtns .lbl{flex-basis:100%;color:var(--muted)}
+#pgBtns .btn{font-family:"JetBrains Mono",monospace}#pgBtns .btn.on{background:var(--y);color:var(--yink);border-color:var(--ink)}
+.opcard{border:2px solid var(--ink);border-radius:14px;padding:14px 16px;background:var(--card);position:sticky;top:130px}
+.opcard .lbl{margin-top:10px;color:var(--muted)}.opcard .lbl:first-child{margin-top:0}
+.pgba{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.pgba code{display:block;margin-top:2px}
+.opcard .chg{color:var(--hot)}.opcard .same{color:var(--ok)}
+/* memory map + anatomy */
+.mem{display:flex;flex-wrap:wrap;gap:0;margin:8px 0}
+.mcell{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:76px;padding:6px 8px;border:2px solid var(--ink);margin:0 -2px -2px 0;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.mcell small{font:11px "JetBrains Mono",monospace;color:var(--muted)}.mcell b{font:700 18px "JetBrains Mono",monospace}.mcell span{font:11px "JetBrains Mono",monospace;color:var(--hot)}
+.mcell.hit{background:var(--y);color:var(--yink)}.mcell.hit small{color:#5d584a}
+.mcell.free{cursor:default;background:repeating-linear-gradient(45deg,var(--card),var(--card) 6px,var(--bg) 6px,var(--bg) 12px)}.mcell.free span{color:var(--muted)}
+.anat{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.anat div{display:flex;flex-direction:column;gap:4px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.anat code{font-size:16px;font-weight:700}.anat span{font-size:13px;color:var(--muted)}
+.lab .lbl{color:#7a745d}
+</style></head>
+<body data-page="arrays">
+<header class="top"><div class="topin"><span class="brand"><span class="logo">JS</span>Day 3 · Arrays</span>
+<div class="days" title="Course days"><a href="https://claude.ai/artifact/7kGFKjaP22eZUcohsowoGK" aria-current=page>Day 3 · Arrays</a><a href="https://claude.ai/artifact/416AuWmUYk2wADgCw8ah9d">Day 4 · Strings</a><a href="https://claude.ai/artifact/RcBGpMXhqAiZh27MVXky6u">Day 5 · Objects</a></div>
+<div class="xp"><span class="lvl" id="lvl">Lv 1</span><span class="xpbar"><i id="xpFill"></i></span><span><b id="xpNum">0</b> XP</span><button class="btn sm" id="resetXP">Reset</button></div></div>
+<nav class="nav" id="nav" aria-label="Levels"></nav></header>
+<section class="hero"><div class="heroin">
+<h1>Arrays: one variable, a whole list</h1>
+<p class="lead">A normal variable holds <b>one</b> value. An <b>array</b> holds a whole <b>list</b> of values under one name. This page uses one example from start to end: the test scores of 5 students.</p>
+<ul class="agenda"><li>What is an array</li><li>Need of an array</li><li>Size and memory</li><li>Features of an array in JS</li><li>Array operations</li><li>Methods and properties</li><li>Why we need objects</li></ul>
+<div class="lab">
+ <div class="labhead"><h2>5 variables vs. 1 array</h2><small>same 5 scores, stored two ways</small></div>
+ <div class="two">
+  <div><span class="lbl">Without an array: 5 separate variables</span><pre class="mini">let score1 = 40;
+let score2 = 85;
+let score3 = 60;
+let score4 = 95;
+let score5 = 70;</pre></div>
+  <div><span class="lbl">With an array: 1 variable holds all 5</span><pre class="mini" style="min-height:0">let scores = [40, 85, 60, 95, 70];</pre>
+   <div class="tiles"><div class="t"><b>40</b><i>0</i></div><div class="t"><b>85</b><i>1</i></div><div class="t"><b>60</b><i>2</i></div><div class="t"><b>95</b><i>3</i></div><div class="t"><b>70</b><i>4</i></div></div>
+   <span class="lbl">The small numbers under each box are the positions (indexes).</span></div>
+ </div>
+</div>
+</div></section>
+
+<main>
+<section class="sec" id="recap" data-nav="Recap">
+<span class="tag">Before we start</span>
+<h2>As of now we have learned about</h2>
+<ul class="clean">
+<li>How to make decisions in JavaScript (Selection or Control Statements)</li>
+<li>How to repeat actions (Loops)</li>
+<li>How to create reusable pieces of code (Functions)</li>
+<li>Some features of JS: function scoping, hoisting</li>
+</ul>
+<p class="note">Overview of Arrays (video reel): <a href="https://www.instagram.com/reel/C6YvpWDpR4x/">instagram.com/reel/C6YvpWDpR4x</a></p>
+</section>
+
+<section class="sec" id="what" data-nav="What is an array">
+<span class="tag">Level 1</span>
+<h2>What is an array?</h2>
+<p>Think of a <b>row of lockers</b> with one name written on the whole row. Each locker holds one thing, and each locker has a number painted on it so you can find it quickly. An array is exactly that, inside your program.</p>
+<p class="note key">An <b>array</b> is a <b>list of values stored in one variable</b>. Each value is called an <b>element</b>, and its position number is called its <b>index</b>.</p>
+<div class="arrpic" aria-label="The scores array drawn as numbered boxes">
+ <div><b>40</b><i>0</i></div><div><b>85</b><i>1</i></div><div><b>60</b><i>2</i></div><div><b>95</b><i>3</i></div><div><b>70</b><i>4</i></div>
+ <span>scores → 5 elements in ONE variable. The red numbers are the <b>indexes</b>.</span>
+</div>
+<h3>Reading the line of code, piece by piece</h3>
+<div class="anat">
+ <div><code>let</code><span>make a variable</span></div>
+ <div><code>scores</code><span>name of the whole list</span></div>
+ <div><code>=</code><span>store this in it</span></div>
+ <div><code>[</code><span>start of the array</span></div>
+ <div><code>40, 85, 60, 95, 70</code><span>the elements, separated by commas</span></div>
+ <div><code>]</code><span>end of the array</span></div>
+</div>
+<h3>Indexes start at 0, not 1</h3>
+<p>The index means <b>"how many steps from the start"</b>. The first element is 0 steps away, so its index is 0. The second is 1 step away, so its index is 1, and so on. You'll see in Level 3 why the computer counts this way.</p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70];
+
+console.log(scores);      // the whole list
+console.log(scores[0]);   // 40  ← first element, index 0
+console.log(scores[1]);   // 85  ← second element, index 1
+console.log(scores[4]);   // 70  ← fifth (last) element, index 4
+</script>
+</section>
+
+<section class="sec" id="why" data-nav="Why arrays">
+<span class="tag">Level 2</span>
+<h2>Why do we need an array?</h2>
+<p>You know how to store one value in a variable, say one score. But if there are <b>many scores</b> to store, how can you manage them without declaring variables again and again? This is where arrays come into play.</p>
+<div class="play"><div class="ph"><span class="chip">Try it</span><b>Variables vs. one array</b></div>
+<p>Add scores and watch how many lines each approach needs.</p>
+<div class="row"><input type="number" id="mvIn" value="60" aria-label="Score" style="width:110px"><button class="btn pri" id="mvAdd">Add score</button><button class="btn" id="mvClr">Clear</button></div>
+<div class="two"><div><b>Without an array</b><pre class="mini" id="mvVars"></pre></div><div><b>With an array</b><pre class="mini" id="mvArr"></pre></div></div>
+</div>
+<p>Everyday apps are full of arrays: the <b>Wishlist on Amazon</b>, your <b>contacts list</b>, the <b>list of movies on Netflix</b>, the scores on a game leaderboard.</p>
+</section>
+
+<section class="sec" id="memory" data-nav="Size &amp; memory">
+<span class="tag">Level 3</span>
+<h2>Size of an array, and how it sits in memory</h2>
+<h3>Size = <code>length</code></h3>
+<p>The <b>size</b> of an array is how many elements it has. In JavaScript you get it with the <code>length</code> property. When you add or remove elements, the size changes by itself.</p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70];
+console.log(scores.length);   // 5  ← size of the array
+
+scores.push(100);             // add one more
+console.log(scores.length);   // 6
+
+console.log(scores.length - 1);   // 5  ← the last index is always length - 1
+</script>
+<p class="note key">Size 5 means indexes <b>0 to 4</b>. The last index is always <code>length - 1</code>.</p>
+
+<h3>How the array is mapped in memory</h3>
+<p>Your computer's memory is like a very long street of numbered boxes (bytes). Each box has an <b>address</b>, like a house number. When you create <code>scores</code>:</p>
+<ul class="clean">
+<li>The elements are stored <b>side by side</b> in one block of memory.</li>
+<li>The variable <code>scores</code> remembers where that block starts. This is the <b>base address</b>.</li>
+<li>A JavaScript number takes <b>8 bytes</b>, so each element sits 8 addresses after the previous one.</li>
+</ul>
+<div class="play"><div class="ph"><span class="chip">Try it</span><b>Memory map</b></div>
+<p>Click any element to see how the computer finds it. Then press <code>push()</code> a few times to see what happens when the block is full.</p>
+<div class="mem" id="memRow"></div>
+<p class="fb" id="memFb"></p>
+<div class="row"><button class="btn pri" id="memPush">scores.push(100)</button><button class="btn" id="memReset">Reset</button><span>size: <b id="memLen">5</b> elements · <b id="memBytes">40</b> bytes used · block has room for <b id="memCap">6</b></span></div>
+</div>
+<p class="note key"><b>address = base address + index × 8</b><br>scores[3] → 1000 + 3 × 8 = <b>1024</b>. The first element is at base + 0 × 8, and that is why indexes start at 0. Because of this formula the computer jumps <b>straight</b> to any element, without walking through the ones before it.</p>
+<p class="note"><b>Why the size can grow:</b> JavaScript reserves a block with some spare room. When <code>push()</code> finds the block full, JavaScript quietly reserves a <b>bigger block</b> somewhere else, copies all elements across, and carries on. You never have to do this yourself.</p>
+<p style="font-size:14px;color:var(--muted)">The addresses here (1000, 1008, …) are made up to keep the maths easy. The real addresses, and exactly how many bytes each element uses, are chosen by the JavaScript engine, but the idea is the same.</p>
+</section>
+
+<section class="sec" id="features" data-nav="Features">
+<span class="tag">Level 4</span>
+<h2>Features of an array in JS</h2>
+<p class="note">In JavaScript, arrays behave differently from C++ and Java. Let's discuss the features that make JS arrays different.</p>
+<h3>1. Dynamic sizing</h3>
+<p>In JS, arrays are <b>dynamically sized</b>: we can add or remove elements without specifying a fixed size. Want 100 scores? Just keep adding:</p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70];   // no size written anywhere
+scores.push(55);
+scores.push(90);
+console.log(scores);          // [ 40, 85, 60, 95, 70, 55, 90 ]
+console.log(scores.length);   // 7 — it grew by itself
+</script>
+<div class="play"><div class="ph"><span class="chip">Try it</span><b>Grow it to 100</b></div>
+<p>Click to add 10 scores at a time. Notice you never declared a size.</p>
+<div class="row"><button class="btn pri" id="grow">Add 10 scores</button><button class="btn" id="growReset">Reset</button><span>length = <b id="growLen">5</b></span></div>
+<div class="dots" id="dots"></div>
+</div>
+<h3>2. Heterogeneous elements</h3>
+<p>One JavaScript array can even hold elements of <b>different data types</b>:</p>
+<script type="text/x-code" data-run>
+let array = [1, "string", true, {key:"value"}];
+for (let i = 0; i < array.length; i++) {
+  console.log(i, typeof array[i], array[i])
+}
+</script>
+<div class="play"><div class="ph"><span class="chip">Game</span><b>Type Sorter</b><span id="tsScore" class="chip">0 / 6</span></div>
+<p>What is the <code>typeof</code> each element? Click the element, then click its type.</p>
+<div class="row" id="tsItems"></div>
+<div class="row" id="tsTypes" style="margin-top:10px"></div>
+<p class="fb" id="tsFb"></p>
+</div>
+</section>
+
+<section class="sec" id="ops" data-nav="Basic operations">
+<span class="tag">Level 5</span>
+<h2>Basic operations on arrays</h2>
+<ul class="clean"><li>Declaration of an array</li><li>Access an element of an array</li><li>Length of an array</li><li>Print the array</li></ul>
+<h3>Declare an array</h3>
+<p>Arrays are defined using square brackets <code>[ ]</code> and hold multiple elements separated by commas:</p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70];
+console.log(scores);   // [ 40, 85, 60, 95, 70 ]
+</script>
+<h3>Access one element</h3>
+<p>Access individual elements using their <b>index</b>, starting from <b>0</b> for the first element.</p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70];
+console.log(scores[0]);   // 40  (first)
+console.log(scores[2]);   // 60  (third)
+</script>
+<div class="play"><div class="ph"><span class="chip">Game</span><b>Index Hunter</b><span class="chip" id="ihStreak">streak 0</span></div>
+<p id="ihQ" class="qq"></p>
+<div class="lb small" id="ihBoxes"></div>
+<p class="fb" id="ihFb"></p>
+</div>
+<h3>Length of the array</h3>
+<p>Use the <code>length</code> property:</p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70];
+console.log(scores.length);                   // 5
+console.log(scores[scores.length - 1]);       // 70  (last element)
+</script>
+<p class="note key">The last index is always <code>length - 1</code>. With 5 scores the indexes go from 0 to 4.</p>
+<h3>Print every element</h3>
+<p>Use a <b>for loop</b> to visit each element one by one:</p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70];
+for (let i = 0; i < scores.length; i++) {
+  console.log(scores[i]);
+}
+// 40
+// 85
+// 60
+// 95
+// 70
+</script>
+<div class="play"><div class="ph"><span class="chip">Step through</span><b>Watch the loop run</b></div>
+<div class="row"><button class="btn pri" id="lpStep">Next step</button><button class="btn" id="lpReset">Restart</button><code id="lpState">i = 0</code></div>
+<div class="lb small" id="lpBoxes"></div>
+<pre class="mini" id="lpOut"></pre>
+</div>
+</section>
+
+<section class="sec" id="methods" data-nav="push · pop · shift · unshift">
+<span class="tag">Level 6</span>
+<h2>Methods and properties of an Array</h2>
+<h3>Add at the end → <code>push()</code></h3>
+<p><code>push()</code> adds new items <b>to the end</b> of an array and returns the new length.</p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70];
+let newLength = scores.push(100);
+console.log(scores);      // [ 40, 85, 60, 95, 70, 100 ]
+console.log(newLength);   // 6
+</script>
+<h3>Remove from the end → <code>pop()</code></h3>
+<p><code>pop()</code> removes <b>the last element</b> and returns it.</p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70];
+let removed = scores.pop();
+console.log(removed);   // 70
+console.log(scores);    // [ 40, 85, 60, 95 ]
+</script>
+<h3>Add at the start → <code>unshift()</code></h3>
+<p><code>unshift()</code> adds new elements to <b>the beginning</b> of an array.</p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70];
+scores.unshift(10);
+console.log(scores);   // [ 10, 40, 85, 60, 95, 70 ]
+</script>
+<h3>Remove from the start → <code>shift()</code></h3>
+<p><code>shift()</code> removes <b>the first element</b> and returns it.</p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70];
+let removed = scores.shift();
+console.log(removed);   // 40
+console.log(scores);    // [ 85, 60, 95, 70 ]
+</script>
+<div class="note key"><b>Memory trick:</b> push/pop work at the <b>end</b> (like a stack of plates). unshift/shift work at the <b>start</b> (like people joining or leaving the front of a queue).</div>
+</section>
+
+<section class="sec" id="slicesplice" data-nav="slice · splice · reverse">
+<span class="tag">Level 7</span>
+<h2>slice, splice and reverse</h2>
+<h3>Copy a part → <code>slice()</code></h3>
+<p><code>slice(start, end)</code> returns selected elements as a <b>new array</b>, from <i>start</i> up to (<b>not including</b>) <i>end</i>. The original array is not changed.</p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70];
+let part = scores.slice(1, 4);
+console.log(part);     // [ 85, 60, 95 ]
+console.log(scores);   // [ 40, 85, 60, 95, 70 ]  (unchanged)
+</script>
+<div class="play"><div class="ph"><span class="chip">Try it</span><b>Slice slider</b><code id="slCode">scores.slice(1, 4)</code></div>
+<div class="two"><label class="f">start <input type="range" id="slS" min="0" max="5" value="1"></label><label class="f">end <input type="range" id="slE" min="0" max="5" value="4"></label></div>
+<div class="lb small" id="slBoxes"></div>
+<p class="fb" id="slRes"></p>
+</div>
+<h3>Remove or add at any index → <code>splice()</code></h3>
+<p><code>splice()</code> <b>changes the array</b> by removing and/or adding elements at an index.</p>
+<script type="text/x-code" data-title="Syntax">
+array.splice(start, deleteCount, item1, item2, ...);
+</script>
+<ul class="clean"><li><b>start</b>: the index where adding or removing begins.</li><li><b>deleteCount</b>: how many elements to remove. If 0, nothing is removed.</li><li><b>item1, item2, …</b>: elements to add at <i>start</i> (optional).</li></ul>
+<p><b>Removing</b> — <code>splice</code> returns the removed elements:</p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70];
+let removed = scores.splice(1, 2);
+console.log(removed);   // [ 85, 60 ]
+console.log(scores);    // [ 40, 95, 70 ]
+</script>
+<p><b>Adding:</b></p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70];
+scores.splice(1, 0, 50);
+console.log(scores);   // [ 40, 50, 85, 60, 95, 70 ]
+</script>
+<div class="note warn"><b>slice vs splice:</b> <code>slice</code> only <b>copies</b> a part (original untouched). <code>splice</code> <b>changes</b> the original array.</div>
+<h3>Flip the order → <code>reverse()</code></h3>
+<p><code>reverse()</code> reverses the order of the elements (it changes the original).</p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70];
+scores.reverse();
+console.log(scores);   // [ 70, 95, 60, 85, 40 ]
+</script>
+<div class="play"><div class="ph"><span class="chip">Game</span><b>Which method did this?</b></div>
+<div id="mmQuiz" class="quiz"></div>
+</div>
+</section>
+
+<section class="sec" id="search" data-nav="some · every · find">
+<span class="tag">Level 8</span>
+<h2>Searching: some, every, find</h2>
+<h3>Is any score above 90? → <code>some()</code></h3>
+<p><code>some()</code> returns <code>true</code> if <b>at least one</b> element passes the condition, and <code>false</code> if none do.</p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70];
+let result = scores.some(function (score) {
+  return score > 90;
+});
+console.log(result);   // true  (95 is above 90)
+</script>
+<h3>Are all scores above 90? → <code>every()</code></h3>
+<p><code>every()</code> returns <code>true</code> only if <b>all</b> elements pass. One failure makes it <code>false</code>.</p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70];
+let result = scores.every(function (score) {
+  return score > 90;
+});
+console.log(result);   // false
+</script>
+<h3>Find the first score above 80 → <code>find()</code></h3>
+<p><code>find()</code> returns the <b>first element</b> that passes, and stops searching. If nothing matches it returns <code>undefined</code>.</p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70];
+let found = scores.find(function (score) {
+  return score > 80;
+});
+console.log(found);   // 85  (95 also passes, but 85 comes first)
+</script>
+<div class="play"><div class="ph"><span class="chip">Try it</span><b>Score threshold</b><code>score &gt; <span id="thV">80</span></code></div>
+<input type="range" id="th" min="0" max="100" step="5" value="80" aria-label="threshold">
+<div class="lb small" id="thBoxes"></div>
+<div class="results"><div><span class="lbl">some()</span><b id="thSome"></b></div><div><span class="lbl">every()</span><b id="thEvery"></b></div><div><span class="lbl">find()</span><b id="thFind"></b></div></div>
+</div>
+</section>
+
+<section class="sec" id="sort" data-nav="sort">
+<span class="tag">Level 9</span>
+<h2>Sorting → <code>sort()</code></h2>
+<p>Suppose you want the scores in order: ascending (lowest first) or descending (highest first). Let's add a 100 to see a surprise:</p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70, 100];
+scores.sort();
+console.log(scores);   // [ 100, 40, 60, 70, 85, 95 ]  ← 100 first?!
+</script>
+<p class="note warn">The default <code>sort()</code> treats numbers as <b>strings</b> and sorts them alphabetically: "100" comes before "40" because "1" &lt; "4". To sort by numeric value, give it a <b>compare function</b>.</p>
+<p>In a compare function the return value means:</p>
+<ul class="clean"><li><b>Negative</b>: <code>a</code> comes <b>before</b> <code>b</code>.</li><li><b>Positive</b>: <code>a</code> comes <b>after</b> <code>b</code>.</li><li><b>Zero</b>: keep their order.</li></ul>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70, 100];
+
+scores.sort(function (a, b) { return a - b; });
+console.log(scores);   // [ 40, 60, 70, 85, 95, 100 ]  lowest first
+
+scores.sort(function (a, b) { return b - a; });
+console.log(scores);   // [ 100, 95, 85, 70, 60, 40 ]  highest first
+</script>
+<div class="play"><div class="ph"><span class="chip">Try it</span><b>Compare function judge</b></div>
+<p>Pick two scores and see what <code>a - b</code> returns and who goes first.</p>
+<div class="row"><label class="f">a <input type="number" id="ca" value="85" style="width:100px"></label><label class="f">b <input type="number" id="cb" value="40" style="width:100px"></label></div>
+<p class="fb" id="cRes"></p>
+</div>
+</section>
+
+<section class="sec" id="strings" data-nav="toString · join · split · delete">
+<span class="tag">Level 10</span>
+<h2>toString, join, split and delete</h2>
+<h3><code>toString()</code></h3>
+<p>Turns the array into one string, with <b>commas</b> between elements.</p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70];
+console.log(scores.toString());   // 40,85,60,95,70
+</script>
+<h3><code>join()</code></h3>
+<p>Turns the array into one string with a <b>separator you choose</b>. The original array is not changed.</p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70];
+console.log(scores.join(" | "));   // 40 | 85 | 60 | 95 | 70
+</script>
+<h3><code>split()</code> (a string method)</h3>
+<p>Splits a <b>string</b> back into an <b>array</b>. It is the opposite of <code>join</code>.</p>
+<script type="text/x-code" data-run>
+let text = "40,85,60,95,70";
+let parts = text.split(",");
+console.log(parts);   // [ '40', '85', '60', '95', '70' ]  ← these are strings now
+</script>
+<div class="play"><div class="ph"><span class="chip">Try it</span><b>join ⇄ split machine</b></div>
+<div class="two"><label class="f">Array items (one per line)<textarea id="jsItems" rows="5">40
+85
+60
+95
+70</textarea></label><label class="f">Separator<input type="text" id="jsSep" value=" - "></label></div>
+<p><code id="jsJoin"></code></p><p><code id="jsSplit"></code></p>
+</div>
+<h3><code>delete</code></h3>
+<p><code>delete</code> is <b>not meant for arrays</b>. It doesn't remove the element: it leaves an <b>empty slot</b> (reading it gives <code>undefined</code>) and the length stays the same.</p>
+<script type="text/x-code" data-run>
+let scores = [40, 85, 60, 95, 70];
+delete scores[0];
+console.log(scores);                      // [ <1 empty item>, 85, 60, 95, 70 ]
+console.log(scores.length, scores[0]);    // 5 undefined
+</script>
+<p class="note key">To really remove an element, use <code>splice()</code>, <code>pop()</code> or <code>shift()</code>.</p>
+</section>
+
+<section class="sec" id="playground" data-nav="Practice: all operations">
+<span class="tag">Practice</span>
+<h2>One array, every operation</h2>
+<p>Here is our <code>scores</code> array again. Each button runs one operation on it. After you click, a card shows <b>what the operation does</b>, the array <b>before</b> and <b>after</b>, and <b>what it returned</b>. Changes stay, so you can do one operation after another.</p>
+<div class="play">
+ <div class="ph"><span class="chip">Playground</span><b>scores</b><span class="chip"><b id="pgTried">0</b>&nbsp;tried</span><button class="btn sm" id="pgReset" style="margin-left:auto">Reset array</button></div>
+ <pre class="mini" id="pgNow" style="min-height:0"></pre>
+ <div class="tiles" id="pgTiles"></div>
+ <div class="pggrid">
+  <div id="pgBtns"></div>
+  <div class="opcard" id="pgCard" aria-live="polite"><p style="margin:0;color:var(--muted)">Click any operation to see what it does.</p></div>
+ </div>
+</div>
+</section>
+
+<section class="sec" id="objects" data-nav="Why objects">
+<span class="tag">Level 11</span>
+<h2>Issues with simple arrays, and why we need objects</h2>
+<p>Our <code>scores</code> array works well, but look at <code>[40, 85, 60, 95, 70]</code>: <b>whose</b> scores are these? A simple array holds one value per slot, so it can't keep a name and a score together.</p>
+<h3>Attempt: a second array for the names</h3>
+<script type="text/x-code" data-run>
+let names  = ['Anuj', 'Krishna', 'Akhil', 'Priyanshu', 'Rahul'];
+let scores = [40, 85, 60, 95, 70];
+console.log(names[3] + ' scored ' + scores[3]);   // Priyanshu scored 95 ✓
+
+scores.sort(function (a, b) { return a - b; });   // sort ONLY the scores
+console.log(names[3] + ' scored ' + scores[3]);   // Priyanshu scored 85 ✗ wrong!
+</script>
+<ul class="clean">
+<li><b>The two arrays are not linked.</b> Sorting, removing or adding in one array doesn't change the other, so names and scores get mixed up.</li>
+<li><b>Indexes have no meaning.</b> Nothing says that <code>scores[3]</code> belongs to <code>names[3]</code>; you have to remember it.</li>
+<li><b>More details = more arrays.</b> Add city and age and you have four arrays to keep in sync.</li>
+</ul>
+<h3>The fix: an array of objects</h3>
+<p>An <b>object</b> groups related values and gives each a label called a <b>key</b>: <code>{ name: 'Priyanshu', score: 95 }</code>. Put one object per player in an array, and each name always moves together with its score:</p>
+<script type="text/x-code" data-run>
+let players = [
+  { name: 'Anuj', score: 40 },
+  { name: 'Krishna', score: 85 },
+  { name: 'Akhil', score: 60 },
+  { name: 'Priyanshu', score: 95 },
+  { name: 'Rahul', score: 70 }
+];
+console.log(players[3].name + ' scored ' + players[3].score);   // Priyanshu scored 95
+
+players.sort(function (a, b) { return a.score - b.score; });
+console.log(players);   // every name moved WITH its score
+</script>
+<p class="note key">Read <code>players[3].name</code> as: go to index <b>3</b> of the array, then take the <b>name</b> from the object there. Objects get a full day of their own: <a href="https://claude.ai/artifact/RcBGpMXhqAiZh27MVXky6u">Day 5 · Objects</a>.</p>
+</section>
+
+<section class="sec" id="boss" data-nav="Final quiz" data-nodone>
+<span class="tag">Boss level</span>
+<h2>Final quiz: Arrays</h2>
+<p>Every correct answer is worth 5 XP. Get them all for a 30 XP bonus.</p>
+<div id="finalQuiz" class="quiz"></div>
+<h3>Badges</h3>
+<div class="badges">
+<span class="badge" data-need="sec-what sec-why sec-memory sec-features sec-ops">Array Basics</span>
+<span class="badge" data-need="sec-methods sec-slicesplice">Method Master</span>
+<span class="badge" data-need="sec-search sec-sort sec-strings">Search &amp; Sort Pro</span>
+<span class="badge" data-need="pg-10">Lab Explorer</span>
+<span class="badge" data-need="sec-objects">Ready for Objects</span>
+<span class="badge" data-need="finalQuiz-perfect">Arrays Champion</span>
+</div>
+</section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<footer>Study notes · Day 3: Arrays. Your XP is saved in this browser only.</footer>
+<script>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+window.$=$;window.$$=$$;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+window.esc=esc;
+
+$('#nav').innerHTML=$$('.sec[data-nav]').map(s=>`<a href="#${s.id}">${esc(s.dataset.nav)}</a>`).join('');
+/* ---------- syntax highlight ---------- */
+const RX=/(\/\/[^\n]*)|(`(?:\\[\s\S]|[^`\\])*`|"(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*')|\b(let|const|var|function|return|if|else|for|in|of|new|true|false|null|undefined|delete|typeof)\b|\b(\d+(?:\.\d+)?)\b|\.(\w+)(?=\()/g;
+function hl(src){let out='',last=0;src.replace(RX,(m,c,s,k,n,p,i)=>{out+=esc(src.slice(last,i));
+ if(c)out+=`<span class="tk-c">${esc(c)}</span>`;else if(s)out+=`<span class="tk-s">${esc(s)}</span>`;
+ else if(k)out+=`<span class="tk-k">${k}</span>`;else if(n)out+=`<span class="tk-n">${n}</span>`;
+ else out+=`.<span class="tk-p">${p}</span>`;last=i+m.length;return m});return out+esc(src.slice(last))}
+window.hl=hl;
+
+/* ---------- Node-like console formatting ---------- */
+function insp(v,d=0){
+ if(typeof v==='string')return d?`'${v}'`:v;
+ if(v===null)return'null';if(v===undefined)return'undefined';
+ if(typeof v==='function')return`[Function: ${v.name||'(anonymous)'}]`;
+ if(typeof v!=='object')return String(v);
+ const wrap=(parts,o,c)=>{if(!parts.length)return o+c;const one=o+' '+parts.join(', ')+' '+c;
+  if(one.length+d*2<=72&&!one.includes('\n'))return one;const pad='  '.repeat(d+1);
+  return o+'\n'+parts.map(p=>pad+p).join(',\n')+'\n'+'  '.repeat(d)+c};
+ if(Array.isArray(v)){const parts=[];let e=0;const flush=()=>{if(e){parts.push(`<${e} empty item${e>1?'s':''}>`);e=0}};
+  for(let i=0;i<v.length;i++){if(!(i in v)){e++;continue}flush();parts.push(insp(v[i],d+1))}flush();return wrap(parts,'[',']')}
+ return wrap(Object.keys(v).map(k=>(/^[A-Za-z_$][\w$]*$/.test(k)?k:`'${k}'`)+': '+insp(v[k],d+1)),'{','}');
+}
+window.insp=insp;
+function runCode(code){const lines=[];let err=false;const log=(...a)=>lines.push(a.map(x=>insp(x)).join(' '));
+ const con={log,info:log,warn:log,error:log,table:log};
+ try{new Function('console',code)(con)}catch(e){err=true;lines.push('⚠ '+e.name+': '+e.message)}
+ return{text:lines.join('\n')||'(nothing was logged)',err}}
+window.runCode=runCode;
+
+/* ---------- XP & progress ---------- */
+const KEY='jsnotes-'+document.body.dataset.page;
+let st={xp:0,done:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.done)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1900)}
+window.toast=toast;
+function renderXP(){$('#xpNum').textContent=st.xp;$('#lvl').textContent='Lv '+(Math.floor(st.xp/100)+1);
+ $('#xpFill').style.width=(st.xp%100)+'%';
+ $$('.nav a').forEach(a=>a.classList.toggle('done',!!st.done['sec-'+a.hash.slice(1)]));
+ $$('.done-btn').forEach(b=>{const on=st.done['sec-'+b.closest('.sec').id];b.textContent=on?'Level cleared ✓':'I understood this level (+10 XP)';b.classList.toggle('pri',!on)});
+ $$('.badge').forEach(b=>b.classList.toggle('on',(b.dataset.need||'').split(' ').every(k=>st.done[k])));}
+window.award=(id,pts,msg)=>{if(st.done[id])return false;st.done[id]=1;st.xp+=pts;save();renderXP();toast(`+${pts} XP · ${msg||'Nice!'}`);return true};
+window.isDone=id=>!!st.done[id];
+$('#resetXP')?.addEventListener('click',()=>{st={xp:0,done:{}};save();renderXP();toast('Progress reset')});
+
+/* level buttons */
+$$('.sec').forEach(s=>{if(s.dataset.nodone!==undefined)return;const b=document.createElement('button');b.className='btn done-btn';
+ b.addEventListener('click',()=>award('sec-'+s.id,10,'Level cleared'));s.appendChild(b)});
+
+/* ---------- code widgets ---------- */
+$$('script[type="text/x-code"]').forEach((s,i)=>{
+ const src=s.textContent.replace(/^\n/,'').replace(/\s+$/,'').replace(/<\\\/script>/g,'<'+'/script>');const run=s.hasAttribute('data-run');
+ const w=document.createElement('div');w.className='code';
+ w.innerHTML=`<div class="bar"><span>${esc(s.dataset.title||(run?'Editable — change it and press Run':'JavaScript'))}</span>${run?'<button class="btn sm reset">Reset</button>':''}${s.dataset.file?'<button class="btn sm dl">Download</button>':''}<button class="btn sm copy">Copy</button>${run?'<button class="btn sm go">Run ▶</button>':''}</div><pre${run?' contenteditable="plaintext-only" spellcheck="false"':''}>${hl(src)}</pre>${run?'<div class="out" hidden></div>':''}`;
+ s.replaceWith(w);const pre=$('pre',w),out=$('.out',w);
+ $('.copy',w).addEventListener('click',async e=>{try{await navigator.clipboard.writeText(pre.innerText);e.target.textContent='Copied'}catch(_){e.target.textContent='Select & copy'}setTimeout(()=>e.target.textContent='Copy',1400)});
+ if(s.dataset.file)$('.dl',w).addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([src],{type:'text/html'}));a.download=s.dataset.file;document.body.appendChild(a);a.click();a.remove()});
+ if(!run)return;
+ $('.go',w).addEventListener('click',()=>{const r=runCode(pre.innerText);out.hidden=false;out.textContent=r.text;out.classList.toggle('err',r.err);out.classList.remove('pop');void out.offsetWidth;out.classList.add('pop');award('run-'+i,2,'Code executed')});
+ $('.reset',w).addEventListener('click',()=>{pre.innerHTML=hl(src);out.hidden=true});
+});
+
+/* ---------- quiz engine ---------- */
+window.quiz=(el,qs,opt={})=>{let i=0,score=0;const id=el.id;qs.forEach((q,k)=>q._k=k);
+ const draw=()=>{if(i>=qs.length){const pct=score/qs.length;
+   el.innerHTML=`<div class="qdone"><span class="big">${score}/${qs.length}</span><p>${pct===1?'Perfect run! You own this topic.':pct>=.6?'Great job — review the ones you missed and go again.':'Keep going — re-read the levels above and try again.'}</p><button class="btn pri again">Play again</button></div>`;
+   if(pct===1)award(id+'-perfect',30,'Perfect score!');$('.again',el).addEventListener('click',()=>{i=0;score=0;shuffle();draw()});return}
+  const q=qs[i];
+  el.innerHTML=`<div class="qhead"><span>${esc(opt.label||'Question')} ${i+1} of ${qs.length}</span><span>Score ${score}</span></div><p class="qq">${q.q}</p>${q.code?`<pre class="qcode">${hl(q.code)}</pre>`:''}<div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}</div><p class="why" hidden></p><button class="btn pri next" hidden>${i+1<qs.length?'Next question':'See score'}</button>`;
+  $$('.opt',el).forEach(b=>b.addEventListener('click',()=>{if(el.dataset.lock==='1')return;el.dataset.lock='1';const j=+b.dataset.j;
+   $$('.opt',el)[q.a].classList.add('right');if(j===q.a){score++;award(id+'-'+q._k,5,'Correct!')}else{b.classList.add('wrong','shake')}
+   const w=$('.why',el);w.hidden=false;w.innerHTML=(j===q.a?'<b>Correct.</b> ':'<b>Not quite.</b> ')+(q.why||'');const n=$('.next',el);n.hidden=false;n.focus()}));
+  el.dataset.lock='0';$('.next',el).addEventListener('click',()=>{i++;draw()})};
+ const shuffle=()=>{if(opt.shuffle===false)return;for(let k=qs.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[qs[k],qs[r]]=[qs[r],qs[k]]}};
+ shuffle();draw()};
+
+renderXP();
+}
+</script>
+<script>{
+const BASE=[40,85,60,95,70];
+const boxes=(arr,cls=()=>'',tag='div')=>arr.map((v,i)=>`<${tag} class="box ${cls(v,i)}" data-i="${i}"><span class="i">${i}</span><b>${esc(v)}</b></${tag}>`).join('');
+
+/* ---------- Why arrays ---------- */
+let mv=[40,85];
+function drawMv(){$('#mvVars').textContent=(mv.map((m,i)=>`let score${i+1} = ${m};`).join('\n')||'// nothing yet')+`\n// ${mv.length} variables!`;
+ $('#mvArr').textContent=`let scores = [${mv.join(', ')}];\n// 1 variable, ${mv.length} values`}
+$('#mvAdd').addEventListener('click',()=>{const raw=$('#mvIn').value;if(raw===''||isNaN(raw))return;mv.push(Number(raw));drawMv();if(mv.length>=5)award('mv',5,'You see why arrays help')});
+$('#mvClr').addEventListener('click',()=>{mv=[];drawMv()});drawMv();
+
+/* ---------- Memory map ---------- */
+let mem,memBase,memCap;
+const memInit=()=>{mem=BASE.slice();memBase=1000;memCap=6};
+function drawMem(sel=-1,moved=''){
+ let h='';for(let i=0;i<memCap;i++){const a=memBase+i*8;
+  h+=i<mem.length?`<button type="button" class="mcell${i===sel?' hit':''}" data-i="${i}"><small>${a}</small><b>${mem[i]}</b><span>scores[${i}]</span></button>`
+   :`<div class="mcell free"><small>${a}</small><b>&nbsp;</b><span>free</span></div>`}
+ $('#memRow').innerHTML=h;$('#memLen').textContent=mem.length;$('#memBytes').textContent=mem.length*8;$('#memCap').textContent=memCap;
+ $$('#memRow button.mcell').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;drawMem(i);
+  const fb=$('#memFb');fb.className='fb ok';fb.innerHTML=`scores[${i}] → address = ${memBase} + ${i} × 8 = <b>${memBase+i*8}</b> → value there is <b>${mem[i]}</b>`;award('mem',5,'Found an element in memory')}));
+ if(moved){const fb=$('#memFb');fb.className='fb no';fb.textContent=moved}}
+$('#memPush').addEventListener('click',()=>{let moved='';
+ if(mem.length===memCap){const old=memBase;memBase=memBase===1000?2000:memBase+1000;memCap*=2;moved=`Block was full! JavaScript reserved a bigger block at ${memBase} (room for ${memCap}), copied all ${mem.length} elements from ${old}, then added 100.`}
+ mem.push(100);drawMem(mem.length-1,moved);
+ if(!moved){const fb=$('#memFb');fb.className='fb ok';fb.textContent=`100 went into the next free box: index ${mem.length-1}, address ${memBase+(mem.length-1)*8}. Size is now ${mem.length}.`}});
+$('#memReset').addEventListener('click',()=>{memInit();drawMem();$('#memFb').textContent=''});
+memInit();drawMem();
+
+/* ---------- Dynamic sizing ---------- */
+let g=5;const drawG=()=>{$('#growLen').textContent=g;$('#dots').innerHTML='<i></i>'.repeat(g)};
+$('#grow').addEventListener('click',()=>{if(g<100){g=Math.min(100,g+10);drawG()}if(g>=100)award('grow',5,'100 scores, no fixed size')});
+$('#growReset').addEventListener('click',()=>{g=5;drawG()});drawG();
+
+/* ---------- Type sorter ---------- */
+const TS=[['1','number'],['"string"','string'],['true','boolean'],['{key:"value"}','object'],['[1,2]','object'],['null','object']];
+let tsSel=null,tsOk=0;
+$('#tsItems').innerHTML=TS.map((t,i)=>`<button class="pill" data-i="${i}">${esc(t[0])}</button>`).join('');
+$('#tsTypes').innerHTML=['number','string','boolean','object'].map(t=>`<button class="btn sm" data-t="${t}">${t}</button>`).join('');
+$$('#tsItems .pill').forEach(b=>b.addEventListener('click',()=>{if(b.classList.contains('ok'))return;$$('#tsItems .pill').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');tsSel=b}));
+$$('#tsTypes button').forEach(b=>b.addEventListener('click',()=>{const fb=$('#tsFb');if(!tsSel){fb.className='fb no';fb.textContent='Pick an element first.';return}
+ const [v,t]=TS[+tsSel.dataset.i];if(b.dataset.t===t){tsSel.classList.remove('sel');tsSel.classList.add('ok');tsOk++;fb.className='fb ok';
+  fb.textContent=`Yes! typeof ${v} is "${t}"`+(v==='[1,2]'?' — arrays are objects in JS.':v==='null'?' — a famous old quirk of JavaScript.':'');tsSel=null;$('#tsScore').textContent=tsOk+' / 6';if(tsOk===6)award('ts',10,'Type Sorter cleared')}
+ else{fb.className='fb no';fb.textContent=`Not "${b.dataset.t}". Try again.`;tsSel.classList.add('shake');setTimeout(()=>tsSel&&tsSel.classList.remove('shake'),300)}}));
+
+
+
+/* ---------- Index hunter ---------- */
+let ihT=0,streak=0;
+function ihNew(){const ask=Math.random()<.3?'last':Math.floor(Math.random()*BASE.length);ihT=ask==='last'?BASE.length-1:ask;
+ $('#ihQ').innerHTML=ask==='last'?'Click the element at <code>scores[scores.length - 1]</code>':`Click the element at <code>scores[${ihT}]</code>`;
+ $('#ihBoxes').innerHTML=boxes(BASE,()=>'','button').replace(/<span class="i">\d+<\/span>/g,'<span class="i">?</span>');
+ $$('#ihBoxes .box').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.i,fb=$('#ihFb');
+  if(k===ihT){streak++;fb.className='fb ok';fb.textContent=`Correct — ${BASE[k]} is at index ${k}.`;b.classList.add('hit');if(streak>=5)award('ih',10,'Index Hunter streak of 5');setTimeout(ihNew,900)}
+  else{streak=0;fb.className='fb no';fb.textContent=`That is index ${k}. Remember: counting starts at 0.`;b.classList.add('sel','shake')}
+  $('#ihStreak').textContent='streak '+streak}))}
+ihNew();
+
+/* ---------- Loop stepper ---------- */
+let li=0;const out=[];
+function drawLoop(){$('#lpBoxes').innerHTML=boxes(BASE,(_,k)=>k===li?'sel':k<li?'hit':'');
+ $('#lpState').textContent=li<BASE.length?`i = ${li}  →  ${li} < ${BASE.length} is true, print scores[${li}]`:`i = ${li}  →  ${li} < ${BASE.length} is false, loop ends`;$('#lpOut').textContent=out.join('\n')||'// console output appears here'}
+$('#lpStep').addEventListener('click',()=>{if(li<BASE.length){out.push(String(BASE[li]));li++;drawLoop()}if(li>=BASE.length)award('loop',5,'Loop traced')});
+$('#lpReset').addEventListener('click',()=>{li=0;out.length=0;drawLoop()});drawLoop();
+
+/* ---------- Slice slider ---------- */
+function drawSl(){const s=+$('#slS').value,e=+$('#slE').value;$('#slCode').textContent=`scores.slice(${s}, ${e})`;
+ $('#slBoxes').innerHTML=boxes(BASE,(_,k)=>k>=s&&k<e?'hit':'dim');const r=BASE.slice(s,e);
+ $('#slRes').className='fb '+(r.length?'ok':'no');$('#slRes').textContent=r.length?`Returns [${r.join(', ')}]  (index ${e} is NOT included)`:'Returns [] — start must be less than end';if(s===2&&e===5)award('slice',5,'Sliced the last three')}
+$('#slS').addEventListener('input',drawSl);$('#slE').addEventListener('input',drawSl);drawSl();
+$('#slRes').insertAdjacentHTML('afterend','<p style="font-size:14px;color:var(--muted)">Challenge: make it return exactly [60, 95, 70].</p>');
+
+/* ---------- some / every / find ---------- */
+function drawTh(){const t=+$('#th').value;$('#thV').textContent=t;$('#thBoxes').innerHTML=boxes(BASE,v=>v>t?'hit':'dim');
+ $('#thSome').textContent=BASE.some(v=>v>t);$('#thEvery').textContent=BASE.every(v=>v>t);const f=BASE.find(v=>v>t);$('#thFind').textContent=f===undefined?'undefined':f;
+ if(t<40)award('thAll',5,'Made every() true');if(t>=95)award('thNone',5,'Made some() false')}
+$('#th').addEventListener('input',drawTh);drawTh();
+$('#thBoxes').insertAdjacentHTML('afterend','<p style="font-size:14px;color:var(--muted)">Challenge: drag until <b>every()</b> is true, then until <b>some()</b> is false.</p>');
+
+/* ---------- compare judge ---------- */
+function drawC(){const a=+$('#ca').value,b=+$('#cb').value,d=a-b;
+ $('#cRes').className='fb';$('#cRes').innerHTML=`a - b = ${a} - ${b} = <b>${d}</b> → ${d<0?`negative, so <b>${a}</b> comes before ${b}`:d>0?`positive, so <b>${b}</b> comes before ${a}`:'zero, order stays the same'}. Sorted: [${[a,b].sort((x,y)=>x-y).join(', ')}]`}
+$('#ca').addEventListener('input',drawC);$('#cb').addEventListener('input',drawC);drawC();
+
+/* ---------- join/split ---------- */
+function drawJS(){const items=$('#jsItems').value.split('\n').filter(Boolean),sep=$('#jsSep').value,j=items.join(sep);
+ $('#jsJoin').textContent=`[${items.map(x=>`'${x}'`).join(', ')}].join("${sep}")  →  "${j}"`;
+ $('#jsSplit').textContent=`"${j}".split("${sep}")  →  [ ${(sep?j.split(sep):[j]).map(x=>`'${x}'`).join(', ')} ]`}
+$('#jsItems').addEventListener('input',drawJS);$('#jsSep').addEventListener('input',drawJS);drawJS();
+
+/* ---------- which method ---------- */
+const s=a=>'['+a.join(', ')+']';
+quiz($('#mmQuiz'),[
+ {q:`Before: ${s(['A','B','C'])} → After: ${s(['A','B','C','D'])}`,o:['push','unshift','splice','concat'],a:0,why:'push adds to the end.'},
+ {q:`Before: ${s(['A','B','C'])} → After: ${s(['B','C'])}`,o:['pop','shift','slice','delete'],a:1,why:'shift removes the first element.'},
+ {q:`Before: ${s(['A','B','C'])} → After: ${s(['Z','A','B','C'])}`,o:['push','unshift','reverse','splice(0,1)'],a:1,why:'unshift adds to the beginning.'},
+ {q:`Before: ${s(['A','B','C'])} → After: ${s(['C','B','A'])}`,o:['sort','reverse','shift','slice'],a:1,why:'reverse flips the order.'},
+ {q:`Before: ${s(['A','B','C'])} → After: ${s(['A','X','B','C'])}`,o:['splice(1,0,"X")','splice(1,1,"X")','push("X")','slice(1,"X")'],a:0,why:'splice(1, 0, "X") inserts X at index 1 and deletes nothing.'},
+ {q:`Before: ${s(['A','B','C'])} → After: ${s(['A','B'])}`,o:['shift','pop','delete','join'],a:1,why:'pop removes the last element.'}
+],{label:'Round'});
+
+/* ---------- final quiz ---------- */
+quiz($('#finalQuiz'),[
+ {q:'What is the index of the first element of an array?',o:['0','1','-1','It depends'],a:0,why:'Arrays are zero-indexed.'},
+ {q:'What does this print?',code:'let a = [10, 20, 30];\nconsole.log(a.length);',o:['2','3','30','undefined'],a:1,why:'length counts the elements: 3.'},
+ {q:'What does this print?',code:'let a = [5, 2, 9, 100, 80];\nconsole.log(a.sort());',o:['[2, 5, 9, 80, 100]','[100, 2, 5, 80, 9]','[100, 80, 9, 5, 2]','Error'],a:1,why:'Default sort compares as strings.'},
+ {q:'Which method does NOT change the original array?',o:['splice','push','slice','reverse'],a:2,why:'slice returns a new array and leaves the original untouched.'},
+ {q:'What does this print?',code:'let a = [1, 2, 3, 4, 5];\nconsole.log(a.slice(1, 3));',o:['[2, 3]','[2, 3, 4]','[1, 2, 3]','[1, 2]'],a:0,why:'Start index 1 included, end index 3 excluded.'},
+ {q:'What does this print?',code:'let s = [40, 95, 60];\nconsole.log(s.some(function(x){ return x > 90 }));',o:['true','false','95','[95]'],a:0,why:'At least one element (95) passes.'},
+ {q:'What does this print?',code:'let s = [40, 95, 60];\nconsole.log(s.find(function(x){ return x > 100 }));',o:['null','false','undefined','-1'],a:2,why:'find returns undefined when nothing matches.'},
+ {q:'What does this print?',code:'let n = ["a","b","c"];\nconsole.log(n.join("-"));',o:['a-b-c','a,b,c','["a-b-c"]','abc'],a:0,why:'join glues the items with the separator you give.'},
+ {q:'After delete arr[0], what happens to arr.length?',code:'let arr = ["x","y","z"];\ndelete arr[0];',o:['It becomes 2','It stays 3','It becomes 0','Error'],a:1,why:'delete leaves an empty slot; length is unchanged.'},
+ {q:'Which compare function sorts scores from highest to lowest?',o:['(a,b) => a - b','(a,b) => b - a','(a,b) => 0','(a,b) => a + b'],a:1,why:'b - a is positive when b is bigger, so bigger values come first.'}
+]);
+
+
+
+/* ---------- One array, every operation ---------- */
+const PG0=[40,85,60,95,70];let pgA=PG0.slice();const pgTried=new Set();
+const gt=(a,x)=>{const r=[];a.forEach((v,i)=>{if(v>x)r.push(i)});return r};
+const PGOPS=[
+ {g:'Read'},
+ {l:'length',c:'scores.length',w:'Counts how many elements are in the array.',r:a=>a.length},
+ {l:'scores[0]',c:'scores[0]',w:'Gets the element at index 0, the first one. Indexes start at 0.',r:a=>a[0],m:a=>[0]},
+ {l:'last element',c:'scores[scores.length - 1]',w:'Gets the last element. The last index is always length - 1.',r:a=>a[a.length-1],m:a=>[a.length-1]},
+ {l:'for loop',c:'for (let i = 0; i < scores.length; i++) {\n  console.log(i, scores[i]);\n}',w:'Visits every element one by one, from index 0 up to length - 1.',loop:1},
+ {g:'Add and remove'},
+ {l:'push(100)',c:'scores.push(100)',w:'Adds 100 to the END of the array. Returns the new length.',r:a=>a.push(100),m:a=>[a.length-1]},
+ {l:'pop()',c:'scores.pop()',w:'Removes the LAST element and returns it.',r:a=>a.pop()},
+ {l:'unshift(10)',c:'scores.unshift(10)',w:'Adds 10 to the START of the array. Returns the new length.',r:a=>a.unshift(10),m:a=>[0]},
+ {l:'shift()',c:'scores.shift()',w:'Removes the FIRST element and returns it. Everything moves one place left.',r:a=>a.shift()},
+ {l:'splice(1, 0, 50)',c:'scores.splice(1, 0, 50)',w:'Goes to index 1, removes 0 elements, and inserts 50 there. Returns [] because nothing was removed.',r:a=>a.splice(1,0,50),m:a=>[1]},
+ {l:'splice(1, 2)',c:'scores.splice(1, 2)',w:'Goes to index 1 and removes 2 elements. Returns the removed elements as an array.',r:a=>a.splice(1,2)},
+ {l:'delete scores[0]',c:'delete scores[0]',w:'Empties slot 0 but does NOT remove it: the length stays the same. Avoid this on arrays; use shift() or splice() instead.',r:a=>delete a[0],m:a=>[0]},
+ {g:'Copy and reorder'},
+ {l:'slice(1, 3)',c:'scores.slice(1, 3)',w:'Copies index 1 up to (but not including) index 3 into a NEW array. The original is not touched.',r:a=>a.slice(1,3),m:a=>[1,2].filter(i=>i<a.length)},
+ {l:'reverse()',c:'scores.reverse()',w:'Flips the order of the array itself: first becomes last.',r:a=>a.reverse()},
+ {l:'sort()',c:'scores.sort()',w:'Default sort compares as TEXT, so 100 would come before 40 ("1" is before "4"). Try push(100) first, then this.',r:a=>a.sort()},
+ {l:'sort smallest first',c:'scores.sort(function (a, b) {\n  return a - b;\n})',w:'Sorts the scores from smallest to largest.',r:a=>a.sort((x,y)=>x-y)},
+ {l:'sort largest first',c:'scores.sort(function (a, b) {\n  return b - a;\n})',w:'Sorts the scores from largest to smallest.',r:a=>a.sort((x,y)=>y-x)},
+ {g:'Search'},
+ {l:'includes(60)',c:'scores.includes(60)',w:'Asks: is 60 in the array? Returns true or false.',r:a=>a.includes(60),m:a=>[a.indexOf(60)].filter(i=>i>=0)},
+ {l:'indexOf(60)',c:'scores.indexOf(60)',w:'Asks: at which index is 60? Returns the index, or -1 if 60 is not there.',r:a=>a.indexOf(60),m:a=>[a.indexOf(60)].filter(i=>i>=0)},
+ {l:'some(n > 90)',c:'scores.some(function (n) {\n  return n > 90;\n})',w:'Asks: is AT LEAST ONE element bigger than 90? Returns true or false.',r:a=>a.some(n=>n>90),m:a=>gt(a,90)},
+ {l:'every(n > 50)',c:'scores.every(function (n) {\n  return n > 50;\n})',w:'Asks: are ALL elements bigger than 50? One failure makes it false.',r:a=>a.every(n=>n>50),m:a=>gt(a,50)},
+ {l:'find(n > 50)',c:'scores.find(function (n) {\n  return n > 50;\n})',w:'Returns the FIRST element bigger than 50, or undefined if there is none.',r:a=>a.find(n=>n>50),m:a=>gt(a,50).slice(0,1)},
+ {g:'Convert to text'},
+ {l:'toString()',c:'scores.toString()',w:'Turns the array into one string, with commas between elements.',r:a=>a.toString()},
+ {l:'join(" - ")',c:'scores.join(" - ")',w:'Turns the array into one string, with your own separator between elements.',r:a=>a.join(' - ')}
+];
+const pgFmt=a=>insp(a).replace(/^\[ /,'[').replace(/ \]$/,']');
+function pgDraw(mark=[]){$('#pgNow').innerHTML=hl(`let scores = ${pgFmt(pgA)};`)+`   <span class="tk-c">// length ${pgA.length}</span>`;
+ const t=[];for(let i=0;i<pgA.length;i++)t.push(`<div class="t${mark.includes(i)?' hit':''}"><b>${i in pgA?esc(pgA[i]):'empty'}</b><i>${i}</i></div>`);
+ $('#pgTiles').innerHTML=t.join('')||'<span style="color:var(--muted)">[] — the array is empty</span>'}
+$('#pgBtns').innerHTML=PGOPS.map((o,i)=>o.g?`<span class="lbl" style="margin-top:10px">${o.g}</span>`:`<button type="button" class="btn sm" data-i="${i}">${esc(o.l)}</button>`).join('');
+$$('#pgBtns .btn').forEach(b=>b.addEventListener('click',()=>{const o=PGOPS[+b.dataset.i];
+ const before=pgFmt(pgA);let ret,retLbl='Returned';
+ if(o.loop){retLbl='Console output';const lines=[];for(let i=0;i<pgA.length;i++)lines.push(`${i} ${i in pgA?pgA[i]:'undefined'}`);ret=lines.join('\n')||'(nothing: the array is empty)'}
+ else ret=insp(o.r(pgA),1);
+ const after=pgFmt(pgA),changed=before!==after;
+ $$('#pgBtns .btn').forEach(x=>x.classList.toggle('on',x===b));
+ const c=$('#pgCard');
+ c.innerHTML=`<span class="lbl">Code</span><pre class="mini" style="min-height:0">${hl(o.c)}</pre>
+  <span class="lbl">What it does</span><p style="margin:2px 0">${esc(o.w)}</p>
+  <div class="pgba"><div><span class="lbl">Before</span><code>${esc(before)}</code></div><div><span class="lbl">After</span><code>${esc(after)}</code></div></div>
+  <span class="lbl">${retLbl}</span><pre class="mini" style="min-height:0">${esc(ret)}</pre>
+  <span class="lbl">Did the original array change?</span><b class="${changed?'chg':'same'}">${changed?'Yes, the array itself was changed':'No, the array is the same'}</b>`;
+ c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');
+ pgDraw(o.m?o.m(pgA):[]);
+ pgTried.add(b.dataset.i);$('#pgTried').textContent=pgTried.size;if(pgTried.size>=10)award('pg-10',10,'Tried 10 array operations');
+ if(matchMedia('(max-width:700px)').matches)c.scrollIntoView({block:'nearest',behavior:'smooth'})}));
+$('#pgReset').addEventListener('click',()=>{pgA=PG0.slice();pgDraw();$$('#pgBtns .btn').forEach(x=>x.classList.remove('on'));$('#pgCard').innerHTML='<p style="margin:0;color:var(--muted)">Array reset to [40, 85, 60, 95, 70]. Click any operation.</p>'});
+pgDraw();
+
+
+}</script>
+</body></html>
