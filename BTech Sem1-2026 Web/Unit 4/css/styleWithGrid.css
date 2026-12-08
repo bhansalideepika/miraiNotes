@@ -1,0 +1,46 @@
+body {
+    font-family: Arial;
+    background-color: #eeeeee;
+}
+
+.calculator {
+    width: 280px;
+    margin: 50px auto;
+    padding: 15px;
+    background-color: lightgray;
+    text-align: center;
+}
+
+input {
+    width: 95%;
+    height: 40px;
+    margin-bottom: 10px;
+    font-size: 22px;
+    text-align: right;
+}
+
+/* CSS Grid arranges buttons in four equal columns */
+#buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+}
+
+button {
+    height: 50px;
+    font-size: 18px;
+    background-color: white;
+    border: 1px solid gray;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: lightblue;
+}
+
+.extra-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+    margin-top: 5px;
+}

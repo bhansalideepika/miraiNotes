@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Array Calculator</title>
+   <link rel="stylesheet" href="css/styleWithGrid.css" defer></link>
+</head>
+
+<body>
+
+    <div class="calculator">
+
+        <h2>Calculator</h2>
+
+        <input type="text" id="display" readonly>
+
+        <div id="buttons"></div>
+
+        <div class="extra-buttons">
+            <button onclick="clearDisplay()">C</button>
+            <button onclick="deleteNumber()">⌫</button>
+        </div>
+
+    </div>
+
+    <script>
+
+        // Array containing calculator button values
+        let buttons = [
+            "7", "8", "9", "/",
+            "4", "5", "6", "*",
+            "1", "2", "3", "-",
+            "0", ".", "=", "+"
+        ];
+
+        // Get the div where buttons will be added
+        let container = document.getElementById("buttons");
+
+        // Create buttons using a for loop
+        for (let i = 0; i < buttons.length; i++) {
+
+            let btn = document.createElement("button");
+
+            btn.innerHTML = buttons[i];
+
+            btn.onclick = function() {
+
+                if (buttons[i] == "=") {
+                    calculate();
+                }
+                else {
+                    addValue(buttons[i]);
+                }
+
+            };
+
+            container.appendChild(btn);
+        }
+
+        // Add clicked value to display
+        function addValue(value) {
+            document.getElementById("display").value += value;
+        }
+
+        // Calculate the answer
+        function calculate() {
+            let display = document.getElementById("display");
+
+            try {
+                display.value = eval(display.value);
+            }
+            catch {
+                display.value = "Error";
+            }
+        }
+
+        // Clear the display
+        function clearDisplay() {
+            document.getElementById("display").value = "";
+        }
+
+        // Delete the last character
+        function deleteNumber() {
+            let display = document.getElementById("display");
+
+            display.value = display.value.slice(0, -1);
+        }
+
+    </script>
+
+</body>
+</html>
