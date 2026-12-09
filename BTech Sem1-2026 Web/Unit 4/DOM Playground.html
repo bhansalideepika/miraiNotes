@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DOM Playground</title>
+<meta name="claude:search" content="Interactive, playful course site that teaches the JavaScript DOM and events. Covers Intro to DOM, event handling, bubbling and capturing, and MVC mini projects. Every example has editable code and a live output, plus animated diagrams. Similar to a coding playground for students.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#fff6e5;--ink:#2b2140;--card:#fff;--soft:#ffeec2;--pink:#ff6b9d;--yel:#ffd23f;--blu:#4cc9f0;--grn:#7be0a1;--pur:#9b6bff;--code:#241b3a;--cink:#f5e9ff;--hd:#fff6e5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);scroll-padding-top:150px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1330;--ink:#f6eeff;--card:#261c45;--soft:#352860;--code:#120c24;--hd:#1a1330}}
+:root[data-theme="dark"]{--bg:#1a1330;--ink:#f6eeff;--card:#261c45;--soft:#352860;--code:#120c24;--hd:#1a1330}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.6;background-image:radial-gradient(var(--soft) 2px,transparent 2px);background-size:26px 26px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hd);z-index:30}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--hd);border-bottom:3px solid var(--ink);padding:10px 14px}
+.top{max-width:940px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:1.35rem;margin-right:auto}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button,.tab{font:inherit;cursor:pointer;color:var(--ink)}
+.tab{border:3px solid var(--ink);background:var(--card);border-radius:999px;padding:3px 14px;font-weight:600;font-size:.95rem}
+.tab.on{background:var(--yel);color:#2b2140;box-shadow:3px 3px 0 var(--ink)}
+.tab.done::after{content:" ✅"}
+#th{border:3px solid var(--ink);background:var(--card);border-radius:999px;width:42px;height:34px}
+.wrap{max-width:940px;margin:0 auto;padding:18px 14px 60px}
+.hero{background:linear-gradient(120deg,var(--pink),var(--pur));color:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);padding:20px 22px;margin-bottom:18px}
+.hero h1{margin:0 0 4px;font-size:2rem;line-height:1.15}
+.hero p{margin:6px 0 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{border:3px solid var(--ink);background:var(--card);border-radius:999px;padding:1px 12px;font-size:.9rem;font-weight:500;text-decoration:none;color:var(--ink)}
+.chip.a{background:var(--grn);color:#2b2140}
+h2{font-size:1.65rem;margin:34px 0 10px;line-height:1.2;display:inline-block;background:linear-gradient(transparent 58%,var(--yel) 58%);color:var(--ink)}
+:root[data-theme="dark"] h2{color:#f6eeff;background:linear-gradient(transparent 58%,#6b4fd8 58%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) h2{background:linear-gradient(transparent 58%,#6b4fd8 58%)}}
+h3{margin:22px 0 6px;font-size:1.2rem}
+p{margin:8px 0}
+code{background:var(--soft);padding:1px 6px;border-radius:6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:14px 16px;margin:14px 0}
+.note{display:flex;gap:12px;background:var(--soft);border:3px solid var(--ink);border-radius:16px;padding:10px 14px;margin:14px 0}
+.note>span{font-size:1.7rem}
+.note>div>p:first-child{margin-top:0}
+ul.l{padding-left:22px;margin:8px 0}
+.cb{border:3px solid var(--ink);border-radius:14px;overflow:hidden;margin:12px 0;box-shadow:4px 4px 0 var(--ink)}
+.cbh{display:flex;justify-content:space-between;align-items:center;background:var(--pur);color:#fff;padding:3px 10px;font-weight:600;font-size:.85rem}
+.cbh button{border:2px solid #fff;background:transparent;color:#fff;border-radius:8px;font-size:.8rem;padding:0 8px}
+pre{margin:0;padding:12px;background:var(--code);color:var(--cink);overflow:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+.ex-c{padding:0;overflow:hidden}
+.exh{display:flex;justify-content:space-between;gap:8px;background:var(--blu);color:#2b2140;border-bottom:3px solid var(--ink);padding:5px 14px;font-weight:600}
+.exh a{color:#2b2140;font-size:.85rem}
+.exg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;padding:12px}
+@media (max-width:760px){.exg{grid-template-columns:minmax(0,1fr)}}
+label.t{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+textarea{width:100%;background:var(--code);color:var(--cink);border:3px solid var(--ink);border-radius:12px;padding:10px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;resize:vertical;tab-size:2}
+iframe{width:100%;border:3px solid var(--ink);border-radius:12px;background:#fff;display:block}
+.btns{display:flex;gap:8px;margin-top:8px}
+.run,.rst,.pbtn{border:3px solid var(--ink);border-radius:12px;padding:2px 14px;font-weight:600;box-shadow:3px 3px 0 var(--ink)}
+.run{background:var(--grn);color:#2b2140}.rst{background:var(--card)}.pbtn{background:var(--yel);color:#2b2140}
+.run:active,.pbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.hint{margin:0;padding:0 14px 12px;font-size:.88rem;opacity:.85}
+.tvw{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:center}
+.tv{width:250px;border:4px solid var(--ink);border-radius:20px;background:#3b3157;padding:12px}
+.scr{height:130px;border-radius:12px;border:3px solid #000;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;color:#2b2140;text-align:center;transition:background .3s}
+.vol{color:#fff;margin-top:6px;font-size:.9rem}
+.remote{background:var(--pink);border:4px solid var(--ink);border-radius:30px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.remote button{border:3px solid var(--ink);border-radius:50%;width:54px;height:54px;font-size:1.3rem;background:var(--yel);color:#2b2140}
+.map{font-weight:600;line-height:2}
+.sv{width:100%;height:auto;display:block}
+.sv text{fill:#2b2140;font-family:Fredoka,sans-serif;font-size:15px;font-weight:600;text-anchor:middle}
+.sv .tx{fill:var(--ink)}
+.sv line,.sv path{stroke:var(--ink);stroke-width:2.5;fill:none}
+.sv rect{stroke:#2b2140;stroke-width:3}
+.sv .nd{cursor:pointer}
+.sv .dim{opacity:.3}.sv g,.sv path{transition:opacity .3s}
+.cap{font-weight:600;min-height:3.2em;margin:6px 0 0}
+.mc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:700px){.mc{grid-template-columns:minmax(0,1fr)}}
+.mc div{border:3px solid var(--ink);border-radius:14px;padding:8px 12px;font-size:.92rem;color:#2b2140}
+.pb{background:var(--pink);color:#2b2140;padding:30px 18px 18px;border:3px solid var(--ink);border-radius:14px;font-weight:600;transition:box-shadow .2s}
+.pb div{background:var(--grn);padding:28px 16px 16px;border:3px solid var(--ink);border-radius:12px;width:max-content;max-width:100%}
+.pb span{display:block;background:var(--blu);padding:28px 16px 14px;border:3px solid var(--ink);border-radius:10px;margin-top:2px}
+.pb button{margin-top:6px;font:inherit;border:3px solid var(--ink);border-radius:10px;background:var(--yel);color:#2b2140;padding:2px 12px}
+.flash{box-shadow:0 0 0 7px var(--purf,#9b6bff),0 0 18px 6px var(--yel)!important}
+.plog{margin-top:10px;min-height:5.5em;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--code);color:#b8f7c4;border-radius:12px;padding:8px 12px}
+.pc{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:.95rem}
+.pc select{font:inherit;border:2px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink)}
+h2.sh{background:none!important;display:block;margin:22px 0 8px}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.sc{border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:10px 14px;color:#2b2140;display:flex;flex-direction:column;gap:2px}
+.sc p{margin:2px 0 8px;font-size:.93rem;line-height:1.45;flex:1}
+.sc .pbtn{align-self:flex-start;font-size:.85rem;background:#fff;padding:0 10px}
+.grp{border:3px solid var(--ink);border-radius:18px;background:var(--card);box-shadow:5px 5px 0 var(--ink);margin:14px 0;padding:10px 14px 4px}
+.gt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.gt button{border:3px solid var(--ink);border-radius:999px;background:var(--card);padding:1px 12px;font-weight:600;font-size:.9rem}
+.gt button.on{background:var(--pur);color:#fff;box-shadow:3px 3px 0 var(--ink)}
+.gp{display:none}.gp.on{display:block}
+table.cmp{border-collapse:collapse;width:100%;font-size:.92rem}.cmp th,.cmp td{border:2px solid var(--ink);padding:4px 10px;text-align:left}.cmp th{background:var(--yel);color:#2b2140}
+footer{text-align:center;margin-top:50px;opacity:.8}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="logo">🦉 DOM Playground</div><nav id="nav"></nav><button id="th" aria-label="Toggle dark mode">🌙</button></div></header>
+<main class="wrap" id="main"></main>
+<script>
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const EX=[],WID={};
+const H=t=>`<h2>${t}</h2>`,H3=t=>`<h3>${t}</h3>`,P=t=>`<p>${t}</p>`;
+const UL=a=>`<ul class="l">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const N=(e,t)=>`<div class="note"><span>${e}</span><div>${t}</div></div>`;
+const C=(l,t)=>`<div class="cb"><div class="cbh"><span>${l}</span><button class="cp">Copy</button></div><pre>${esc(t)}</pre></div>`;
+const wrap=(code,title)=>{
+ if(/<!DOCTYPE/i.test(code))return code;
+ let head='',b=code.trim();
+ const m=b.match(/^<style>[\s\S]*?<\/style>\s*/);
+ if(m){head='    '+m[0].trim().replace(/\n/g,'\n    ')+'\n';b=b.slice(m[0].length)}
+ if(b.startsWith('<body>')){const i=b.indexOf('</body>');b=(b.slice(6,i)+b.slice(i+7)).trim()}
+ b=b.split('\n').map(l=>l.trim()?'    '+l:l).join('\n');
+ const t=title.replace(/<[^>]*>/g,'').replace(/[^\w :,'-]/g,'').trim()||'Example';
+ return '<!DOCTYPE html>\n<html lang="en">\n<head>\n    <meta charset="UTF-8">\n    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n    <title>'+t+'</title>\n'+head+'</head>\n<body>\n'+b+'\n</body>\n</html>'};
+const X=(title,code,o={})=>{code=wrap(code,title);EX.push({title,code,...o});return `<div class="ex" data-i="${EX.length-1}"></div>`};
+const Wd=(n,k)=>`<div data-w="${n}" data-k="${k||''}"></div>`;
+const L=a=>`<div class="chips">${a.map(x=>`<a class="chip a" target="_blank" rel="noopener" href="${x[1]}">${x[0]} ↗</a>`).join('')}</div>`;
+const GO=()=>'<div class="grp"><div class="gt"></div>';
+const GP=(l,f)=>(f?'':'</div>')+`<div class="gp" data-l="${l}">`;
+const GC=()=>'</div></div>';
+const COL=['#ffd23f','#4cc9f0','#7be0a1','#ff9ec4','#c6b3ff'];
+const SUM=a=>`<h2 class="sh">🗺️ Quick summary</h2><div class="sg">${a.map((x,i)=>`<div class="sc" style="background:${COL[i%5]}" data-j="${x[0]}"><b>${x[1]}</b><p>${x[2]}</p><button class="pbtn">Details ↓</button></div>`).join('')}</div><h2 class="sh">📚 Details</h2>`;
+const CP='https://codepen.io/Anuj-Negi-the-looper/pen/';
+
+/* ---------- iframe console shim ---------- */
+function shim(){var box;function out(t,c){if(!box){box=document.createElement('pre');box.setAttribute('data-x','');box.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:45%;overflow:auto;margin:0;padding:6px 8px;background:#1e1b2e;color:#b8f7c4;font:12px/1.4 monospace;z-index:99999;white-space:pre-wrap';box.textContent='▸ console';(document.body||document.documentElement).appendChild(box)}var d=document.createElement('div');d.textContent=t;if(c)d.style.color=c;box.appendChild(d);box.scrollTop=1e9}
+function f(v,l){try{if(v&&v.nodeType){if(v.nodeType==9)return '#document';if(v.nodeType==10)return '<!DOCTYPE '+v.name+'>';if(v.nodeType!=1)return v.nodeName;var n=v.localName;if(l)return n+(v.id?'#'+v.id:'')+(v.className?'.'+String(v.className).trim().split(/\s+/).join('.'):'');var c=v.cloneNode(true);c.querySelectorAll('[data-x]').forEach(function(e){e.remove()});var o=c.outerHTML.replace(/\s*\n\s*/g,' ');return o.length>100?v.cloneNode(false).outerHTML.replace('</'+n+'>','')+'…</'+n+'>':o}if(v instanceof Event)return v.constructor.name+' {type:"'+v.type+'"'+(v.key?', key:"'+v.key+'", code:"'+v.code+'"':'')+', target:<'+String(v.target.tagName||'').toLowerCase()+'>}';if(v&&typeof v=='object'){if(v.length!=null&&!Array.isArray(v))return v.constructor.name+'('+v.length+') ['+Array.prototype.map.call(v,function(x){return f(x,1)}).join(', ')+']';return JSON.stringify(v)}}catch(e){}return String(v)}
+console.log=function(){out('› '+[].map.call(arguments,f).join(' '))};
+window.alert=function(m){out('🔔 alert: '+m,'#ffd166')};
+window.addEventListener('error',function(e){out('❌ '+e.message,'#ff8fa3')})}
+const BASE='<style data-x>body{font:15px system-ui,sans-serif;padding:10px 10px 60px;color:#2b2140;background:#fff}button{font:inherit;padding:5px 12px;border:2px solid #2b2140;border-radius:10px;background:#ffd23f;cursor:pointer}input,select,textarea{font:inherit;padding:5px;border:2px solid #2b2140;border-radius:8px;max-width:100%}td,th{border:2px solid #2b2140;padding:4px 10px}table{border-collapse:collapse}</style><script data-x>('+shim.toString()+')()<\/script>';
+const doc=c=>'<!DOCTYPE html><html><head><meta charset="utf-8">'+BASE+'</head><body>'+c;
+
+function hydrate(root){
+ root.querySelectorAll('.ex').forEach(el=>{const o=EX[el.dataset.i];
+  el.innerHTML=`<div class="card ex-c"><div class="exh"><span>${o.title}</span>${o.cp?`<a target="_blank" rel="noopener" href="${CP+o.cp}">CodePen ↗</a>`:''}</div><div class="exg"><div><label class="t">✏️ Code (edit me, then press Run!)</label><textarea spellcheck="false" rows="${Math.min(15,Math.max(6,o.code.split('\n').length))}"></textarea><div class="btns"><button class="run">▶ Run</button><button class="rst">↺ Reset</button></div></div><div><label class="t">👀 Output</label><iframe sandbox="allow-scripts" title="Output" style="height:${o.h||190}px"></iframe></div></div>${o.hint?`<p class="hint">💡 ${o.hint}</p>`:''}</div>`;
+  const ta=el.querySelector('textarea'),fr=el.querySelector('iframe');ta.value=o.code;
+  const run=()=>{fr.srcdoc=doc(ta.value)};
+  el._run=run;el.querySelector('.run').onclick=run;el.querySelector('.rst').onclick=()=>{ta.value=o.code;run()};run()});
+ root.querySelectorAll('.grp').forEach(g=>{const ps=[...g.querySelectorAll(':scope>.gp')],t=g.querySelector('.gt');
+  ps.forEach((q,i)=>{const b=document.createElement('button');b.textContent=q.dataset.l;t.append(b);b.onclick=()=>{ps.forEach((x,j)=>x.classList.toggle('on',j==i));q.querySelectorAll('.ex').forEach(e=>e._run&&e._run());[...t.children].forEach((x,j)=>x.classList.toggle('on',j==i))}});t.firstChild.click()});
+ root.querySelectorAll('.sc').forEach(c=>c.querySelector('button').onclick=()=>{const h=[...root.querySelectorAll('h2:not(.sh)')].find(h=>h.textContent.includes(c.dataset.j));if(h)h.scrollIntoView({behavior:'smooth'})});
+ root.querySelectorAll('[data-w]').forEach(el=>WID[el.dataset.w](el));
+ root.querySelectorAll('.cp').forEach(b=>b.onclick=()=>{const t=b.closest('.cb').querySelector('pre').textContent;try{navigator.clipboard.writeText(t)}catch(e){}b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1200)});
+}
+
+/* ---------- widgets ---------- */
+WID.tv=el=>{const chs=[['🐭 Cartoons','#ffd23f'],['⚽ Sports','#7be0a1'],['🎬 Movies','#ff6b9d'],['🍳 Cooking','#4cc9f0']];let c=0,v=3;
+ el.innerHTML=`<div class="card tvw"><div class="tv"><div class="scr"></div><div class="vol"></div></div><div class="remote"><button data-a="p" title="Previous channel">⏮</button><button data-a="n" title="Next channel">⏭</button><button data-a="d" title="Volume down">🔉</button><button data-a="u" title="Volume up">🔊</button></div><div class="map">📺 TV = your HTML page<br>🎮 Remote = the DOM<br>🧑 You = JavaScript</div></div>`;
+ const s=el.querySelector('.scr'),vo=el.querySelector('.vol');
+ const draw=()=>{s.textContent=chs[c][0];s.style.background=chs[c][1];vo.textContent='🔊 Volume: '+'█'.repeat(v)+'░'.repeat(10-v)};draw();
+ el.querySelector('.remote').onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a=='n')c=(c+1)%4;if(a=='p')c=(c+3)%4;if(a=='u')v=Math.min(10,v+1);if(a=='d')v=Math.max(0,v-1);draw()}};
+
+WID.tree=el=>{const T=[['document',320,24,'d',''],['html',320,78,'e','document'],['head',170,134,'e','html'],['body',460,134,'e','html'],['title',170,190,'e','head'],['h1',380,190,'e','body'],['p',540,190,'e','body'],['My Text',170,246,'t','title'],['My Header',380,246,'t','h1'],['My Paragraph',540,246,'t','p']];
+ const by={};T.forEach(n=>by[n[0]]=n);const w=n=>n[0].length*9+30;let s='<svg class="sv" viewBox="0 0 640 275" role="img" aria-label="DOM tree of a small page">';
+ T.forEach(n=>{const p=by[n[4]];if(p)s+=`<line x1="${p[1]}" y1="${p[2]+17}" x2="${n[1]}" y2="${n[2]-17}"/>`});
+ T.forEach(n=>{const col={d:'#ffd23f',e:'#4cc9f0',t:'#fff'}[n[3]],x=n[1]-w(n)/2;s+=`<g class="nd" data-n="${n[0]}"><rect x="${x}" y="${n[2]-17}" width="${w(n)}" height="34" rx="${n[3]=='t'?17:8}" fill="${col}"${n[3]=='t'?' stroke-dasharray="5 4"':''}/><text x="${n[1]}" y="${n[2]+5}">${n[3]=='e'?'&lt;'+n[0]+'&gt;':n[3]=='t'?'“'+n[0]+'”':n[0]}</text></g>`});
+ el.innerHTML=`<div class="card">${s}</svg><p class="cap">👆 Click any box! Solid boxes are <b>element nodes</b>, dashed bubbles are <b>text nodes</b>.</p></div>`;
+ const cap=el.querySelector('.cap');
+ el.querySelectorAll('.nd').forEach(g=>g.onclick=()=>{const n=by[g.dataset.n],k=T.filter(x=>x[4]==n[0]).map(x=>x[0]);
+  cap.textContent=`${n[0]} is ${n[3]=='t'?'a text node (the words inside a tag)':n[3]=='d'?'the root of everything: the document':'an element node (a tag)'}. ${n[4]?'Parent: '+n[4]+'. ':''}${k.length?'Children: '+k.join(', ')+'.':'No children: it is a leaf!'}`})};
+
+const MV={
+currency:{t:'onchange',m:'Store the exchange rates for demonstration purposes.',v:'Renders the user interface and displays the converted amount.',c:'Handles user interactions, listens for input events (the ‘onchange’ event), converts the amount and sends it to the View.'},
+catch:{t:'click',m:'Store the colors and shapes which you want to show on the UI.',v:'Renders the user interface and displays the converted color or shape.',c:'Handles user interactions, listens for the ‘changeColor’ and ‘changeShape’ events, takes data from the Model and sends it to the View.'},
+drum:{t:'click / keydown',m:'Store the instruments and their audios which you want to play on the UI.',v:'Renders the user interface.',c:'Handles user interactions, listens for the ‘click’ and ‘keydown’ events, takes data from the Model and sends it to the View.'},
+keycode:{t:'keypress',m:'Store the event object.',v:'Renders the key name and key code on the UI.',c:'Handles user interactions, listens for the ‘keypress’ event, takes data from the Model and sends it to the View.'},
+counter:{t:'keyup',m:'Store the remaining and total characters.',v:'Renders the key input by the user on the UI.',c:'Handles user interactions, listens for events, and manages the flow of data between the Model and View.'},
+filter:{t:'keyup',m:'Store the table data.',v:'Renders the filtered table on the UI.',c:'Handles user interactions, listens for events, and manages the flow of data between the Model and View.'},
+sort:{t:'click on a header',m:'Store the table on the UI.',v:'Renders the sorted table on the UI.',c:'Handles user interactions, listens for events, and manages the flow of data between the Model and View.'},
+feedback:{t:'click',m:'Store the feedback, give the selected feedback.',v:'Renders the UI as shown in the project.',c:'Handles user interactions, listens for events, and manages the flow of data between the Model and View.'}};
+WID.mvc=el=>{const d=MV[el.dataset.k];
+ const A=(s,p)=>`<path data-s="${s}" d="${p}" marker-end="url(#ah)"/>`;
+ el.innerHTML=`<div class="card"><svg class="sv" viewBox="0 0 640 262" role="img" aria-label="MVC flow diagram"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9b6bff" stroke="none"/></marker></defs>
+ <g data-s="0,4"><rect x="20" y="100" width="110" height="60" rx="14" fill="#ffd23f"/><text x="75" y="136">👤 User</text></g>
+ <g data-s="1,2,3"><rect x="200" y="100" width="140" height="60" rx="14" fill="#ff6b9d"/><text x="270" y="136">🎮 Controller</text></g>
+ <g data-s="2"><rect x="200" y="196" width="140" height="52" rx="14" fill="#4cc9f0"/><text x="270" y="228">🗃️ Model</text></g>
+ <g data-s="3,4"><rect x="430" y="100" width="150" height="60" rx="14" fill="#7be0a1"/><text x="505" y="136">🖼️ View</text></g>
+ ${A('0','M130 130H198')}${A('2','M270 162V194')}${A('3','M340 130H428')}${A('4','M505 98V44H75V98')}
+ <g data-s="0"><text class="tx" x="164" y="120">${d.t}</text></g><g data-s="3"><text class="tx" x="384" y="120">data</text></g><g data-s="4"><text class="tx" x="290" y="36">renders the UI</text></g><g data-s="2"><text class="tx" x="330" y="182" style="text-anchor:start">asks / saves</text></g></svg>
+ <p class="cap">Press play to watch one trip around the loop.</p><button class="pbtn">▶ Play the flow</button></div>
+ <div class="mc"><div style="background:#4cc9f0"><b>🗃️ Model (M)</b><br>${d.m}</div><div style="background:#7be0a1"><b>🖼️ View (V)</b><br>${d.v}</div><div style="background:#ff6b9d"><b>🎮 Controller (C)</b><br>${d.c}</div></div>`;
+ const cap=el.querySelector('.cap'),parts=[...el.querySelectorAll('[data-s]')];
+ const msgs=[`👤 The user does something (${d.t}).`,'🎮 The Controller notices the event.','🗃️ The Controller asks the Model for the data.','🖼️ The Controller hands that data to the View.','✨ The View updates the screen, and the user sees the result!'];
+ el.querySelector('.pbtn').onclick=()=>{let i=0;const go=()=>{if(i>4){parts.forEach(p=>p.classList.remove('dim'));cap.textContent='That is one full loop! Every project below follows it.';return}
+  parts.forEach(p=>p.classList.toggle('dim',!p.dataset.s.split(',').includes(String(i))));cap.textContent=msgs[i++];setTimeout(go,1300)};go()}};
+
+let PN=0;
+WID.prop=el=>{const g='pm'+(PN++);el.innerHTML=`<div class="card"><div class="pc"><span><b>Mode:</b> <label><input type="radio" name="${g}" value="bubble" ${el.dataset.k?"":"checked"}> Bubbling ⬆️</label> <label><input type="radio" name="${g}" value="capture" ${el.dataset.k?"checked":""}> Capturing ⬇️</label></span><label><b>stopPropagation() at:</b> <select><option value="none">nobody</option><option>button</option><option>span</option><option>div</option></select></label></div>
+ <div class="pb" data-n="body">body<div data-n="div">div<span data-n="span">span<br><button data-n="button">Click Me!</button></span></div></div><div class="plog">👆 Click any box, even the pink one!</div></div>`;
+ let mode=el.dataset.k?'capture':'bubble',stop='none',k=0;const log=el.querySelector('.plog');
+ el.querySelectorAll('input').forEach(r=>r.onchange=()=>mode=r.value);el.querySelector('select').onchange=e=>stop=e.target.value;
+ el.onmousedown=()=>{k=0;log.innerHTML=''};
+ const hit=(e,n,ph)=>{if(ph!=mode)return;const node=e.currentTarget,i=k++;setTimeout(()=>{node.classList.add('flash');setTimeout(()=>node.classList.remove('flash'),420);log.append(`${n} was clicked (${ph})`,document.createElement('br'))},i*480);if(stop==n)e.stopPropagation()};
+ el.querySelectorAll('[data-n]').forEach(n=>{const nm=n.dataset.n;n.addEventListener('click',e=>hit(e,nm,'capture'),true);n.addEventListener('click',e=>hit(e,nm,'bubble'))})};
+
+/* ---------- chapters ---------- */
+const CH={};
+CH.day9=()=>[
+`<div class="hero"><h1>Day 9 · Introduction to the DOM 🌳</h1><p>Today’s agenda: what the DOM is, different ways to integrate HTML and JS, and how to get the reference of an HTML element in JS.</p></div>`,
+SUM([['What is the DOM','📺 What is the DOM?','The DOM is the tree the browser builds from your HTML. Like a TV remote, it is the bridge that lets JavaScript control the page.'],['Integrate HTML and JS','🔌 Integrate HTML and JS','Write JS inside a script tag in your HTML, then open Inspect and the Console tab to see console.log output.'],['Getting the reference','🎯 Getting an element','Four ways to grab an element: by id, by class name, by name and by tag name.'],['DOM manipulation','🛠️ DOM manipulation','Use JS to add, remove and modify elements: setAttribute, innerText, background colour and fontSize.'],['Your task','🏆 Your task','Change the colour, background, margin, padding, font size, font weight, height and width of a div using the DOM.']]),
+N('🦉','Till now, we’ve built static web pages. That means our webpage did not interact with the user, right? Let’s see an analogy of what the DOM is.'),
+H('What is the DOM? 📺'),
+P('Imagine this 🤔 you are watching TV and you don’t like the show that’s being streamed. You want to change it and also increase the volume. To do that, there has to be a way for you to interact with your television. So how do you control your TV? By using a <b>remote</b>! The remote serves as the <b>bridge</b> which allows you to interact with your television.'),
+Wd('tv'),
+P('In the same way, JavaScript helps you to interact with the HTML page via the <b>DOM</b>. For example, say that you want a button to change colors when it gets clicked, or you want text to be changed. First, you need to reference those elements from your JavaScript.'),
+UL(['The DOM is a tree-like representation of the web page that gets loaded into the browser.','Whenever an HTML document is loaded in the browser, another representation of that document is created. That is known as the DOM.']),
+P('Let’s suppose you have this code:'),
+C('HTML',`<!DOCTYPE html>
+<html>
+  <head>
+    <title>My Text</title>
+  </head>
+  <body>
+    <h1>My Header</h1>
+    <p>My Paragraph</p>
+  </body>
+</html>`),
+P('The browser turns it into this tree. 👇'),
+Wd('tree'),
+N('📖','The <b>Document Object Model (DOM)</b> is an interface for web documents. It represents the page so that programs can change the document structure, style, and content. The DOM represents the document as nodes and objects; that way, programming languages can interact with the page.'),
+H3('See the DOM tree in the console'),
+P('To see the whole DOM tree in the console, use the <code>childNodes</code> property. Try it, the output panel is our mini console!'),
+X('Printing the childNodes of the document',`<h1>My Header</h1>
+<p>My Paragraph</p>
+<script>
+console.log(document.childNodes);
+<\/script>`,{h:170}),
+P('A web page is a document that can be displayed in the browser window or as the HTML source in our VS Code. In both cases it is the same document, but the DOM representation allows it to be manipulated as an object-oriented representation. Because it is object-oriented, it can be modified with a scripting language such as JavaScript. The web browser creates a DOM of the webpage when the page is loaded, as a tree of objects like the one above.'),
+H('Integrate HTML and JS 🔌'),
+P('There are different ways to connect them. Today we use the <code>&lt;script&gt;</code> tag inside the HTML. (Next chapter: the external <code>.js</code> file.) Inside the script tag you can write your JS code:'),
+C('HTML',`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Connecting JS</title>
+</head>
+<body>
+  <script>
+    function doSomething(){
+      // Your Code Goes Here
+    }
+  <\/script>
+</body>
+</html>`),
+P('As you already know, you should use the console inside your JS code, so let’s write <code>console.log()</code> in the script tag:'),
+X('console.log inside a script tag',`<!DOCTYPE html>
+<html>
+  <head>
+    <title>My Text</title>
+  </head>
+  <body>
+    <h1>My Header</h1>
+    <p>My Paragraph</p>
+    <script>
+      console.log("Oh my Friend")
+    <\/script>
+  </body>
+</html>`,{h:150}),
+N('🤔','Till now, a <code>.js</code> file runs in VS Code using <code>node filename</code>. But this is a <code>.html</code> file, and we open HTML in a browser. So where do we see the console? <ul class="l"><li><b>Step 1:</b> Run the HTML file in the browser.</li><li><b>Step 2:</b> Right click and click on <b>Inspect</b>.</li><li><b>Step 3:</b> You can see <b>Console</b> beside Elements.</li></ul>'),
+H('Getting the reference of an HTML element 🎯'),
+P('Users can access HTML elements with JavaScript in different ways from the DOM. Here are four of them. (Psst, there is a fifth, <code>querySelector</code>, which you will meet on Day 11.)'),
+`<div class="card" style="overflow:auto"><table class="cmp"><tr><th>Method</th><th>Finds</th><th>Gives back</th></tr>
+<tr><td><code>getElementById("id")</code></td><td>the element with that id</td><td>one Element</td></tr>
+<tr><td><code>getElementsByClassName("cls")</code></td><td>all elements with that class</td><td>array-like object</td></tr>
+<tr><td><code>getElementsByName("name")</code></td><td>all elements with that name attribute</td><td>NodeList</td></tr>
+<tr><td><code>getElementsByTagName("tag")</code></td><td>all elements with that tag</td><td>live HTMLCollection</td></tr></table></div>`,
+GO(),GP('getElementById',1),
+P('The Document method <code>getElementById()</code> returns an Element object representing the element whose id property matches the specified string. Since element IDs are required to be unique, they’re a useful way to get access to a specific element quickly.'),
+X('Get HTML element by Id',`<h1 id="mirai"> Hello Geeks!</h1>
+<h2>keep calm and code with Mirai🙂</h2>
+
+<script>
+	// Accessing the element by getElementById method
+	let temp = document.getElementById("mirai");
+	console.log(temp);
+	console.log(temp.innerHTML);
+<\/script>`,{h:180}),
+GP('getElementsByClassName'),
+P('Returns an array-like object of all child elements which have all of the given class name(s). When called on the document object, the complete document is searched, including the root node. You may also call it on any element; it will return only elements which are descendants of that root element.'),
+X('Get HTML elements by className',`<h1 class="mirai"> Hello Geeks-1</h1>
+<h1 class="mirai"> Hello Geeks-2</h1>
+<h1 class="mirai"> Hello Geeks-3</h1>
+<h2>keep calm and code with Mirai🙂</h2>
+
+<script>
+	// Accessing the elements by getElementsByClassName method
+	let temp = document.getElementsByClassName("mirai");
+	console.log(temp[0]);
+	console.log(temp[1]);
+	console.log(temp[2]);
+<\/script>`,{h:260}),
+GP('getElementsByName'),
+P('The <code>getElementsByName()</code> method of the Document object returns a NodeList collection of elements with a given <code>name</code> attribute in the document.'),
+X('Get HTML elements by Name',`<h1 name="mirai"> Hello Geeks-1</h1>
+<h1 name="mirai"> Hello Geeks-2</h1>
+<h1 name="mirai"> Hello Geeks-3</h1>
+<h2>keep calm and code with Mirai🙂</h2>
+
+<script>
+	// Accessing the elements by getElementsByName method
+	let temp = document.getElementsByName("mirai");
+	console.log(temp[0]);
+	console.log(temp[1]);
+	console.log(temp[2]);
+<\/script>`,{h:260}),
+GP('getElementsByTagName'),
+P('The <code>Element.getElementsByTagName()</code> method returns a live HTMLCollection of elements with the given tag name.'),
+X('Get HTML elements by tagName',`<h1> Hello Geeks-1</h1>
+<h1> Hello Geeks-2</h1>
+<h1> Hello Geeks-3</h1>
+<h2>keep calm and code with Mirai🙂</h2>
+
+<script>
+	// Accessing the elements by getElementsByTagName method
+	let temp = document.getElementsByTagName("h1");
+	console.log(temp[0]);
+	console.log(temp[1]);
+	console.log(temp[2]);
+<\/script>`,{h:260}),
+GC(),
+H('DOM manipulation 🛠️'),
+P('DOM manipulation is when you use JavaScript to <b>add, remove, and modify</b> elements of a website.'),
+H3('Adding an attribute'),
+P('In HTML, tags may have attributes. When the browser parses the HTML to create DOM objects for tags, it recognizes standard attributes and creates DOM properties from them.'),
+C('Syntax',`let elementVar = document.getElementById("element_id");
+elementVar.setAttribute("attribute", "value");`),
+X('setAttribute: turn the blue heading pink',`<h1 id="heading" style="color:blue">I love Mirai </h1>
+<button id="go">Change attribute</button>
+
+<script>
+	let elementVar = document.getElementById("heading");
+	document.getElementById("go").addEventListener("click", function () {
+		elementVar.setAttribute("style", "color:hotpink");
+		console.log(elementVar.getAttribute("style"));
+	});
+<\/script>`,{h:190,hint:'In class we did this live in the browser console on a real page. Now you can do it right here.'}),
+H3('innerText'),
+P('The <code>innerText</code> property sets or returns the text content of an element. In class we set the innerText of the document body to ‘Akhil Sharma’ on Amazon, using this one-liner in the console:'),
+C('Console',`document.body.innerText = 'Akhil Sharma';`),
+X('innerText: change the words',`<p id="msg">Hello, I am some text 🙂</p>
+<button onclick="document.getElementById('msg').innerText = 'Akhil Sharma'">
+  Set innerText
+</button>`,{h:130}),
+H3('Adding style: background colour and fontSize'),
+P('On Wikipedia we searched for Rohit Sharma and, using DOM manipulation, changed the text, background color, and font size.'),
+X('Change text, background and fontSize',`<p id="name" style="padding:8px">Rohit Sharma</p>
+<button onclick="change()">Change it!</button>
+
+<script>
+	function change() {
+		const el = document.getElementById("name");
+		el.innerText = "Akhil Sharma";
+		el.style.backgroundColor = "gold";
+		el.style.fontSize = "32px";
+	}
+<\/script>`,{h:170}),
+H('Your task 🏆'),
+P('Change the colour, background colour, margin, padding, font size, font weight, height and width of a div using the DOM. Play with the sliders below to see how each property behaves, then build your own!'),
+L([['Task reference page','https://akhil-06.github.io/sticky_notes/dom.html']]),
+X('Task lab: style a div with the DOM',`<div style="border:2px dashed #999;display:inline-block">
+  <div id="box" style="background:#9b6bff;color:#fff">Style me! ✨</div>
+</div>
+<p>colour <input type="color" value="#ffffff" oninput="set('color',this.value)">
+background <input type="color" value="#9b6bff" oninput="set('backgroundColor',this.value)"><br>
+font size <input type="range" min="12" max="40" value="16" oninput="set('fontSize',this.value+'px')">
+weight <input type="range" min="100" max="900" step="100" value="400" oninput="set('fontWeight',this.value)"><br>
+margin <input type="range" min="0" max="30" value="0" oninput="set('margin',this.value+'px')">
+padding <input type="range" min="0" max="30" value="0" oninput="set('padding',this.value+'px')"><br>
+height <input type="range" min="20" max="120" value="20" oninput="set('height',this.value+'px')">
+width <input type="range" min="60" max="300" value="100" oninput="set('width',this.value+'px')"></p>
+<script>
+	const d = document.getElementById("box");
+	function set(prop, value) { d.style[prop] = value; }
+<\/script>`,{h:330})
+].join('');
+
+CH.dom2=()=>[
+`<div class="hero"><h1>DOM-2 · Event handling 🖱️</h1><p>Agenda: integrate HTML and JS using an external file, then event handling: inline events (mouse, keyboard, simple), the event object and preventDefault.</p></div>`,
+SUM([['external file','📁 External JS file','For bigger code, keep JS in its own .js file and link it with script src.'],['Event handling','🎉 Event handling','JavaScript reacts to what users do. Inline handlers are written straight in an HTML attribute.'],['Mouse events','🐭 Mouse events','mouseover, mouseenter and mouseleave react to the pointer.'],['Keyboard events','⌨️ Keyboard events','keypress, keydown and keyup react to keys being pressed and released.'],['Simple events','👆 Simple events','click, change and submit cover buttons, input values and forms.'],['The event object','📦 The event object','A container with info about what happened: type, source and more.'],['preventDefault','🛑 preventDefault','Cancels the default action, like checking a box or following a link.'],['currency converter','💱 Currency converter','Project: use onchange and an exchange-rate Model to show a converted amount.'],['catch me','🏃 Catch me if you can','EA project: buttons that change a shape’s color and shape.']]),
+H('Integrate HTML and JS using an external file 📁'),
+P('For larger and more complex JavaScript code, it is better to store the code in a separate <code>.js</code> file and link it to the HTML file using the <code>&lt;script&gt;</code> tag. This promotes code organization and reusability.'),
+P('<b>1. Create an HTML file</b> (e.g. <code>index.html</code>):'),
+C('index.html',`<!DOCTYPE html>
+<html>
+<head>
+    <title>External JavaScript Example</title>
+</head>
+<body>
+    <h1>Hello, World!</h1>
+    <\!-- Include the external JavaScript file -->
+    <script src="external.js"><\/script>
+</body>
+</html>`),
+P('<b>2. Create an external JavaScript file</b> (e.g. <code>external.js</code>):'),
+C('external.js',`// This is the external JavaScript file
+console.log("Hello World")`),
+P('In the <code>src</code> attribute of the <code>&lt;script&gt;</code> tag, you should provide the correct path to the external JavaScript file.'),
+H('Event handling 🎉'),
+P('Think of Flipkart. In Module 3 you built a static website with HTML and CSS. But Flipkart is <b>dynamic</b>, and JavaScript is what makes a website dynamic, through event handling. Event handling in JavaScript is a software routine that processes actions that happen when a user interacts with the page, such as mouse movements and keystrokes.'),
+N('🛒','When you type ‘mouse’ in the Electronics section, a dropdown menu appears. That functionality is achieved using JavaScript.'),
+H3('Inline event handling'),
+P('Inline event handling means directly specifying JavaScript event handlers within an HTML element’s attributes.'),
+UL(['<b>Mouse events:</b> onmouseover, onmouseenter, onmouseleave (the agenda calls the first one “onMouseHover”, but the real event is <code>mouseover</code>)','<b>Keyboard events:</b> onkeypress, onkeyup, onkeydown','<b>Simple events:</b> onclick, onchange, onsubmit']),
+X('Our very first inline event',`<button onclick="alert('Button clicked!')">Click Me</button>`,{cp:'GRzRVWW',h:130}),
+H('Mouse events 🐭'),
+P('The MouseEvent interface represents events that occur due to the user interacting with a pointing device (such as a mouse).'),
+GO(),GP('onmouseover',1),
+P('The mouseover event occurs when the mouse pointer is moved over an element. On Flipkart, when you hover your mouse on an image, a big detailed image appears. That is done with mouseover.'),
+X('Hover over the text',`<!DOCTYPE html>
+<html>
+<head>
+    <title>Mouse Hover Example</title>
+</head>
+<body>
+    <p onmouseover="alert('Mouse is hovering over the text!')">Hover over me to see an alert.</p>
+</body>
+</html>`,{cp:'OJdJKgj',h:130}),
+GP('onmouseenter'),
+P('On an e-commerce platform like Flipkart, users navigate through product categories. Mouseenter events can be used to create interactive dropdown menus for category navigation, enhancing the browsing experience.'),
+X('Enter the paragraph',`<!DOCTYPE html>
+<html>
+<head>
+    <title>Mouse enter (Mouseenter) Event Example</title>
+</head>
+<body>
+    <p onmouseenter="alert('Mouse entered the paragraph!')">When you enter the mouse pointer.</p>
+</body>
+</html>`,{cp:'abXbeyo',h:130}),
+GP('onmouseleave'),
+P('When my mouse pointer goes out of the menu, the dropdown product list is hidden. We achieve this using the ‘mouseleave’ event.'),
+X('Leave the paragraph',`<!DOCTYPE html>
+<html>
+<head>
+    <title>Mouse leave (Mouse leave) Event Example</title>
+</head>
+<body>
+    <p onmouseleave="alert('Mouse leave the paragraph!')">Mouse leave the paragraph!</p>
+</body>
+</html>`,{cp:'BaMaXdm',h:130}),
+GC(),
+H('Keyboard events ⌨️'),
+P('Keyboard events let you detect and respond to the keyboard. They are triggered when the user presses, holds, or releases a key. <b>Click inside the output box first</b>, then type!'),
+GO(),GP('onkeypress',1),
+P('The keypress event is triggered when a key is pressed and generates a character. When we search on Google, a key event is there, and after it some action is performed, like showing search results.'),
+X('Keypress',`<!DOCTYPE html>
+<html>
+<head>
+    <title>Inline Keypress Event</title>
+</head>
+<body>
+
+<input type="text" onkeypress="alert('Key pressed!')">
+
+</body>
+</html>`,{cp:'MWLWNvZ',h:130}),
+GP('onkeydown'),
+P('The keydown event is triggered when a key is initially pressed down.'),
+X('Keydown',`<!DOCTYPE html>
+<html>
+<head>
+    <title>Inline Keydown Event</title>
+</head>
+<body>
+
+<input type="text" onkeydown="alert('Key down!')">
+
+</body>
+</html>`,{cp:'qBgBePd',h:130}),
+GP('onkeyup'),
+P('The keyup event is triggered when a key is released after being pressed down.'),
+X('Keyup',`<!DOCTYPE html>
+<html>
+<head>
+    <title>Inline Keyup Event</title>
+</head>
+<body>
+
+<input type="text" onkeyup="alert('Key released!')">
+
+</body>
+</html>`,{cp:'WNPNVZJ',h:130}),
+GC(),
+N('🎹','<b>Bonus lab:</b> watch the order in which one key press fires all three events.'),
+X('keydown, keypress, keyup together',`<input type="text" placeholder="type one letter"
+  onkeydown="console.log('1. keydown')"
+  onkeypress="console.log('2. keypress')"
+  onkeyup="console.log('3. keyup')">`,{h:170,hint:'keypress is old and deprecated, so modern code prefers keydown.'}),
+H('Simple events 👆'),
+P('A “simple event” is a basic event handler that gets triggered in response to a specific event in the browser.'),
+GO(),GP('onclick',1),
+P('The <code>onclick</code> event is one of the most commonly used handlers, used to trigger a function when an HTML element is clicked. On Flipkart, when I click the ‘+’ icon it increases the count of the item.'),
+X('Onclick',`<!DOCTYPE html>
+<html>
+<head>
+  <title>Inline onclick Event Example</title>
+</head>
+<body>
+
+<button id="myButton" onclick="alert('Button was clicked!')">Click me!</button>
+
+</body>
+</html>`,{cp:'Vwgworj',h:130}),
+GP('onchange'),
+P('The <code>onchange</code> event occurs when the value of an HTML element is changed. On Flipkart, when we change the price for search results, onchange is applied.'),
+X('Onchange: type something, then press Enter',`<!DOCTYPE html>
+<html>
+<head>
+  <title>Inline onchange Event Example</title>
+</head>
+<body>
+
+<label for="myInput">Type something: </label>
+<input type="text" id="myInput" onchange="document.getElementById('result').textContent = 'Value changed: ' + this.value;">
+
+<p id="result">Value will be displayed here</p>
+
+</body>
+</html>`,{cp:'PoVoMOK',h:150,hint:'When the value changes in the input and you press Enter (or click away), the text below updates.'}),
+GP('onsubmit'),
+P('The “onsubmit” event is typically associated with HTML forms. It triggers when a user submits a form by clicking a submit button or by pressing Enter after filling out the fields.'),
+X('Onsubmit: validate the form',`<!DOCTYPE html>
+<html>
+<head>
+    <title>Submit Event Example</title>
+</head>
+<body>
+    <form onsubmit="return validateForm()">
+        <input type="text" name="username" placeholder="Enter your username" required>
+        <input type="password" name="password" placeholder="Enter your password" required>
+        <button type="submit">Submit</button>
+    </form>
+
+    <script>
+        function validateForm() {
+            const username = document.getElementsByName("username")[0].value;
+            const password = document.getElementsByName("password")[0].value;
+
+            if (username === "" || password === "") {
+                alert("Both fields must be filled out.");
+                return false; // Prevent form submission
+            }
+            console.log("All good! The form would be sent now."); // added for the demo
+            return false; // added so this demo page does not navigate away
+        }
+    <\/script>
+</body>
+</html>`,{cp:'MWLWNOZ',h:200}),
+GC(),
+H('The event object 📦'),
+P('<b>Event:</b> something that happens in a program, such as a mouse click, keyboard input, a timer expiring, or a button being pressed.'),
+P('<b>Event object:</b> a container that holds information about a specific event: its type, source, and any relevant data. It is generated by the system and passed to the event handler.'),
+X('Print the event object',`<!DOCTYPE html>
+<html>
+<head>
+    <title>Inline Keydown Event</title>
+</head>
+<body>
+
+<input type="text" onkeydown=console.log(event)>
+
+</body>
+</html>`,{cp:'gOqOVox',h:160,hint:'Here a KeyboardEvent is an object holding info about the event. Press the key “s” and you will see key: "s".'}),
+H('event.preventDefault() 🛑'),
+P('The <code>preventDefault()</code> method cancels the event if it is cancelable, meaning the default action that belongs to the event will not occur. It is useful when:'),
+UL(['Clicking on a “Submit” button: prevent it from submitting a form','Clicking on a link: prevent the link from following the URL']),
+X('Try to check this box',`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>preventDefault Example</title>
+</head>
+<body>
+
+Try to check this box: <input type="checkbox" id="myCheckbox" onclick="event.preventDefault();">
+
+<p>Toggling a checkbox is the default action of clicking on a checkbox. The preventDefault() method prevents this from happening.</p>
+
+</body>
+</html>`,{cp:'Jjxjgpd',h:170,hint:'The checkbox refuses to get checked because preventDefault() cancelled its default action.'}),
+H('Task by educator: currency converter 💱'),
+P('<b>You have to make this project.</b> After going through the project, I am sure that you have many questions. From where will we get the data? Which part needs DOM manipulation? What to write in HTML and what in JavaScript? <i>Wait, you will get the answers after reading this chapter.</i>'),
+L([['Project to build','https://akhil-06.github.io/sbdskcbnqe/']]),
+P('Let’s discuss the MVC architecture approach for this project. MVC splits the work into three jobs:'),
+Wd('mvc','currency'),
+H3('Detailed MVC implementation'),
+UL(['<b>Model (M):</b> store the exchange rates for demonstration purposes.','<b>View (V):</b> renders the user interface and displays the converted amount.','<b>Controller (C):</b> handles user interactions and manages the flow of data between Model and View. Listens to the ‘onchange’ event. Converts the amount and sends it to the View part.']),
+X('Pseudo code, running for real',`<input type="number" id="amount" value="10" onchange="convertCurrency()">
+<select id="from" onchange="convertCurrency()"><option value="usd">USD</option><option value="eur">EUR</option><option value="gbp">GBP</option></select>
+→
+<select id="to" onchange="convertCurrency()"><option value="eur">EUR</option><option value="usd">USD</option><option value="gbp">GBP</option></select>
+<h3>Result: <span id="result"></span></h3>
+
+<script>
+function convertCurrency() {
+      const amount = parseFloat(document.getElementById("amount").value);
+      const fromCurrency = document.getElementById("from").value;
+      const toCurrency = document.getElementById("to").value;
+
+      // Exchange rates for demonstration purposes
+      const exchangeRates = {
+        usd: {
+          eur: 0.85,
+          gbp: 0.75,
+        },
+        eur: {
+          usd: 1.18,
+          gbp: 0.89,
+        },
+        gbp: {
+          usd: 1.33,
+          eur: 1.12,
+        },
+      };
+
+      if (isNaN(amount)) {
+        alert("Please enter a valid amount.");
+        document.getElementById("result").textContent = "";
+      } else if (fromCurrency === toCurrency) {
+        document.getElementById("result").textContent = amount.toFixed(2);
+      } else if (exchangeRates[fromCurrency] && exchangeRates[fromCurrency][toCurrency]) {
+        const convertedAmount = amount * exchangeRates[fromCurrency][toCurrency];
+        document.getElementById("result").textContent = convertedAmount.toFixed(2);
+      } else {
+        alert("Unsupported currency conversion.");
+        document.getElementById("result").textContent = "";
+      }
+    }
+convertCurrency(); // run once so the page starts filled in
+<\/script>`,{h:240}),
+H('EA task: catch me if you can 🏃'),
+L([['Project to build','https://akhil-06.github.io/catch-me-if-you-can-geek/']]),
+Wd('mvc','catch'),
+H3('Detailed MVC implementation'),
+UL(['<b>Model (M):</b> store all the colors and shapes.','<b>View (V):</b> renders the user interface and displays the converted color or shapes.','<b>Controller (C):</b> handles user interactions and manages the flow of data between Model and View. Listens to the ‘changeColor’ and ‘changeShape’ events. Takes data from the Model and sends it to the View part.']),
+P('Here is the pseudo code from the notes:'),
+C('Pseudo code',`let color = [
+ // store color
+];
+
+let shape = [
+	//store the shapes
+];
+
+let index = 0;
+
+let cShape = document.getElementById("change-shape");
+let cColor = document.getElementById("change-color");
+
+cShape.addEventListener("click", changeShape);
+cColor.addEventListener("click", changeColor);
+
+function changeColor() {
+// change the color code
+}
+
+function changeShape() {
+  // change shape code
+}`),
+P('And here it is with the blanks filled in, so you can see one possible finish:'),
+X('Pseudo code, filled in',`<div id="box" style="width:90px;height:90px;margin:8px;background:tomato"></div>
+<button id="change-color">Change color</button>
+<button id="change-shape">Change shape</button>
+
+<script>
+let color = ["tomato", "gold", "limegreen", "dodgerblue", "orchid"];   // Model
+let shape = ["0%", "50%", "25%"];                                       // Model (border-radius)
+let index = 0, sIndex = 0;
+
+let box = document.getElementById("box");
+let cShape = document.getElementById("change-shape");
+let cColor = document.getElementById("change-color");
+
+cShape.addEventListener("click", changeShape);   // Controller
+cColor.addEventListener("click", changeColor);
+
+function changeColor() {
+  index = (index + 1) % color.length;
+  box.style.backgroundColor = color[index];      // View
+}
+
+function changeShape() {
+  sIndex = (sIndex + 1) % shape.length;
+  box.style.borderRadius = shape[sIndex];        // View
+}
+<\/script>`,{h:210})
+].join('');
+
+CH.day11=()=>[
+`<div class="hero"><h1>Day 11 · Events in JavaScript 🫧</h1><p>Agenda: Events, Event listener, Event handlers, Event bubbling and delegation, Event capturing, Strict mode in JavaScript.</p></div>`,
+SUM([['1. Events','⚡ Events','Things that happen on a page, like clicks, changes and hovers, trigger JavaScript.'],['2. Event listener','👂 Event listener','addEventListener(event, handler, options) watches an element and runs your function.'],['3. Event handlers','🧰 Event handlers','The function that runs when the event fires, for example a product category filter.'],['4. Event bubbling','🫧 Bubbling and delegation','Events travel up to parents. Delegation uses this to handle many children with one listener. stopPropagation stops the trip.'],['5. Event capturing','🪂 Event capturing','The opposite path: from the outermost element down to the target. Switch it on with true.'],['6. Strict','🛡️ Strict mode','Add "use strict"; to catch mistakes like undeclared variables.'],['drum kit','🥁 Drum kit','Session project: click or press keys to play sounds.'],['key code','⌨️ Key code','EA project: show the key name and key code on screen.']]),
+N('🦉','Alright, class, today we’re going to dive into the exciting world of JavaScript events and event handling. Events are what make your web pages interactive and dynamic.'),
+P('Every time you interact with the webpage, an interaction occurs that we call an <b>event</b>. Today we will see the types of events handled in JavaScript and how event functions work.'),
+N('💡','An event is something that happens when the user interacts with the web page: clicking a link or button, entering text into an input box, making a selection in a select box, pressing a key, moving the mouse pointer, submitting a form, and so on.'),
+P('There are other events the browser triggers, like page load and unload. Events are a part of the <a href="https://www.w3.org/TR/REC-DOM-Level-1/introduction.html" target="_blank" rel="noopener">Document Object Model</a> (DOM), and every HTML element contains a set of events that can trigger JavaScript code.'),
+P('Imagine you’re shopping on Amazon.in and want to add an item to your cart. When you click “Add to Cart”, filter, “Buy Now”, and so on, something magical happens behind the scenes. This magic is powered by JavaScript events. Let’s break it down step by step.'),
+H('1. Events ⚡'),
+P('An event is something that happens on your web page, like a click, a hover, or a keypress. These events are the trigger points for JavaScript to execute certain actions. In the Amazon example, the click event is what we’re interested in.'),
+UL(['<b>onclick</b>: occurs when an element is clicked.','<b>onchange</b>: occurs when the value of an input field changes.','<b>onmouseover</b>: occurs when the mouse pointer moves over an element.']),
+X('Three events on an “Amazon” product',`<span id="product-image" style="font-size:40px;display:inline-block">📱</span>
+<input id="quantity-input" type="number" value="1" min="1" style="width:60px">
+<button id="buy-now-button">Buy Now</button>
+<p id="total">Total: $999</p>
+
+<script>
+document.getElementById('buy-now-button').onclick = function() {
+    alert('You clicked the "Buy Now" button on Amazon.in');
+};
+
+document.getElementById('quantity-input').onchange = function() {
+    updateTotalPrice();
+};
+
+document.getElementById('product-image').onmouseover = function() {
+    showZoomedInImage();
+};
+
+function updateTotalPrice() {
+    var q = document.getElementById('quantity-input').value;
+    document.getElementById('total').textContent = 'Total: $' + (q * 999);
+}
+function showZoomedInImage() {
+    var img = document.getElementById('product-image');
+    img.style.fontSize = '80px';
+    img.onmouseleave = function() { img.style.fontSize = '40px'; };
+}
+<\/script>`,{h:220,hint:'The notes only show the three handlers. We added the helper functions so they really do something.'}),
+H('2. Event listener 👂'),
+P('An event listener is a JavaScript function that “listens” for a specific event to occur. As briefly mentioned above, an Event Listener watches for an event on an element (an EventTarget object) and runs a callback function that we assign. How? We use the <code>.addEventListener()</code> method. The syntax to add a handler is this:'),
+C('Syntax',`element.addEventListener(event,handler,[options]);`),
+UL(['<b>element</b>: specified element from HTML elements, but also any other DOM object','<b>event</b>: specified event type (ex. ‘click’, ‘scroll’, ‘submit’)','<b>handler</b>: the function to be called and executed when the event occurs']),
+P('In our example, Amazon has an event listener attached to the “Increment and Decrement Cart” buttons.'),
+X('Cart counter with addEventListener',`<button class="decrement-button">−</button>
+<b id="quantity" style="font-size:24px;margin:0 8px">0</b>
+<button class="increment-button">+</button>
+
+<script>
+// Get references to the HTML elements
+const quantityDisplay = document.getElementById('quantity');
+const incrementButton = document.querySelector('.increment-button');
+const decrementButton = document.querySelector('.decrement-button');
+
+// Initialize the quantity counter
+let quantity = 0;
+
+// Event listener for incrementing the counter
+incrementButton.addEventListener('click', function () {
+    quantity++;
+    updateQuantityDisplay();
+});
+
+// Event listener for decrementing the counter
+decrementButton.addEventListener('click', function () {
+    if (quantity > 0) {
+        quantity--;
+        updateQuantityDisplay();
+    }
+});
+
+// Function to update the displayed quantity
+function updateQuantityDisplay() {
+    quantityDisplay.textContent = quantity;
+}
+<\/script>`,{h:150}),
+H('3. Event handlers 🧰'),
+P('The event handler is a function that gets executed when the event is triggered. For example, when you click “Add to Cart”, it triggers the event handler that adds the item to your cart. Let’s look at a common Amazon scenario: filtering products by category using an event handler.'),
+X('Product category filter',`<select id="category-filter">
+    <option value="all">All</option>
+    <option value="apple">Apple</option>
+    <option value="samsung">Samsung</option>
+    <option value="moto">Moto</option>
+</select>
+
+<div id="product-list">
+    <div class="product" data-category="samsung">
+        <h3>Samsung s23 ultra</h3>
+        <p>Price: $999.99</p>
+    </div>
+    <div class="product" data-category="apple">
+        <h3>Iphone 14 </h3>
+        <p>Price: $19.99</p>
+    </div>
+    <div class="product" data-category="moto">
+        <h3> Moto G64 5G</h3>
+        <p>Price: $29.99</p>
+    </div>
+</div>
+
+<script>
+const categoryFilter = document.getElementById('category-filter');
+const productList = document.getElementById('product-list');
+
+categoryFilter.addEventListener('change', function () {
+    const selectedCategory = categoryFilter.value;
+
+    // Hide or show products based on the selected category
+    const products = productList.querySelectorAll('.product');
+    products.forEach(product => {
+        const productCategory = product.getAttribute('data-category');
+
+        if (selectedCategory === 'all' || selectedCategory === productCategory) {
+            product.style.display = 'block';
+        } else {
+            product.style.display = 'none';
+        }
+    });
+});
+<\/script>`,{h:300,hint:'Sneaky detail: in the notes the option values were “Samsung” and “Moto” with capitals, but data-category was lowercase. JavaScript compares text exactly, so they never matched! Here we use lowercase everywhere.'}),
+P('In this example:'),
+UL(['The HTML includes a dropdown (<code>&lt;select&gt;</code>) to filter products by category and a list of products with their categories stored as data attributes.','The JavaScript adds an event listener to <code>category-filter</code> for the <code>change</code> event. When the user selects a different category, the event handler is triggered.','The handler reads the selected category and goes through the products in <code>product-list</code>. It checks each product’s category and, based on the selection, shows or hides the product by changing its <code>display</code> property.']),
+H('4. Event bubbling and delegation 🫧'),
+H3('What is event bubbling?'),
+P('Event bubbling happens when an element receives an event, and that event bubbles up (is transmitted or propagated) to its parent and ancestor elements in the DOM tree until it gets to the root element. This is the default behaviour of events unless you stop the propagation.'),
+P('Here is the HTML, CSS and JS from the notes. The structure is a <b>button</b> inside a <b>span</b> inside a <b>div</b> inside the <b>body</b>:'),
+X('Event bubbling in action',`<style>
+body {
+  padding: 20px;
+  background-color: pink;
+}
+
+div {
+  padding: 20px;
+  background-color: green;
+  width: max-content;
+}
+
+span {
+  display: block;
+  padding: 20px;
+  background-color: blue;
+}
+</style>
+<body><div><span><button>Click Me!</button></span></div></body>
+
+<script>
+const body = document.getElementsByTagName("body")[0]
+const div = document.getElementsByTagName("div")[0]
+const span = document.getElementsByTagName("span")[0]
+const button = document.getElementsByTagName("button")[0]
+
+body.addEventListener('click', () => {
+  console.log("body was clicked")
+})
+
+div.addEventListener('click', () => {
+  console.log("div was clicked")
+})
+
+span.addEventListener('click', () => {
+  console.log("span was clicked")
+})
+
+button.addEventListener('click', () => {
+  console.log("button was clicked")
+})
+<\/script>`,{h:330,hint:'Click the pink, green, blue and the button, one at a time, and read the console.'}),
+P('When you click the <b>button</b>, you can think of it as also clicking the <b>span</b> (blue), because the button is a child of the span. It’s the same with the <b>div</b> and the <b>body</b>: they are the button’s ancestors. An event doesn’t stop at the element that receives it. It bubbles up until it gets to the root element, so the span, div, and body (up to <b>html</b>) receive it in turn. If you click the blue box, the button doesn’t receive the click, because it is not a parent or ancestor of the span.'),
+P('Here is a visual version. Click any box and watch the event travel:'),
+Wd('prop'),
+H3('What the console prints'),
+C('Shell: click on the pink body',`body was clicked`),
+C('Shell: click on the green div',`div was clicked
+body was clicked`),
+C('Shell: click on the blue span',`span was clicked
+div was clicked
+body was clicked`),
+C('Shell: click on the button',`button was clicked
+span was clicked
+div was clicked
+body was clicked`),
+H3('Event delegation'),
+P('The “Event Bubbling” behaviour makes it possible to handle an event in a <b>parent</b> element instead of the actual element that received it. The pattern of handling an event on an ancestor element is called <b>event delegation</b>. It is an event-handling pattern that lets you handle events at a higher level in the DOM tree than the level where the event was first received.'),
+P('With delegation, instead of handling the click on the <code>button</code>, you handle it on the <code>div</code>. You “delegate” the handling to a parent. The <code>event</code> object has a <code>target</code> property with the element that actually received the event, and <code>target.tagName</code> gives its tag name.'),
+C('JavaScript',`const div = document.getElementsByTagName("div")[0]
+
+div.addEventListener("click", (event) => {
+  if(event.target.tagName === 'BUTTON') {
+    console.log("button was clicked")
+  }
+})`),
+H3('Benefits of event delegation'),
+P('Event delegation lets you write cleaner code and create fewer event listeners with similar logic. First, the long way, with three buttons and three listeners (I use <code>querySelectorAll</code> because it returns a NodeList that has <code>forEach</code>; <code>getElementsByTagName</code> returns an HTMLCollection, which doesn’t):'),
+X('Three buttons, three listeners 😓',`<div>
+<button>Button 1</button>
+<button>Button 2</button>
+<button>Button 3</button>
+</div>
+
+<script>
+const buttons = document.querySelectorAll('button')
+
+buttons.forEach(button => {
+  button.addEventListener("click", (event) => {
+    console.log(event.target.innerText)
+  })
+})
+<\/script>`,{h:170}),
+P('Since the click on these buttons propagates upward, we can use their common parent. Now there is <b>one</b> listener with the same logic. And a new button works with no JS changes, because it shares the same div parent. Press “Add a button” to prove it:'),
+X('Three buttons, ONE listener 😎',`<div>
+<button>Button 1</button>
+<button>Button 2</button>
+<button>Button 3</button>
+<button>Button 4</button>
+</div>
+<p><button id="add">➕ Add a button</button></p>
+
+<script>
+const div = document.querySelector('div')
+
+div.addEventListener("click", (event) => {
+  if(event.target.tagName === 'BUTTON') {
+    console.log(event.target.innerText)
+  }
+})
+
+// extra for the demo: create new buttons on the fly
+let n = 4
+document.getElementById('add').addEventListener('click', () => {
+  n++
+  const b = document.createElement('button')
+  b.innerText = 'Button ' + n
+  div.appendChild(b)
+})
+<\/script>`,{h:210}),
+H3('How to stop event bubbling'),
+P('Bubbling is the default, but sometimes you want to prevent it. Say the div should open a modal when clicked, while the button should make an API request when clicked. You don’t want the modal to open when you click the button. This is where preventing propagation comes in: use the <code>stopPropagation</code> method of the event object.'),
+C('JavaScript',`button.addEventListener("click", (event) => {
+  // do anything with the event object
+}`),
+P('The <code>stopPropagation</code> method prevents the event from propagating to the parents and ancestors of the element it was triggered on. Click the button below, then change which listener has it.'),
+X('stopPropagation on the button',`<style>
+body { padding: 20px; background-color: pink; }
+div { padding: 20px; background-color: green; width: max-content; }
+span { display: block; padding: 20px; background-color: blue; }
+</style>
+<body><div><span><button>Click Me!</button></span></div></body>
+
+<script>
+const body = document.getElementsByTagName("body")[0]
+const div = document.getElementsByTagName("div")[0]
+const span = document.getElementsByTagName("span")[0]
+const button = document.getElementsByTagName("button")[0]
+
+body.addEventListener('click', () => {
+  console.log("body was clicked")
+})
+
+div.addEventListener('click', () => {
+  console.log("div was clicked")
+})
+
+span.addEventListener('click', () => {
+  console.log("span was clicked")
+})
+
+button.addEventListener('click', (event) => {
+  event.stopPropagation()
+  console.log("button was clicked")
+})
+<\/script>`,{h:330,hint:'Now only “button was clicked” appears. Try moving event.stopPropagation() into the span listener!'}),
+P('You can also stop the bubbling from a different element. With <code>stopPropagation()</code> in the span’s listener and the button clicked, the event bubbles from the button to the span but stops there:'),
+C('JavaScript',`span.addEventListener('click', (event) => {
+  event.stopPropagation()
+  console.log("span was clicked")
+})`),
+C('Plain text: console output',`button was clicked
+span was clicked`),
+H('5. Event capturing 🪂'),
+P('Event capturing is one of two ways to do event propagation in the HTML DOM. In capturing, an event propagates from the <b>outermost</b> element down to the target element. It is the opposite of bubbling, where events propagate outwards from the target to the outer elements. Use the same visual from before and switch to <b>Capturing</b>:'),
+Wd('prop','capture'),
+P('For event capturing, we set the handler’s capture option to true: <code>elem.addEventListener(event, handler, true)</code>. By default it is bubbling (<code>false</code>). In the example below, we add click handlers on every HTML element using a JavaScript for loop:'),
+X('Capturing and bubbling on every element',`<form>FORM
+  <div>DIV
+    <p>P</p>
+  </div>
+</form>
+
+<script>
+for(let elem of document.querySelectorAll("*")) {
+  elem.addEventListener("click", e => console.log("Capturing: " + elem.tagName), true);
+  elem.addEventListener("click", e => console.log("Bubbling: " + elem.tagName));
+}
+<\/script>`,{h:260,hint:'Click on the P. Capturing goes down from HTML to P first, then bubbling goes back up.'}),
+H('6. Strict mode in JavaScript 🛡️'),
+P('Strict mode catches common coding mistakes and “unsafe” actions, and makes your code more robust and secure. You enable it by adding <code>"use strict";</code> at the beginning of your script.'),
+N('🎮','Strict mode is like playing a video game with extra rules and safety checks. It helps you write better and safer code by catching mistakes and preventing problematic actions, like in-game rules that prevent you from cheating or making accidental mistakes.'),
+X('Without strict mode: sloppy but it runs',`<script>
+// This code has an error, but it won't throw any errors without strict mode.
+x = 10; // Variable x is not declared.
+console.log(x); // This will still run, and x will be created as a global variable.
+<\/script>`,{h:120}),
+X('With strict mode: error!',`<script>
+"use strict";
+
+// This code will throw an error in strict mode.
+x = 10; // This will result in a ReferenceError: x is not defined.
+console.log(x); // This line won't execute because the previous line caused an error.
+<\/script>`,{h:120,hint:'The red ❌ line is the ReferenceError. Strict mode caught the undeclared variable x, helping you write more reliable code.'}),
+N('🌟','These concepts are crucial for building dynamic web pages like Amazon.in.'),
+H('Task in the session: drum kit 🥁'),
+L([['Project to build','https://demo.100jsprojects.com/drum-kits']]),
+Wd('mvc','drum'),
+H3('Detailed MVC implementation'),
+UL(['<b>Model (M):</b> store the instruments and their audios which you want to play on the UI.','<b>View (V):</b> renders the user interface.','<b>Controller (C):</b> handles user interactions and manages the flow of data between Model and View. Listens to the ‘click’ and ‘keydown’ events. Takes data from the Model and sends it to the View part.']),
+P('Here is the code from the notes (it needs your own <code>images/</code> and <code>sounds/</code> folders):'),
+C('Original code',`const kits = ["crash", "kick", "snare", "tom"];
+
+const containerEl = document.querySelector(".container");
+
+kits.forEach((kit) => {
+  const btnEl = document.createElement("button");
+  btnEl.classList.add("btn");
+  btnEl.innerText = kit;
+  btnEl.style.backgroundImage = "url(images/" + kit + ".png)";
+  containerEl.appendChild(btnEl);
+  const audioEl = document.createElement("audio");
+  audioEl.src = "sounds/" + kit + ".mp3";
+  containerEl.appendChild(audioEl);
+  btnEl.addEventListener("click", () => {
+    audioEl.play();
+  });
+  window.addEventListener("keydown", (event) => {
+    if (event.key === kit.slice(0, 1)) {
+      audioEl.play();
+      btnEl.style.transform = "scale(.9)";
+      setTimeout(() => {
+        btnEl.style.transform = "scale(1)";
+      }, 100);
+    }
+  });
+});`),
+P('Playable version: we have no mp3 files here, so the browser plays little synthesized beeps instead. Click the buttons, or click inside the output and press <b>c, k, s, t</b>. Same Model, View and Controller idea!'),
+X('Drum kit (with built-in beeps)',`<div class="container" style="display:flex;gap:10px"></div>
+
+<script>
+const kits = ["crash", "kick", "snare", "tom"];                       // Model
+const pitch = { crash: 880, kick: 110, snare: 330, tom: 220 };       // stand-in "sounds"
+const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+function play(kit) {                                                   // plays a beep
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.value = pitch[kit];
+  o.type = kit === "snare" ? "sawtooth" : "triangle";
+  g.gain.setValueAtTime(0.4, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(); o.stop(ctx.currentTime + 0.4);
+}
+
+const containerEl = document.querySelector(".container");
+
+kits.forEach((kit) => {
+  const btnEl = document.createElement("button");                      // View
+  btnEl.classList.add("btn");
+  btnEl.innerText = kit;
+  btnEl.style.height = "70px";
+  containerEl.appendChild(btnEl);
+  btnEl.addEventListener("click", () => {                              // Controller
+    play(kit);
+  });
+  window.addEventListener("keydown", (event) => {
+    if (event.key === kit.slice(0, 1)) {
+      play(kit);
+      btnEl.style.transform = "scale(.9)";
+      setTimeout(() => {
+        btnEl.style.transform = "scale(1)";
+      }, 100);
+    }
+  });
+});
+<\/script>`,{h:170}),
+H('EA task: key code ⌨️'),
+L([['Project to build (GIF)','https://raw.githubusercontent.com/geeksterin/WebCurriculum/master/Advance%20Js/Day-03/img-1/dom_min_project_keycode_day_3.2.gif']]),
+Wd('mvc','keycode'),
+H3('Detailed MVC implementation'),
+UL(['<b>Model (M):</b> store the event object.','<b>View (V):</b> renders the key name and key code on the UI.','<b>Controller (C):</b> handles user interactions and manages the flow of data between Model and View. Listens to the ‘keypress’ event. Takes data from the Model and sends it to the View part.']),
+X('One possible solution',`<h2 id="key-name">Press any key ⌨️</h2>
+<p>key: <b id="k1">-</b> &nbsp; code: <b id="k2">-</b> &nbsp; keyCode: <b id="k3">-</b></p>
+
+<script>
+// Controller: listens to the keyboard event (keydown works for every key)
+window.addEventListener("keydown", (event) => {
+  // Model: the event object holds all the data
+  // View: put the data on the screen
+  document.getElementById("k1").innerText = event.key === " " ? "Space" : event.key;
+  document.getElementById("k2").innerText = event.code;
+  document.getElementById("k3").innerText = event.keyCode;
+});
+<\/script>`,{h:170,hint:'Click inside the output, then press any key. The notes say keypress, but keydown also catches keys like arrows and Enter.'})
+].join('');
+
+CH.dom3=()=>[
+`<div class="hero"><h1>DOM-3 · Mini projects with MVC 🧩</h1><p>Four projects, one pattern: the Model keeps the data, the View shows it, and the Controller listens and connects them.</p></div>`,
+SUM([['character counter','✍️ Character counter','Shows total and remaining characters as you type.'],['Filter a table','🔎 Filter a table','Type in a box to hide rows that do not match.'],['Sort a table','↕️ Sort a table','Click a header to sort the rows.'],['Feedback UI','😍 Feedback UI','Pick an emoji rating and send it.']]),
+N('🦉','Before each project we use the same MVC thinking: <b>Model</b> = where the data lives, <b>View</b> = what the user sees, <b>Controller</b> = the event listeners in between. Press ▶ on every diagram!'),
+H('Task 1 · Real-time character counter ✍️'),
+P('Needs to be done in the session.'),
+L([['Project to build','https://demo.100jsprojects.com/real-time-character-counter']]),
+P('Let’s discuss the MVC architecture approach for this project.'),
+Wd('mvc','counter'),
+X('Code: character counter',`<textarea id="textarea" maxlength="50" rows="3" cols="40" placeholder="Type here..."></textarea>
+<p>Total: <b id="total-counter">0</b> &nbsp; Remaining: <b id="remaining-counter">50</b></p>
+
+<script>
+const textareaEl = document.getElementById("textarea");
+const totalCounterEl= document.getElementById("total-counter");
+const remainingCounterEl = document.getElementById("remaining-counter");
+
+textareaEl.addEventListener("keyup", () => {
+  updateCounter();
+});
+
+updateCounter()
+
+function updateCounter() {
+  totalCounterEl.innerText = textareaEl.value.length;
+  remainingCounterEl.innerText =
+    textareaEl.getAttribute("maxLength") - textareaEl.value.length;
+}
+<\/script>`,{h:200,hint:'Click inside the output and type. We added a maxlength of 50 so the “remaining” number has something to count down from.'}),
+H('Task 2 · Filter a table 🔎'),
+P('Needs to be done in the session.'),
+L([['Project to build','https://www.w3schools.com/howto/howto_js_filter_table.asp']]),
+P('Let’s discuss the MVC architecture approach for this project.'),
+Wd('mvc','filter'),
+X('One possible solution',`<input id="q" placeholder="Search for names..">
+<table id="t"><thead><tr><th>Name</th><th>Country</th></tr></thead><tbody></tbody></table>
+
+<script>
+// Model: the table data
+const data = [["Alfreds Futterkiste","Germany"],["Berglunds snabbkop","Sweden"],["Island Trading","UK"],["Koniglich Essen","Germany"],["Laughing Bacchus","Canada"],["Magazzini Alimentari","Italy"]];
+
+// View: draws whatever rows it is given
+function render(rows) {
+  document.querySelector("#t tbody").innerHTML =
+    rows.map(r => "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>").join("");
+}
+
+// Controller: listens to typing, asks the model, tells the view
+document.getElementById("q").addEventListener("keyup", () => {
+  const text = document.getElementById("q").value.toLowerCase();
+  render(data.filter(r => r[0].toLowerCase().includes(text)));
+});
+
+render(data);
+<\/script>`,{h:260}),
+H('Task 3 · Sort a table ↕️'),
+P('Needs to be done in the session.'),
+L([['Project to build','https://www.w3schools.com/howto/howto_js_sort_table.asp']]),
+P('Let’s discuss the MVC architecture approach for this project.'),
+Wd('mvc','sort'),
+X('One possible solution',`<table id="t"><thead><tr>
+  <th onclick="sortTable(0)">Name ↕️</th>
+  <th onclick="sortTable(1)">Country ↕️</th>
+</tr></thead><tbody></tbody></table>
+
+<script>
+// Model: the table data
+const data = [["Berglunds snabbkop","Sweden"],["Alfreds Futterkiste","Germany"],["Magazzini Alimentari","Italy"],["Island Trading","UK"],["Laughing Bacchus","Canada"]];
+let asc = true;
+
+// View: draws the rows
+function render() {
+  document.querySelector("#t tbody").innerHTML =
+    data.map(r => "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>").join("");
+}
+
+// Controller: runs when a header is clicked
+function sortTable(col) {
+  data.sort((a, b) => a[col].localeCompare(b[col]) * (asc ? 1 : -1));
+  asc = !asc;
+  render();
+}
+
+render();
+<\/script>`,{h:260,hint:'Click a header to sort. Click it again to flip the order.'}),
+H('EA task · Feedback UI 😍'),
+L([['Project to build','https://demo.100jsprojects.com/feedback-ui']]),
+P('Let’s discuss the MVC architecture approach for this project.'),
+Wd('mvc','feedback'),
+X('One possible solution',`<div id="ratings"></div>
+<p><button id="send">Send review</button></p>
+<p id="out"></p>
+
+<script>
+// Model: the feedback options, and which one is selected
+const feedbacks = [["😠","Unhappy"],["😐","Neutral"],["😍","Satisfied"]];
+let selected = null;
+
+// View: draws the options and highlights the selected one
+const ratingsEl = document.getElementById("ratings");
+function render() {
+  ratingsEl.innerHTML = "";
+  feedbacks.forEach(f => {
+    const el = document.createElement("button");
+    el.innerHTML = f[0] + "<br>" + f[1];
+    el.style.margin = "4px";
+    if (selected === f[1]) el.style.background = "#7be0a1";
+    // Controller: remember the choice, redraw
+    el.addEventListener("click", () => { selected = f[1]; render(); });
+    ratingsEl.appendChild(el);
+  });
+}
+
+document.getElementById("send").addEventListener("click", () => {
+  document.getElementById("out").innerText = selected
+    ? "Thank you! Feedback: " + selected
+    : "Please pick one first.";
+});
+
+render();
+<\/script>`,{h:230}),
+`<div class="note"><span>🎓</span><div><b>You made it to the end!</b> Pick any project, cover the code, and rebuild it from the MVC diagram alone.</div></div>`
+].join('');
+
+/* ---------- router ---------- */
+const TABS=[['day9','🌳','Day 9','Intro to DOM'],['dom2','🖱️','DOM-2','Event basics'],['day11','🫧','Day 11','Events deep dive'],['dom3','🧩','DOM-3','Mini projects']];
+const nav=document.getElementById('nav'),main=document.getElementById('main'),seen=new Set();
+nav.innerHTML=TABS.map(t=>`<button class="tab" data-t="${t[0]}">${t[1]} ${t[2]}</button>`).join('');
+function open(id){
+ if(!CH[id])id='day9';
+ let pane=document.getElementById('p-'+id);
+ if(!pane){pane=document.createElement('section');pane.id='p-'+id;main.append(pane);pane.innerHTML=CH[id]();
+hydrate(pane)}
+ main.querySelectorAll('section').forEach(s=>s.hidden=s!==pane);
+ nav.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('on',b.dataset.t===id);if(b.dataset.t===id)seen.add(id);b.classList.toggle('done',seen.has(b.dataset.t)&&b.dataset.t!==id)});
+ scrollTo(0,0);
+}
+nav.onclick=e=>{const t=e.target.dataset.t;if(t)location.hash=t};
+addEventListener('hashchange',()=>open(location.hash.slice(1)));
+document.documentElement.dataset.theme='';
+document.getElementById('th').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';document.getElementById('th').textContent=dark?'🌙':'☀️'};
+open(location.hash.slice(1));
+main.insertAdjacentHTML('afterend','<footer>Made with 💜 for curious students. The pictures in the notes were redrawn as live diagrams.</footer>');
+</script>
+</body>
+</html>
