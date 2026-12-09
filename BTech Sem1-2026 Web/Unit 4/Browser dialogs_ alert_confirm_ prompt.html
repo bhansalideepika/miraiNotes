@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Browser dialogs: alert, confirm, prompt</title>
+<meta name="claude:search" content="An interactive demo of the three JavaScript dialog boxes: alert, confirm and prompt. Visitors click buttons to open each dialog, type input, and see the returned value and a log. Looks like a clean tool panel with a window-style dialog. Below the demo is a beginner guide with a comparison table, code examples, common mistakes and a short self-check.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#eef1f5;--panel:#fff;--ink:#1b2430;--muted:#5d6b7c;--line:#d5dce5;
+  --blue:#2457d6;--blue-ink:#fff;--green:#17724a;--amber:#a15c00;--code:#e7ecf3;--scrim:rgba(20,28,40,.45);
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#12171e;--panel:#1b222c;--ink:#e8edf3;--muted:#9aa8b8;--line:#2f3a48;--blue:#6e93f5;--blue-ink:#0d1320;--green:#58c795;--amber:#e3a550;--code:#252e3a;--scrim:rgba(0,0,0,.6)}
+}
+:root[data-theme="dark"]{--bg:#12171e;--panel:#1b222c;--ink:#e8edf3;--muted:#9aa8b8;--line:#2f3a48;--blue:#6e93f5;--blue-ink:#0d1320;--green:#58c795;--amber:#e3a550;--code:#252e3a;--scrim:rgba(0,0,0,.6)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:1.7rem;margin:0 0 6px;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:0 0 24px;max-width:60ch}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card h2{margin:0;font-size:1.1rem}
+.card p{margin:0;color:var(--muted);font-size:.93rem}
+code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.85rem;background:var(--code);padding:6px 8px;border-radius:6px;display:block;overflow-x:auto;white-space:pre}
+button{font:inherit;cursor:pointer;border-radius:7px;padding:9px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+button.primary{background:var(--blue);color:var(--blue-ink);border-color:var(--blue);font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.card button.primary{margin-top:auto}
+section.out{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+section.out h2{margin:0 0 8px;font-size:1.05rem;display:flex;justify-content:space-between;align-items:center}
+#result{font-family:ui-monospace,Consolas,Menlo,monospace;background:var(--code);padding:10px 12px;border-radius:6px;min-height:42px;overflow-x:auto}
+#log{list-style:none;margin:12px 0 0;padding:0;max-height:220px;overflow:auto;font-size:.92rem}
+#log li{padding:6px 0;border-top:1px solid var(--line);display:flex;gap:10px}
+#log time{color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
+.empty{color:var(--muted)}
+.small{font-size:.85rem;padding:4px 10px}
+.note{margin-top:18px;color:var(--muted);font-size:.88rem}
+
+.learn{margin-top:34px}
+.learn h2{font-size:1.35rem;margin:0 0 12px}
+.learn h3{font-size:1.05rem;margin:22px 0 6px}
+.learn p,.learn li{max-width:68ch}
+.learn p{margin:0 0 10px}
+.learn ul{margin:0 0 10px;padding-left:20px}
+.learn pre{margin:8px 0 14px;background:var(--code);padding:12px;border-radius:8px;overflow-x:auto;font:.85rem/1.5 ui-monospace,Consolas,Menlo,monospace}
+.learn .tbl{overflow-x:auto;margin:8px 0 14px}
+.learn table{border-collapse:collapse;width:100%;min-width:520px;background:var(--panel);font-size:.93rem}
+.learn th,.learn td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.learn th{background:var(--code)}
+.learn .tip{border-left:4px solid var(--green);background:var(--panel);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0 14px}
+.learn .warn{border-left-color:var(--amber)}
+.learn details{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0}
+.learn summary{cursor:pointer;font-weight:600}
+.learn details p{margin:8px 0 0;color:var(--muted)}
+/* Dialog */
+.scrim{position:fixed;inset:0;background:var(--scrim);display:none;align-items:flex-start;justify-content:center;padding:calc(10vh + env(safe-area-inset-top,0px)) 16px 16px;z-index:50}
+.scrim.open{display:flex}
+.dlg{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(420px,100%);box-shadow:0 18px 50px rgba(0,0,0,.3);overflow:hidden;animation:pop .14s ease-out}
+@keyframes pop{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.dlg{animation:none}}
+.dlg header{padding:10px 16px;font-size:.85rem;color:var(--muted);border-bottom:1px solid var(--line);background:var(--code)}
+.dlg .body{padding:18px 16px 6px}
+.dlg .body p{margin:0 0 12px;white-space:pre-wrap}
+.dlg input{width:100%;font:inherit;padding:9px 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.dlg footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 16px}
+</style>
+</head>
+<body>
+<main>
+  <h1>alert, confirm and prompt</h1>
+  <p class="lead">The three classic browser dialogs. Try each one and see what it returns. They are drawn on the page here, but behave the same way.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>alert</h2>
+      <p>Shows a message with one OK button. Returns nothing.</p>
+      <code>alert("Hello!");</code>
+      <button class="primary" id="b-alert">Show alert</button>
+    </div>
+    <div class="card">
+      <h2>confirm</h2>
+      <p>Asks OK or Cancel. Returns <b>true</b> or <b>false</b>.</p>
+      <code>const ok = confirm("Delete?");</code>
+      <button class="primary" id="b-confirm">Show confirm</button>
+    </div>
+    <div class="card">
+      <h2>prompt</h2>
+      <p>Asks for text. Returns the text, or <b>null</b> if cancelled.</p>
+      <code>const name = prompt("Name?", "Sam");</code>
+      <button class="primary" id="b-prompt">Show prompt</button>
+    </div>
+  </div>
+
+  <section class="out" aria-live="polite">
+    <h2>Last return value</h2>
+    <div id="result"><span class="empty">Nothing yet. Open a dialog.</span></div>
+    <h2 style="margin-top:18px">History <button class="small" id="clear">Clear</button></h2>
+    <ul id="log"><li class="empty">No dialogs opened yet.</li></ul>
+  </section>
+
+  <article class="learn">
+  <h2>Beginner’s guide</h2>
+
+  <h3>What are these?</h3>
+  <p>JavaScript has three built-in ways to talk to a visitor with a small pop-up box. They are called <b>dialogs</b>. All three belong to the browser’s <code style="display:inline;padding:2px 5px">window</code> object, so <code style="display:inline;padding:2px 5px">alert()</code> and <code style="display:inline;padding:2px 5px">window.alert()</code> mean the same thing.</p>
+  <p>While a real dialog is open, the page stops. No code after it runs until the visitor clicks a button. This is called <b>blocking</b>.</p>
+
+  <h3>The three at a glance</h3>
+  <div class="tbl"><table>
+    <tr><th>Function</th><th>Use it to</th><th>Buttons</th><th>Returns</th></tr>
+    <tr><td>alert(message)</td><td>Tell the user something</td><td>OK</td><td>Nothing (undefined)</td></tr>
+    <tr><td>confirm(message)</td><td>Ask a yes or no question</td><td>OK, Cancel</td><td>true or false</td></tr>
+    <tr><td>prompt(message, default)</td><td>Ask for a short piece of text</td><td>OK, Cancel</td><td>A string, or null</td></tr>
+  </table></div>
+
+  <h3>Example 1: alert</h3>
+  <p>Use it for a simple notice. There is nothing to store, because it returns nothing.</p>
+<pre>alert("Your file was saved.");</pre>
+
+  <h3>Example 2: confirm</h3>
+  <p>Use the result in an <code style="display:inline;padding:2px 5px">if</code> statement to decide what happens next.</p>
+<pre>const sure = confirm("Delete this item?");
+if (sure) {
+  console.log("Deleted");
+} else {
+  console.log("Nothing changed");
+}</pre>
+
+  <h3>Example 3: prompt</h3>
+  <p>The second argument is optional. It fills the text box with a starting value.</p>
+<pre>const name = prompt("What is your name?", "Guest");
+if (name === null) {
+  alert("You cancelled.");
+} else {
+  alert("Hello, " + name + "!");
+}</pre>
+
+  <h3>Things that trip up beginners</h3>
+  <ul>
+    <li><b>prompt always gives text.</b> If the user types 5, you get the string "5", not the number 5. Convert it with <code style="display:inline;padding:2px 5px">Number(answer)</code>. If the result is <code style="display:inline;padding:2px 5px">NaN</code>, the user did not type a number.</li>
+    <li><b>Cancel is not the same as empty.</b> Cancel gives <code style="display:inline;padding:2px 5px">null</code>. Pressing OK with an empty box gives an empty string (""). Check for both.</li>
+    <li><b>Use === with confirm.</b> It returns real true or false, so <code style="display:inline;padding:2px 5px">if (confirm(...))</code> is enough.</li>
+    <li><b>Line breaks.</b> Put <code style="display:inline;padding:2px 5px">\n</code> inside the message to start a new line.</li>
+  </ul>
+<pre>const answer = prompt("Enter your age");
+if (answer === null || answer.trim() === "") {
+  alert("Please enter a number.");
+} else {
+  const age = Number(answer);
+  if (Number.isNaN(age)) alert("That is not a number.");
+  else alert("Next year you will be " + (age + 1));
+}</pre>
+
+  <div class="tip"><b>Good for learning.</b> These dialogs are the quickest way to get input and output while you learn variables, conditions and functions, because they need no HTML.</div>
+  <div class="tip warn"><b>Be careful in real projects.</b> They block the page, you cannot change their look, and browsers may hide them if a page opens too many. Most modern sites build their own dialog with HTML and CSS, like the ones on this page, or use the <code style="display:inline;padding:2px 5px">&lt;dialog&gt;</code> element.</div>
+
+  <h3>Test yourself</h3>
+  <details><summary>1. What does confirm() return when the user clicks Cancel?</summary><p>false.</p></details>
+  <details><summary>2. What does prompt() return when the user clicks Cancel?</summary><p>null, not an empty string.</p></details>
+  <details><summary>3. The user types 7 into a prompt. What is the type of the result?</summary><p>A string ("7"). Use Number() to turn it into a number.</p></details>
+  <details><summary>4. Why is alert() a poor choice for a polished website?</summary><p>It blocks the page, looks different in every browser and cannot be styled.</p></details>
+</article>
+
+<p class="note">Real <code style="display:inline;padding:2px 5px">alert()</code>, <code style="display:inline;padding:2px 5px">confirm()</code> and <code style="display:inline;padding:2px 5px">prompt()</code> are blocked inside embedded pages, so this demo uses on-page dialogs that return the same values.</p>
+</main>
+
+<div class="scrim" id="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dmsg">
+  <header id="dhead"></header>
+  <div class="body"><p id="dmsg"></p><input id="dinput" type="text" autocomplete="off"></div>
+  <footer><button id="dcancel">Cancel</button><button class="primary" id="dok">OK</button></footer>
+</div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const scrim=$("scrim"), dmsg=$("dmsg"), dinput=$("dinput"), dok=$("dok"), dcancel=$("dcancel"), dhead=$("dhead");
+let opener=null;
+
+function openDialog(kind, message, def){
+  return new Promise(resolve=>{
+    opener=document.activeElement;
+    dhead.textContent = "This page says";
+    dmsg.textContent = message;
+    dinput.style.display = kind==="prompt" ? "block" : "none";
+    dinput.value = def || "";
+    dcancel.style.display = kind==="alert" ? "none" : "";
+    scrim.classList.add("open");
+    (kind==="prompt" ? dinput : dok).focus();
+    if(kind==="prompt") dinput.select();
+    function close(val){
+      scrim.classList.remove("open");
+      dok.onclick=dcancel.onclick=null; document.removeEventListener("keydown",key,true);
+      if(opener && opener.focus) opener.focus();
+      resolve(val);
+    }
+    const okVal = () => kind==="alert" ? undefined : kind==="confirm" ? true : dinput.value;
+    const noVal = () => kind==="alert" ? undefined : kind==="confirm" ? false : null;
+    function key(e){
+      if(e.key==="Escape"){e.preventDefault();close(noVal());}
+      else if(e.key==="Enter"){e.preventDefault();close(okVal());}
+      else if(e.key==="Tab"){
+        const f=[dinput,dcancel,dok].filter(el=>el.offsetParent!==null);
+        const i=f.indexOf(document.activeElement);
+        e.preventDefault();
+        f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();
+      }
+    }
+    dok.onclick=()=>close(okVal());
+    dcancel.onclick=()=>close(noVal());
+    document.addEventListener("keydown",key,true);
+  });
+}
+
+const dlgAlert=m=>openDialog("alert",m);
+const dlgConfirm=m=>openDialog("confirm",m);
+const dlgPrompt=(m,d)=>openDialog("prompt",m,d);
+
+function show(call, value){
+  const shown = value===undefined ? "undefined" : JSON.stringify(value);
+  $("result").textContent = call+"  →  "+shown;
+  const log=$("log");
+  if(log.firstElementChild && log.firstElementChild.classList.contains("empty")) log.innerHTML="";
+  const li=document.createElement("li");
+  const t=document.createElement("time"); t.textContent=new Date().toLocaleTimeString();
+  const s=document.createElement("span"); s.textContent=call+" returned "+shown;
+  li.append(t,s); log.prepend(li);
+}
+
+$("b-alert").onclick=async()=>{
+  const r=await dlgAlert("Hello! This is an alert. It only has an OK button.");
+  show("alert()", r);
+};
+$("b-confirm").onclick=async()=>{
+  const r=await dlgConfirm("Delete this file?\nThis cannot be undone.");
+  show("confirm()", r);
+};
+$("b-prompt").onclick=async()=>{
+  const r=await dlgPrompt("What is your name?","Sam");
+  show("prompt()", r);
+  if(r) await dlgAlert("Nice to meet you, "+r+"!");
+};
+$("clear").onclick=()=>{
+  $("log").innerHTML='<li class="empty">No dialogs opened yet.</li>';
+  $("result").innerHTML='<span class="empty">Nothing yet. Open a dialog.</span>';
+};
+</script>
+</body>
+</html>
