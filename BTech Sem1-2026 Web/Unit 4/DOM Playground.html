@@ -589,58 +589,183 @@ P('<b>You have to make this project.</b> After going through the project, I am s
 L([['Project to build','https://akhil-06.github.io/sbdskcbnqe/']]),
 P('Let’s discuss the MVC architecture approach for this project. MVC splits the work into three jobs:'),
 Wd('mvc','currency'),
-H3('Detailed MVC implementation'),
-UL(['<b>Model (M):</b> store the exchange rates for demonstration purposes.','<b>View (V):</b> renders the user interface and displays the converted amount.','<b>Controller (C):</b> handles user interactions and manages the flow of data between Model and View. Listens to the ‘onchange’ event. Converts the amount and sends it to the View part.']),
-X('Pseudo code, running for real',`<input type="number" id="amount" value="10" onchange="convertCurrency()">
+P('Tap through the tabs to see the code <b>divided</b> into Model, View and Controller, then the <b>full code</b> with all three together.'),
+GO(),
+GP('🗃️ Model',1),
+P('<b>Model (M):</b> store the exchange rates for demonstration purposes.'),
+C('JavaScript: Model',`// Exchange rates for demonstration purposes
+const exchangeRates = {
+  usd: {
+    eur: 0.85,
+    gbp: 0.75,
+  },
+  eur: {
+    usd: 1.18,
+    gbp: 0.89,
+  },
+  gbp: {
+    usd: 1.33,
+    eur: 1.12,
+  },
+};`),
+GP('🖼️ View'),
+P('<b>View (V):</b> renders the user interface and displays the converted amount.'),
+C('HTML + JavaScript: View',`<input type="number" id="amount" value="10" onchange="convertCurrency()">
+<select id="from" onchange="convertCurrency()">
+  <option value="usd">USD</option><option value="eur">EUR</option><option value="gbp">GBP</option>
+</select>
+→
+<select id="to" onchange="convertCurrency()">
+  <option value="eur">EUR</option><option value="usd">USD</option><option value="gbp">GBP</option>
+</select>
+<h3>Result: <span id="result"></span></h3>
+
+<script>
+// shows the converted amount on the screen
+function showResult(text) {
+  document.getElementById("result").textContent = text;
+}
+<\/script>`),
+GP('🎮 Controller'),
+P('<b>Controller (C):</b> handles user interactions and manages the flow of data between Model and View. It listens to the ‘onchange’ event, converts the amount and sends it to the View part.'),
+C('JavaScript: Controller',`function convertCurrency() {
+  const amount = parseFloat(document.getElementById("amount").value);
+  const fromCurrency = document.getElementById("from").value;
+  const toCurrency = document.getElementById("to").value;
+
+  if (isNaN(amount)) {
+    alert("Please enter a valid amount.");
+    showResult("");
+  } else if (fromCurrency === toCurrency) {
+    showResult(amount.toFixed(2));
+  } else if (exchangeRates[fromCurrency] && exchangeRates[fromCurrency][toCurrency]) {
+    const convertedAmount = amount * exchangeRates[fromCurrency][toCurrency];
+    showResult(convertedAmount.toFixed(2));
+  } else {
+    alert("Unsupported currency conversion.");
+    showResult("");
+  }
+}`),
+GP('🧩 Full code'),
+P('All three parts together. Change a rate in the Model and press Run!'),
+X('Full code: Model + View + Controller',`<\!-- VIEW -->
+<input type="number" id="amount" value="10" onchange="convertCurrency()">
 <select id="from" onchange="convertCurrency()"><option value="usd">USD</option><option value="eur">EUR</option><option value="gbp">GBP</option></select>
 →
 <select id="to" onchange="convertCurrency()"><option value="eur">EUR</option><option value="usd">USD</option><option value="gbp">GBP</option></select>
 <h3>Result: <span id="result"></span></h3>
 
 <script>
+// MODEL
+const exchangeRates = {
+  usd: { eur: 0.85, gbp: 0.75 },
+  eur: { usd: 1.18, gbp: 0.89 },
+  gbp: { usd: 1.33, eur: 1.12 },
+};
+
+// VIEW
+function showResult(text) {
+  document.getElementById("result").textContent = text;
+}
+
+// CONTROLLER
 function convertCurrency() {
-      const amount = parseFloat(document.getElementById("amount").value);
-      const fromCurrency = document.getElementById("from").value;
-      const toCurrency = document.getElementById("to").value;
+  const amount = parseFloat(document.getElementById("amount").value);
+  const fromCurrency = document.getElementById("from").value;
+  const toCurrency = document.getElementById("to").value;
 
-      // Exchange rates for demonstration purposes
-      const exchangeRates = {
-        usd: {
-          eur: 0.85,
-          gbp: 0.75,
-        },
-        eur: {
-          usd: 1.18,
-          gbp: 0.89,
-        },
-        gbp: {
-          usd: 1.33,
-          eur: 1.12,
-        },
-      };
-
-      if (isNaN(amount)) {
-        alert("Please enter a valid amount.");
-        document.getElementById("result").textContent = "";
-      } else if (fromCurrency === toCurrency) {
-        document.getElementById("result").textContent = amount.toFixed(2);
-      } else if (exchangeRates[fromCurrency] && exchangeRates[fromCurrency][toCurrency]) {
-        const convertedAmount = amount * exchangeRates[fromCurrency][toCurrency];
-        document.getElementById("result").textContent = convertedAmount.toFixed(2);
-      } else {
-        alert("Unsupported currency conversion.");
-        document.getElementById("result").textContent = "";
-      }
-    }
+  if (isNaN(amount)) {
+    alert("Please enter a valid amount.");
+    showResult("");
+  } else if (fromCurrency === toCurrency) {
+    showResult(amount.toFixed(2));
+  } else if (exchangeRates[fromCurrency] && exchangeRates[fromCurrency][toCurrency]) {
+    const convertedAmount = amount * exchangeRates[fromCurrency][toCurrency];
+    showResult(convertedAmount.toFixed(2));
+  } else {
+    alert("Unsupported currency conversion.");
+    showResult("");
+  }
+}
 convertCurrency(); // run once so the page starts filled in
 <\/script>`,{h:240}),
+GC(),
 H('EA task: catch me if you can 🏃'),
 L([['Project to build','https://akhil-06.github.io/catch-me-if-you-can-geek/']]),
 Wd('mvc','catch'),
-H3('Detailed MVC implementation'),
-UL(['<b>Model (M):</b> store all the colors and shapes.','<b>View (V):</b> renders the user interface and displays the converted color or shapes.','<b>Controller (C):</b> handles user interactions and manages the flow of data between Model and View. Listens to the ‘changeColor’ and ‘changeShape’ events. Takes data from the Model and sends it to the View part.']),
-P('Here is the pseudo code from the notes:'),
-C('Pseudo code',`let color = [
+P('Tap through the tabs to see the code <b>divided</b> into Model, View and Controller, then the <b>full code</b> with all three together.'),
+GO(),
+GP('🗃️ Model',1),
+P('<b>Model (M):</b> store all the colors and shapes.'),
+C('JavaScript: Model',`let color = ["tomato", "gold", "limegreen", "dodgerblue", "orchid"];
+let shape = ["0%", "50%", "25%"];   // border-radius values
+let index = 0, sIndex = 0;          // which color / shape is showing now`),
+GP('🖼️ View'),
+P('<b>View (V):</b> renders the user interface and displays the converted color or shape.'),
+C('HTML + JavaScript: View',`<div id="box" style="width:90px;height:90px;margin:8px;background:tomato"></div>
+<button id="change-color">Change color</button>
+<button id="change-shape">Change shape</button>
+
+<script>
+let box = document.getElementById("box");
+
+function showColor(c) { box.style.backgroundColor = c; }
+function showShape(s) { box.style.borderRadius = s; }
+<\/script>`),
+GP('🎮 Controller'),
+P('<b>Controller (C):</b> handles user interactions and manages the flow of data between Model and View. Listens to the ‘changeColor’ and ‘changeShape’ events, takes data from the Model and sends it to the View part.'),
+C('JavaScript: Controller',`let cShape = document.getElementById("change-shape");
+let cColor = document.getElementById("change-color");
+
+cShape.addEventListener("click", changeShape);
+cColor.addEventListener("click", changeColor);
+
+function changeColor() {
+  index = (index + 1) % color.length;   // ask the Model
+  showColor(color[index]);              // tell the View
+}
+
+function changeShape() {
+  sIndex = (sIndex + 1) % shape.length;
+  showShape(shape[sIndex]);
+}`),
+GP('🧩 Full code'),
+P('All three parts together:'),
+X('Full code: Model + View + Controller',`<div id="box" style="width:90px;height:90px;margin:8px;background:tomato"></div>
+<button id="change-color">Change color</button>
+<button id="change-shape">Change shape</button>
+
+<script>
+// MODEL
+let color = ["tomato", "gold", "limegreen", "dodgerblue", "orchid"];
+let shape = ["0%", "50%", "25%"];
+let index = 0, sIndex = 0;
+
+// VIEW
+let box = document.getElementById("box");
+function showColor(c) { box.style.backgroundColor = c; }
+function showShape(s) { box.style.borderRadius = s; }
+
+// CONTROLLER
+let cShape = document.getElementById("change-shape");
+let cColor = document.getElementById("change-color");
+
+cShape.addEventListener("click", changeShape);
+cColor.addEventListener("click", changeColor);
+
+function changeColor() {
+  index = (index + 1) % color.length;
+  showColor(color[index]);
+}
+
+function changeShape() {
+  sIndex = (sIndex + 1) % shape.length;
+  showShape(shape[sIndex]);
+}
+<\/script>`,{h:210}),
+GP('📝 Pseudo code'),
+P('The starting skeleton from the notes, with the blanks left for you to fill:'),
+C('JavaScript: pseudo code from the notes',`let color = [
  // store color
 ];
 
@@ -663,33 +788,7 @@ function changeColor() {
 function changeShape() {
   // change shape code
 }`),
-P('And here it is with the blanks filled in, so you can see one possible finish:'),
-X('Pseudo code, filled in',`<div id="box" style="width:90px;height:90px;margin:8px;background:tomato"></div>
-<button id="change-color">Change color</button>
-<button id="change-shape">Change shape</button>
-
-<script>
-let color = ["tomato", "gold", "limegreen", "dodgerblue", "orchid"];   // Model
-let shape = ["0%", "50%", "25%"];                                       // Model (border-radius)
-let index = 0, sIndex = 0;
-
-let box = document.getElementById("box");
-let cShape = document.getElementById("change-shape");
-let cColor = document.getElementById("change-color");
-
-cShape.addEventListener("click", changeShape);   // Controller
-cColor.addEventListener("click", changeColor);
-
-function changeColor() {
-  index = (index + 1) % color.length;
-  box.style.backgroundColor = color[index];      // View
-}
-
-function changeShape() {
-  sIndex = (sIndex + 1) % shape.length;
-  box.style.borderRadius = shape[sIndex];        // View
-}
-<\/script>`,{h:210})
+GC()
 ].join('');
 
 CH.day11=()=>[
