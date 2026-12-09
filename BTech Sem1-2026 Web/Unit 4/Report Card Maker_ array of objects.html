@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Report Card Maker: array of objects</title>
+<meta name="claude:search" content="A simple, playful lesson on JavaScript arrays of objects. Students edit three pupils with marks in two subjects, see the array as live code, and a report table with total, percentage, grade and pass or fail is built at runtime. Tabs show the same short code written with forEach, for...of, for...in and map, and each can be run. Looks like a bright school notebook with chunky buttons.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+:root{
+  --bg:#dff1ff;--panel:#fff;--ink:#1d2a5b;--muted:#4d5a8c;--bd:#1d2a5b;--sh:#1d2a5b;--soft:#eef6ff;
+  --pink:#ff5fa2;--yellow:#ffd23f;--mint:#7be0b8;--code:#1d2a5b;--code-ink:#eaf1ff;--code-hot:#ffd23f;--code-key:#8fd3ff;
+  --okb:#c9f5e0;--okt:#0b6b49;--nob:#ffd6d8;--not:#a3141b;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;--body:"Nunito","Segoe UI",system-ui,sans-serif;--mono:ui-monospace,Consolas,Menlo,monospace;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0e1533;--panel:#1a2450;--ink:#f0f4ff;--muted:#a9b6e6;--bd:#8d9bea;--sh:#050818;--soft:#222d63;--code:#0a1029;--okb:#12493a;--okt:#7cf0c0;--nob:#55202a;--not:#ffa3ab}
+}
+:root[data-theme="dark"]{--bg:#0e1533;--panel:#1a2450;--ink:#f0f4ff;--muted:#a9b6e6;--bd:#8d9bea;--sh:#050818;--soft:#222d63;--code:#0a1029;--okb:#12493a;--okt:#7cf0c0;--nob:#55202a;--not:#ffa3ab}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--body)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px 56px}
+button,input{font:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+header.top{padding:38px 0 22px}
+h1{font:800 clamp(2.1rem,6vw,3.4rem)/1 var(--display);margin:0 0 10px}
+h1 span{display:inline-block;background:var(--yellow);color:#1d2a5b;padding:0 12px;border-radius:12px;border:3px solid var(--bd);box-shadow:4px 4px 0 var(--sh);transform:rotate(-2deg)}
+header p{margin:0;color:var(--muted);max-width:56ch;font-size:1.08rem}
+.card{background:var(--panel);border:3px solid var(--bd);border-radius:20px;box-shadow:6px 6px 0 var(--sh);padding:18px}
+h2{font:800 1.45rem/1.1 var(--display);margin:0 0 4px}
+.hint{margin:0 0 14px;color:var(--muted);font-size:.95rem}
+.step{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--pink);color:#fff;font:800 1rem var(--display);margin-right:8px;border:2px solid var(--bd)}
+.two{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;margin-bottom:26px}
+
+.hd,.er{display:grid;grid-template-columns:1.4fr 1fr 1fr 38px;gap:8px;align-items:center}
+.hd{font-weight:800;font-size:.85rem;color:var(--muted);padding:0 2px 4px}
+.er{margin-bottom:8px}
+.er input{width:100%;padding:8px 10px;border-radius:10px;border:2px solid var(--bd);background:var(--soft);color:var(--ink);font-weight:700;min-width:0}
+.er .x{width:38px;height:38px;border-radius:10px;border:2px solid var(--bd);background:var(--nob);color:var(--not);font-weight:800}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:3px solid var(--bd);border-radius:14px;padding:9px 16px;font-weight:800;background:var(--yellow);color:#1d2a5b;box-shadow:3px 3px 0 var(--sh);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--sh)}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--sh)}
+.btn.pk{background:var(--pink);color:#fff}.btn.mt{background:var(--mint)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+.codecard{background:var(--code);color:var(--code-ink)}
+.codecard h2{color:#fff}.codecard .hint{color:#a9b6e6}
+pre{margin:0;font:.88rem/1.55 var(--mono);overflow-x:auto;white-space:pre}
+#code .k{color:var(--code-key)}#code .n{color:var(--code-hot)}
+
+.rep{margin-bottom:34px}
+.rh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.bw{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.built{background:var(--soft);border:2px solid var(--bd);border-radius:99px;padding:2px 12px;font-weight:800;font-size:.9rem}
+.tw{overflow-x:auto;border:3px solid var(--bd);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:640px;background:var(--panel)}
+th,td{padding:11px 12px;text-align:left;border-bottom:2px solid var(--bd)}
+tr:last-child td{border-bottom:0}
+th{background:var(--yellow);color:#1d2a5b;font:800 .95rem var(--display)}
+td{font-variant-numeric:tabular-nums}
+td:nth-child(1){font-weight:800}
+td:nth-child(6){font:800 1.1rem var(--display)}
+tr.Pass td:last-child{color:var(--okt);font-weight:800}
+tr.Pass td:last-child::after{content:" 🎉"}
+tr.Fail{background:var(--nob)}
+tr.Fail td:last-child{color:var(--not);font-weight:800}
+tr.Fail td:last-child::after{content:" 💥"}
+tr.anim{animation:pop .4s both}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.stat{background:var(--soft);border:2px solid var(--bd);border-radius:12px;padding:6px 12px;font-weight:700}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;position:relative;z-index:1}
+.tab{border:3px solid var(--bd);border-bottom:0;border-radius:14px 14px 0 0;background:var(--soft);color:var(--ink);padding:9px 16px 10px;font:800 1rem var(--display);margin-bottom:-3px}
+.tab[aria-selected="true"]{background:var(--code);color:#fff}
+.tag{background:var(--yellow);color:#1d2a5b;border-radius:6px;font:800 .7rem var(--body);padding:1px 6px;margin-left:7px;vertical-align:middle}
+.panel{border:3px solid var(--bd);border-radius:0 18px 18px 18px;background:var(--panel);box-shadow:6px 6px 0 var(--sh);padding:16px}
+.panel pre{background:var(--code);color:var(--code-ink);border-radius:12px;padding:14px}
+.rules{margin:10px 0 0;padding-left:20px}.rules li{margin:2px 0}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){tr.anim{animation:none}.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Report Card <span>Maker</span> 🎒</h1>
+    <p>An <b>array of objects</b> is a list where each item holds several facts. Change the students below and watch the report table get built from the array.</p>
+  </header>
+
+  <div class="two">
+    <section class="card" aria-label="Edit students">
+      <h2><span class="step">1</span>Edit the students</h2>
+      <p class="hint">Each row is one object. Marks are out of 100.</p>
+      <div class="hd"><span>Name</span><span>Maths</span><span>Science</span><span></span></div>
+      <div id="editor"></div>
+      <div class="row-btns">
+        <button class="btn mt" id="add">➕ Add student</button>
+        <button class="btn" id="rand">🎲 Random marks</button>
+      </div>
+    </section>
+    <section class="card codecard" aria-label="Live array">
+      <h2><span class="step">2</span>Your array, live</h2>
+      <p class="hint">This code rewrites itself as you type.</p>
+      <pre id="code"></pre>
+    </section>
+  </div>
+
+  <section class="card rep" id="report" aria-label="Report">
+    <div class="rh">
+      <div><h2><span class="step">3</span>The report table</h2><p class="hint" style="margin:0">Total, percentage, grade and result are worked out by code.</p></div>
+      <div class="bw"><span class="built" id="built"></span><button class="btn pk" id="gen">✨ Generate report</button></div>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>Name</th><th>Maths</th><th>Science</th><th>Total /200</th><th>Percentage</th><th>Grade</th><th>Result</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </section>
+
+  <section>
+    <h2>The code that builds the table</h2>
+    <p class="hint">Four ways to write the same job. Pick a tab, read it, then press Run.</p>
+    <div class="tabs" role="tablist" aria-label="Loop styles" id="tabs"></div>
+    <div class="panel" role="tabpanel" id="panel">
+      <p id="tabnote" style="margin:0 0 10px"></p>
+      <pre id="tabcode"></pre>
+      <div class="row-btns"><button class="btn pk" id="runtab">▶ Run this code</button></div>
+    </div>
+    <div class="card" style="margin-top:22px"><h2 style="font-size:1.2rem">The rules</h2>
+      <ul class="rules"><li>Total = maths + science</li><li>Percentage = total ÷ 200 × 100</li><li>Grade: A is 80 or more, B is 60 or more, C is 40 or more, F is below 40</li><li>Pass if the grade is not F</li></ul></div>
+  </section>
+</div>
+
+<script>
+let students=[
+  {name:"Aarav",maths:78,science:64},
+  {name:"Diya",maths:92,science:88},
+  {name:"Kabir",maths:20,science:45}
+];
+const $=id=>document.getElementById(id);
+const clamp=v=>Math.max(0,Math.min(100,Math.round(Number(v)||0)));
+
+function withForEach(students) {
+  const tbody = document.getElementById("tbody");
+
+  students.forEach(function (s) {
+    const total = s.maths + s.science;
+    const percentage = total / 200 * 100;
+
+    let grade = "F";
+    if (percentage >= 80) grade = "A";
+    else if (percentage >= 60) grade = "B";
+    else if (percentage >= 40) grade = "C";
+
+    const result = grade === "F" ? "Fail" : "Pass";
+
+    tbody.innerHTML += `<tr class="${result}">
+      <td>${s.name}</td>
+      <td>${s.maths}</td>
+      <td>${s.science}</td>
+      <td>${total}</td>
+      <td>${percentage.toFixed(1)}%</td>
+      <td>${grade}</td>
+      <td>${result}</td>
+    </tr>`;
+  });
+}
+
+function withForOf(students) {
+  const tbody = document.getElementById("tbody");
+
+  for (const s of students) {
+    const total = s.maths + s.science;
+    const percentage = total / 200 * 100;
+
+    let grade = "F";
+    if (percentage >= 80) grade = "A";
+    else if (percentage >= 60) grade = "B";
+    else if (percentage >= 40) grade = "C";
+
+    const result = grade === "F" ? "Fail" : "Pass";
+
+    tbody.innerHTML += `<tr class="${result}">
+      <td>${s.name}</td>
+      <td>${s.maths}</td>
+      <td>${s.science}</td>
+      <td>${total}</td>
+      <td>${percentage.toFixed(1)}%</td>
+      <td>${grade}</td>
+      <td>${result}</td>
+    </tr>`;
+  }
+}
+
+function withForIn(students) {
+  const tbody = document.getElementById("tbody");
+
+  for (const i in students) {
+    const s = students[i];
+    const total = s.maths + s.science;
+    const percentage = total / 200 * 100;
+
+    let grade = "F";
+    if (percentage >= 80) grade = "A";
+    else if (percentage >= 60) grade = "B";
+    else if (percentage >= 40) grade = "C";
+
+    const result = grade === "F" ? "Fail" : "Pass";
+
+    tbody.innerHTML += `<tr class="${result}">
+      <td>${s.name}</td>
+      <td>${s.maths}</td>
+      <td>${s.science}</td>
+      <td>${total}</td>
+      <td>${percentage.toFixed(1)}%</td>
+      <td>${grade}</td>
+      <td>${result}</td>
+    </tr>`;
+  }
+}
+
+function withMap(students) {
+  const tbody = document.getElementById("tbody");
+
+  const rows = students.map(function (s) {
+    const total = s.maths + s.science;
+    const percentage = total / 200 * 100;
+
+    let grade = "F";
+    if (percentage >= 80) grade = "A";
+    else if (percentage >= 60) grade = "B";
+    else if (percentage >= 40) grade = "C";
+
+    const result = grade === "F" ? "Fail" : "Pass";
+
+    return `<tr class="${result}">
+      <td>${s.name}</td>
+      <td>${s.maths}</td>
+      <td>${s.science}</td>
+      <td>${total}</td>
+      <td>${percentage.toFixed(1)}%</td>
+      <td>${grade}</td>
+      <td>${result}</td>
+    </tr>`;
+  });
+
+  tbody.innerHTML = rows.join("");
+}
+
+const tabList=[
+  {id:"forEach",label:"forEach",tag:"Start here",fn:withForEach,note:"forEach runs your function once for every student. It is the easiest one to read."},
+  {id:"forOf",label:"for...of",fn:withForOf,note:"for...of takes the students one at a time. In each turn, s is one student."},
+  {id:"forIn",label:"for...in",fn:withForIn,note:"for...in gives the position (0, 1, 2) instead of the student, so we find the student with students[i]."},
+  {id:"map",label:"map",fn:withMap,note:"map turns every student into one row of text. Then join glues all the rows together."}
+];
+let method="forEach", current="forEach";
+
+function renderCode(){
+  const items=students.map(s=>
+    '  { <span class="k">name</span>: "'+s.name+'", <span class="k">maths</span>: <span class="n">'+s.maths+'</span>, <span class="k">science</span>: <span class="n">'+s.science+'</span> }'
+  ).join(",\n");
+  $("code").innerHTML="const students = [\n"+items+"\n];";
+}
+
+function renderTable(animate){
+  const tb=$("tbody"); tb.innerHTML="";
+  const m=tabList.find(t=>t.id===method);
+  $("built").textContent="Built with "+m.label;
+  if(!students.length){tb.innerHTML='<tr><td colspan="7" class="empty">No students yet. Add one!</td></tr>';$("stats").innerHTML="";return;}
+  m.fn(students);
+  if(animate)[...tb.children].forEach((tr,i)=>{tr.classList.add("anim");tr.style.animationDelay=(i*0.12)+"s";});
+  const pcts=students.map(s=>(s.maths+s.science)/2);
+  const avg=pcts.reduce((a,b)=>a+b,0)/pcts.length, passed=pcts.filter(p=>p>=40).length;
+  let top=0; pcts.forEach((p,i)=>{if(p>pcts[top]) top=i;});
+  $("stats").innerHTML="";
+  [["Class average",avg.toFixed(1)+"%"],["Passed",passed+" of "+students.length],["Topper 👑",students[top].name]].forEach(([a,b])=>{
+    const d=document.createElement("div");d.className="stat";d.textContent=a+": "+b;$("stats").appendChild(d);
+  });
+}
+function update(){renderCode();renderTable(false);}
+
+function renderEditor(){
+  const ed=$("editor");ed.innerHTML="";
+  students.forEach((s,i)=>{
+    const row=document.createElement("div");row.className="er";
+    const mk=(val,type,key,label)=>{
+      const inp=document.createElement("input");inp.type=type;inp.value=val;inp.setAttribute("aria-label",label+" for student "+(i+1));
+      if(type==="number"){inp.min=0;inp.max=100;inp.inputMode="numeric";} else inp.maxLength=14;
+      inp.addEventListener("input",()=>{
+        s[key]= type==="number" ? clamp(inp.value) : (inp.value.replace(/[<>&"`$]/g,"")||"?");
+        update();
+      });
+      inp.addEventListener("blur",()=>{inp.value=s[key];});
+      row.appendChild(inp);
+    };
+    mk(s.name,"text","name","Name");
+    mk(s.maths,"number","maths","Maths");
+    mk(s.science,"number","science","Science");
+    const x=document.createElement("button");x.className="x";x.textContent="✖";x.setAttribute("aria-label","Remove "+s.name);
+    x.onclick=()=>{students.splice(i,1);renderEditor();update();};
+    row.appendChild(x);ed.appendChild(row);
+  });
+  $("add").disabled=students.length>=8;
+}
+
+$("add").onclick=()=>{
+  const names=["Mira","Zane","Tara","Leo","Nina","Omar","Isha","Ravi"];
+  students.push({name:names[students.length%names.length],maths:50,science:50});
+  renderEditor();update();
+};
+$("rand").onclick=()=>{
+  const r=()=>20+Math.floor(Math.random()*81);
+  students.forEach(s=>{s.maths=r();s.science=r();});
+  renderEditor();renderCode();renderTable(true);
+};
+$("gen").onclick=()=>renderTable(true);
+
+function renderTabs(){
+  const bar=$("tabs"); bar.innerHTML="";
+  tabList.forEach(t=>{
+    const b=document.createElement("button");
+    b.type="button"; b.className="tab"; b.id="tab-"+t.id;
+    b.setAttribute("role","tab");
+    b.setAttribute("aria-selected",String(t.id===current));
+    b.tabIndex=t.id===current?0:-1;
+    b.textContent=t.label;
+    if(t.tag){const g=document.createElement("span");g.className="tag";g.textContent=t.tag;b.appendChild(g);}
+    b.onclick=()=>{current=t.id;renderTabs();};
+    b.onkeydown=e=>{
+      if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft") return;
+      e.preventDefault();
+      const i=tabList.findIndex(x=>x.id===current);
+      current=tabList[(i+(e.key==="ArrowRight"?1:tabList.length-1))%tabList.length].id;
+      renderTabs(); $("tab-"+current).focus();
+    };
+    bar.appendChild(b);
+  });
+  const t=tabList.find(x=>x.id===current);
+  $("tabnote").textContent=t.note;
+  $("tabcode").textContent=t.fn.toString();
+  $("panel").setAttribute("aria-labelledby","tab-"+current);
+}
+$("runtab").onclick=()=>{
+  method=current; renderTable(true);
+  const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("report").scrollIntoView({behavior:calm?"auto":"smooth",block:"start"});
+};
+
+renderEditor();renderCode();renderTable(true);renderTabs();
+</script>
+</body>
+</html>
