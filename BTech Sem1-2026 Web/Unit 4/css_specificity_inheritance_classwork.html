@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Specificity, Cascade & Inheritance Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#eef2f7;color:#172033}
+header{background:#172554;color:white;padding:22px 26px}header h1{margin:0 0 6px;font-size:24px}header p{margin:0;color:#dbeafe}
+main{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:18px;align-items:start}
+.panel{background:white;border:1px solid #dbe2ea;border-radius:12px;overflow:hidden;margin-bottom:16px}
+.heading{padding:12px 15px;background:#f8fafc;border-bottom:1px solid #dbe2ea;display:flex;justify-content:space-between;gap:10px}
+.heading h2{font-size:16px;margin:0}.heading small{color:#64748b}
+pre{margin:0;padding:15px;background:#111827;color:#e5edf8;overflow:auto;font:12px/1.55 Consolas,monospace;white-space:pre}
+.preview{padding:16px;background:#f8fafc}.preview p{margin:0 0 12px}
+#output{background:white;padding:0;min-height:360px}
+.demo-body{border:1px solid black;padding:20px;font-family:'Gill Sans','Gill Sans MT',Calibri,sans-serif;color:maroon}
+.demo-body section p{color:yellow}.demo-body p{color:cyan}.demo-body section p{color:black}
+.demo-body .sectionPara{color:gray}.demo-body .featureSection .sectionPara{color:maroon}
+.demo-body #note{color:red}.demo-body form{font:inherit;color:inherit;border:inherit}
+.demo-body button[type=submit]{font:inherit;color:inherit}.demo-body button[type=button]{font:initial;color:initial}
+.demo-body #copyright p{background:bisque}.demo-body #footerSection #copyright p{background:aquamarine}
+.demo-body button{margin:4px;padding:5px 9px}
+.explain{padding:15px 17px;line-height:1.55;font-size:14px}
+.explain h3{font-size:15px;margin:14px 0 5px}.explain h3:first-child{margin-top:0}
+.explain code{background:#eef2ff;padding:2px 5px;border-radius:4px;color:#243b8a}
+.rule{border-left:3px solid #3157d5;padding:7px 11px;margin:9px 0;background:#f5f7ff}
+.controls{display:flex;flex-wrap:wrap;gap:8px;padding:12px 15px;border-top:1px solid #dbe2ea}
+button{cursor:pointer;border:1px solid #cbd5e1;border-radius:7px;background:white;padding:8px 11px;font-weight:600}
+button.active{background:#3157d5;color:white;border-color:#3157d5}
+.status{font-size:12px;color:#64748b;padding:0 15px 12px}
+@media(max-width:850px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>CSS Specificity, Cascade & Inheritance</h1>
+<p>Read the HTML and CSS, inspect the rendered result, and select a topic to understand why each style wins.</p>
+</header>
+<main>
+<div>
+<section class="panel">
+<div class="heading"><h2>1. HTML code</h2><small>Structure of the page</small></div>
+<pre><code>&lt;section id="section1"&gt;
+  &lt;p style="color:blue"&gt;This is section 1&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id="section2" class="featureSection"&gt;
+  &lt;p class="sectionPara"&gt;This is section 2&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id="section3"&gt;
+  &lt;p&gt;This is section 3&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id="section4"&gt;
+  &lt;p class="sectionPara"&gt;This is section 4&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section id="section5"&gt;
+  &lt;p id="note"&gt;This is section 5&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;form&gt;
+  &lt;button type="submit"&gt;Submit&lt;/button&gt;
+  &lt;button type="reset"&gt;Clear&lt;/button&gt;
+  &lt;button type="button"&gt;Button&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;footer id="footerSection"&gt;
+  &lt;div id="copyright"&gt;
+    &lt;p&gt;&amp;copy; 2026 Mirai School of Technology&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/footer&gt;</code></pre>
+</section>
+<section class="panel">
+<div class="heading"><h2>2. CSS code</h2><small>Rules applied to the output</small></div>
+<pre><code>/* Universal selector: specificity 0,0,0,0 */
+* { color: pink; }
+
+/* Two element selectors: 0,0,0,2 */
+section p { color: yellow; }
+
+/* One element selector: 0,0,0,1 */
+p { color: cyan; }
+
+/* Same specificity as first section p rule.
+   Later rule wins in the cascade. */
+section p { color: black; }
+
+/* One class: 0,0,1,0 */
+.sectionPara { color: gray; }
+
+/* Two classes: 0,0,2,0 */
+.featureSection .sectionPara { color: maroon; }
+
+/* One ID: 0,1,0,0 */
+#note { color: red; }
+
+body {
+  border: 1px solid black;
+  font-family: 'Gill Sans', Calibri, sans-serif;
+  padding: 20px;
+  color: maroon;
+}
+
+form { font: inherit; color: inherit; border: inherit; }
+button[type="submit"] { font: inherit; color: inherit; }
+button[type="button"] { font: initial; color: initial; }
+
+#copyright p { background-color: bisque; }
+#footerSection #copyright p { background-color: aquamarine; }</code></pre>
+</section>
+</div>
+<div>
+<section class="panel">
+<div class="heading"><h2>3. Live browser output</h2><small>Result of the CSS rules</small></div>
+<div class="preview"><p class="preview-label">Rendered page</p><div id="output"><div class="demo-body">
+<section id="section1"><p style="color:blue">This is section 1</p></section>
+<section id="section2" class="featureSection"><p class="sectionPara">This is section 2</p></section>
+<section id="section3"><p>This is section 3</p></section>
+<section id="section4"><p class="sectionPara">This is section 4</p></section>
+<section id="section5"><p id="note">This is section 5</p></section>
+<form><button type="submit">Submit</button><button type="reset">Clear</button><button type="button">Button</button></form>
+<footer id="footerSection"><div id="copyright"><p>&copy; 2026 Mirai School of Technology</p></div></footer>
+</div></div></div>
+<div class="controls">
+<button class="topic active" data-topic="specificity">Specificity</button>
+<button class="topic" data-topic="cascade">Cascade</button>
+<button class="topic" data-topic="inheritance">Inheritance</button>
+<button class="topic" data-topic="initial">Initial</button>
+<button class="topic" data-topic="important">Inline & !important</button>
+</div>
+<div class="explain" id="explanation">
+<h3>Why are the paragraphs different colors?</h3>
+<p>CSS checks which matching selector has the highest specificity. If two selectors have equal specificity, the later rule in the stylesheet wins.</p>
+<div class="rule"><b>Section 1:</b> The inline style <code>color: blue</code> wins over the stylesheet rules, so the text is blue.</div>
+<div class="rule"><b>Section 2:</b> <code>.featureSection .sectionPara</code> has two class selectors (0,0,2,0), so maroon wins over the one-class rule.</div>
+<div class="rule"><b>Section 3:</b> Both <code>section p</code> rules match. They have equal specificity, so the later <code>color: black</code> rule wins.</div>
+<div class="rule"><b>Section 4:</b> <code>.sectionPara</code> beats the less-specific <code>section p</code> selector, so gray wins.</div>
+<div class="rule"><b>Section 5:</b> The ID selector <code>#note</code> has higher specificity than element and class selectors, so red wins.</div>
+</div>
+</section>
+<section class="panel">
+<div class="heading"><h2>4. Specificity quick reference</h2><small>Compare from left to right</small></div>
+<div class="explain">
+<p><b>Specificity format:</b> Inline, ID, Class/attribute/pseudo-class, Element/pseudo-element</p>
+<div class="rule"><code>style="..."</code> → <b>1,0,0,0</b> (inline style)</div>
+<div class="rule"><code>#note</code> → <b>0,1,0,0</b> (one ID)</div>
+<div class="rule"><code>.sectionPara</code> → <b>0,0,1,0</b> (one class)</div>
+<div class="rule"><code>section p</code> → <b>0,0,0,2</b> (two elements)</div>
+<div class="rule"><code>*</code> → <b>0,0,0,0</b> (universal selector)</div>
+<p>Compare each column from left to right. The first column with a larger number decides the winner. Do not add the values as ordinary numbers.</p>
+</div>
+</section>
+<section class="panel">
+<div class="heading"><h2>5. Important correction in the supplied CSS</h2></div>
+<div class="explain">
+<p>Your selector <code>button[type="clear"]</code> does not select the Clear button because its HTML type is <code>reset</code>, not <code>clear</code>.</p>
+<p>Use <code>button[type="reset"]</code> if you want to style the Clear button.</p>
+<p>Also, the <code>// inline</code>, <code>// internal</code>, and <code>// external</code> lines inside the HTML body are displayed as text, not comments. Use HTML comments: <code>&lt;!-- comment --&gt;</code>.</p>
+</div>
+</section>
+</div>
+</main>
+<script>
+const explanations = {
+specificity: `<h3>Specificity decides which matching selector is stronger</h3>
+<p>For Section 2, both <code>.sectionPara</code> and <code>.featureSection .sectionPara</code> match. The first has one class (0,0,1,0); the second has two classes (0,0,2,0). The two-class selector wins, so Section 2 is maroon.</p>
+<p>For Section 5, <code>#note</code> (0,1,0,0) beats selectors containing only elements or classes, so the paragraph is red.</p>
+<p><b>Remember:</b> Inline styles are stronger than normal ID, class, and element selectors. <code>!important</code> changes the priority rules and should be used sparingly.</p>`,
+cascade: `<h3>Cascade: what happens when specificity is equal?</h3>
+<p>Two <code>section p</code> rules appear in the stylesheet. Both have specificity <code>0,0,0,2</code>. Since their specificity is equal, the later declaration wins.</p>
+<div class="rule"><code>section p { color: yellow; }</code> appears first.</div>
+<div class="rule"><code>section p { color: black; }</code> appears later, so Section 3 becomes black.</div>
+<p>The cascade also considers origin, importance, and layer before specificity and source order. This example focuses on equal-specificity source order.</p>`,
+inheritance: `<h3>Inheritance: some properties pass from parent to child</h3>
+<p>The <code>body</code> sets <code>color: maroon</code> and a font family. Descendants can inherit these values when they do not have their own winning value.</p>
+<p><code>form { color: inherit; font: inherit; border: inherit; }</code> explicitly copies those computed values from the parent. The form therefore receives the body's maroon text, font, and border.</p>
+<p>Not every CSS property is inherited by default. Text color and font properties generally inherit; borders and padding generally do not. Here, <code>border: inherit</code> makes the form copy the body's border.</p>`,
+initial: `<h3>Initial: use the property's CSS initial value</h3>
+<p><code>button[type="button"] { font: initial; color: initial; }</code> tells this button to use the initial values for those properties rather than inheriting the surrounding form's values.</p>
+<p>For <code>color</code>, the initial value is typically black. The initial font is the browser's initial font setting, so this button looks different from the inherited Submit button.</p>
+<p><b>Initial is not the same as inherit:</b> initial uses the property's defined initial value; inherit copies the parent's computed value.</p>`,
+important: `<h3>Inline style and !important</h3>
+<p>Section 1 has <code>style="color:blue"</code> directly on the paragraph. That inline declaration wins over the normal stylesheet declarations, so the text is blue.</p>
+<p>If a matching stylesheet declaration uses <code>!important</code>, it can override a normal inline declaration. Importance is considered before the normal specificity comparison. Avoid using <code>!important</code> as a routine fix because it makes later CSS harder to manage.</p>
+<p>The commented-out <code>p { color: green !important; }</code> in the original HTML has no effect because it is inside a CSS comment.</p>`
+};
+document.querySelectorAll('.topic').forEach(button => {
+ button.addEventListener('click', () => {
+  document.querySelectorAll('.topic').forEach(b => b.classList.remove('active'));
+  button.classList.add('active');
+  document.getElementById('explanation').innerHTML = explanations[button.dataset.topic];
+ });
+});
+</script>
+</body>
+</html>
