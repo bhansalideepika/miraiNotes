@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>CSS Practicals: 1 Hour Lab</title>
+<meta name="claude:search" content="One hour CSS practical lab for students with six short exercises: inherit, Flexbox, Grid, transitions, animations, and mobile-first media queries. Each has an explanation, an editable code box with live preview, and tasks.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fafaf7;--fg:#1d1d1b;--mut:#6b6b66;--card:#fff;--bd:#dcdcd4;--ac:#2f5fd0;--code:#f3f3ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17171a;--fg:#ecece8;--mut:#9a9a94;--card:#222226;--bd:#3a3a40;--ac:#7c9cf0;--code:#17171a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17171a;--fg:#ecece8;--mut:#9a9a94;--card:#222226;--bd:#3a3a40;--ac:#7c9cf0;--code:#17171a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.2rem;margin:0 0 .3em}h4{margin:.8em 0 .2em;font-size:.95rem}
+.s{color:var(--mut);margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:14px 0}
+.tag{display:inline-block;background:var(--ac);color:#fff;border-radius:99px;padding:1px 10px;font-size:.8rem;margin-left:6px;vertical-align:middle}
+table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid var(--bd);padding:5px 8px;text-align:left}
+ul,ol{margin:.3em 0;padding-left:1.3em}li{margin:.25em 0}
+code{font-family:ui-monospace,Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:4px;font-size:.88em}
+.lab{display:grid;gap:10px;grid-template-columns:1fr;margin-top:10px}
+@media (min-width:760px){.lab{grid-template-columns:1fr 1fr}}
+textarea{width:100%;height:260px;font:13px/1.45 ui-monospace,Menlo,monospace;background:var(--code);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:8px;resize:vertical;tab-size:2}
+.pv{border:1px solid var(--bd);border-radius:8px;background:#fff;overflow:auto;height:260px}
+iframe{border:0;height:100%;width:100%;display:block;background:#fff}
+.bar{display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap;font-size:.85rem;color:var(--mut)}
+button{border:1px solid var(--ac);background:transparent;color:var(--ac);border-radius:8px;padding:4px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.chk{background:var(--code);border-left:4px solid var(--ac);padding:8px 12px;border-radius:6px;margin-top:10px;font-size:.92rem}
+</style></head><body><main>
+<h1>CSS Practicals: 1 Hour Lab</h1>
+<p class="s">Six short exercises. Read the idea, edit the code on the left, watch the result on the right.</p>
+<div class="card"><h2>Class plan (60 min)</h2>
+<table><tr><th>Min</th><th>Practical</th></tr><tr><td>0–4</td><td>Intro: how to use this page</td></tr><tr><td>4–12</td><td>1. inherit</td></tr><tr><td>12–22</td><td>2. Flexbox</td></tr><tr><td>22–30</td><td>3. Grid</td></tr><tr><td>30–38</td><td>4. Transitions</td></tr><tr><td>38–46</td><td>5. Animations</td></tr><tr><td>46–56</td><td>6. Mobile-first and media queries</td></tr><tr><td>56–60</td><td>Recap and doubts</td></tr></table></div>
+<div id="list"></div>
+</main>
+<script>
+const P=[
+{t:"1. inherit and inheritance",m:"8 min",
+why:["Some properties pass from parent to child automatically. <code>color</code>, <code>font-family</code>, <code>font-size</code>, <code>line-height</code> and <code>text-align</code> inherit. Box properties such as <code>border</code>, <code>margin</code>, <code>padding</code> and <code>background</code> do not.","<code>inherit</code> forces any property to copy its parent’s computed value. Example: a <code>&lt;button&gt;</code> ignores the parent font and colour by default, and <code>font:inherit; color:inherit</code> fixes that.","<b>Why is <code>font:inherit</code> needed if font already inherits?</b> It inherits for normal elements like <code>&lt;p&gt;</code> and <code>&lt;h3&gt;</code>, but not for form controls (<code>button</code>, <code>input</code>, <code>textarea</code>, <code>select</code>). Inheritance only applies when no rule sets the property on that element, and the browser’s default (user-agent) stylesheet already gives form controls their own font, size and colour. So they never look at the parent. <code>font:inherit</code> overrides that default. Most CSS resets contain <code>button, input, textarea, select{font:inherit}</code>.","<b>Check it:</b> right-click the button, choose Inspect, and look for the “user agent stylesheet” rule in the Styles panel."],
+code:`<style>
+.card{color:crimson;font-family:Georgia;border:3px solid crimson;padding:12px}
+button{padding:8px}
+</style>
+<div class="card">
+  <h3>Parent card</h3>
+  <p>Child paragraph</p>
+  <button>Button</button>
+</div>`,
+tasks:["Notice the heading and paragraph are crimson Georgia without any rule on them. That is inheritance.","The button is not crimson. Add <code>button{font:inherit;color:inherit}</code>.","The paragraph has no border. Add <code>.card p{border:inherit}</code> and see it copy the parent’s border.","Try <code>.card p{margin:inherit}</code>. Parent has no margin, so nothing visible changes. Why?"],
+chk:"Expected: heading, paragraph and button all crimson Georgia; paragraph gets its own 3px crimson border."},
+{t:"2. Flexbox",m:"10 min",
+why:["Flexbox lays children out in one direction (row or column). Put <code>display:flex</code> on the parent. <code>justify-content</code> spaces items along the main axis, <code>align-items</code> along the cross axis.","Example: every navigation bar. Three links in a row, spaced evenly, vertically centred.","<b>The <code>flex</code> property</b> goes on the <i>items</i> (children), not the container. It is shorthand for <code>flex: grow shrink basis</code>. <code>flex-grow</code> is the share of leftover space an item takes (0 = none, 1 = equal share, 2 = double). <code>flex-shrink</code> is how much it shrinks when space runs out (1 = can shrink, 0 = never). <code>flex-basis</code> is its starting size before growing or shrinking (<code>auto</code>, <code>200px</code> or <code>0</code>).","The default is <code>flex:0 1 auto</code>. <code>flex:1</code> means <code>1 1 0%</code>, so items share space equally. <code>flex:auto</code> means <code>1 1 auto</code>, and <code>flex:none</code> means <code>0 0 auto</code> (fixed size). Example: <code>.sidebar{flex:0 0 200px}</code> stays 200px, and <code>.main{flex:1}</code> takes all the remaining width."],
+code:`<style>
+.bar{display:flex;background:#e8edff;padding:10px;height:120px}
+.bar a{background:#2f5fd0;color:#fff;padding:8px 14px;border-radius:6px;font-family:sans-serif}
+</style>
+<div class="bar">
+  <a>Home</a><a>About</a><a>Contact</a>
+</div>`,
+tasks:["Add <code>gap:10px</code> to <code>.bar</code>.","Try <code>justify-content</code>: <code>center</code>, <code>space-between</code>, <code>space-around</code>.","Add <code>align-items:center</code>. The links centre vertically in the 120px bar.","Add <code>flex-direction:column</code>. The main axis becomes vertical, so justify-content now works up and down.","Make the first link <code>flex:1</code> and watch it stretch to fill all the leftover space.","Give the second link <code>flex:2</code> as well. The leftover space is now split 1:2.","Set all three links to <code>flex:1</code>. They become equal widths. Compare with <code>flex:auto</code>, where width also depends on the text.","Set the first link to <code>flex:0 0 200px</code> and shrink the preview. It stays 200px while the others adjust."],
+chk:"Expected: three links spaced across the bar, vertically centred."},
+{t:"3. Grid",m:"8 min",
+why:["Grid lays items out in rows and columns together. <code>grid-template-columns: repeat(3, 1fr)</code> makes 3 equal columns. <code>1fr</code> means one share of free space.","Example: photo gallery or product cards. Flexbox is one direction, grid is two."],
+code:`<style>
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-family:sans-serif}
+.g div{background:#2f5fd0;color:#fff;padding:20px;text-align:center}
+</style>
+<div class="g">
+  <div>1</div><div>2</div><div>3</div>
+  <div>4</div><div>5</div><div>6</div>
+</div>`,
+tasks:["Change columns to <code>1fr 2fr 1fr</code>. The middle column is twice as wide.","Change back to <code>repeat(3,1fr)</code> and add <code>.g div:first-child{grid-column:span 2}</code>. Box 1 takes two columns.","Change to <code>repeat(4,1fr)</code> and see how items reflow.","Try <code>grid-template-columns:repeat(auto-fit,minmax(100px,1fr))</code> and resize the preview."],
+chk:"Expected: 6 boxes in a tidy grid, box 1 wider after step 2."},
+{t:"4. Transitions",m:"8 min",
+why:["A transition smooths a change between two states. It needs a trigger such as <code>:hover</code> or a class change. Syntax: <code>transition: property duration timing-function delay</code>.","Put <code>transition</code> on the normal rule, not only on <code>:hover</code>, so it animates both in and out."],
+code:`<style>
+.btn{padding:12px 24px;border:0;border-radius:8px;background:#2f5fd0;color:#fff;font-size:1rem}
+.btn:hover{background:#d0392f;transform:scale(1.15)}
+</style>
+<button class="btn">Hover me</button>`,
+tasks:["Hover now: the change is instant.","Add <code>transition:all 0.3s ease</code> inside <code>.btn</code>. Now it is smooth.","Change 0.3s to 1s, then to 0.1s. Feel the difference.","Try <code>linear</code>, <code>ease-in</code>, <code>ease-out</code>.","Replace <code>all</code> with <code>background</code> only. The scale now jumps while the colour fades."],
+chk:"Expected: the button fades colour and grows smoothly on hover and shrinks back smoothly."},
+{t:"5. Animations",m:"8 min",
+why:["An animation runs on its own and can have many steps. First define steps with <code>@keyframes name{...}</code>, then apply with <code>animation: name duration timing iteration-count</code>.","Difference from transition: no trigger needed, can loop, can have more than two steps."],
+code:`<style>
+.ball{width:50px;height:50px;border-radius:50%;background:#d0392f;margin:10px}
+
+/* Step 1: define the steps */
+@keyframes bounce{
+  0%{transform:translateY(0)}
+  50%{transform:translateY(120px)}
+  100%{transform:translateY(0)}
+}
+</style>
+<div class="ball"></div>`,
+tasks:["Nothing moves yet: keyframes only define the motion.","Add inside <code>.ball</code>: <code>animation:bounce 1s infinite</code>.","Change duration to 0.5s, then 2s.","Add <code>animation-timing-function:ease-in-out</code>.","Add a 25% step with <code>background:gold</code> to change colour mid-way."],
+chk:"Expected: the red ball bounces up and down forever."},
+{t:"6. Mobile-first and media queries",m:"10 min",
+why:["Mobile-first means the base CSS is for small screens and you add <code>@media (min-width:…)</code> blocks to enhance for bigger screens. Desktop-first does the opposite with <code>max-width</code>.","Pages need <code>&lt;meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"&gt;</code> to behave on phones. Use the slider below to resize the preview."],
+code:`<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+.grid{display:grid;gap:10px;grid-template-columns:1fr;font-family:sans-serif}
+.grid div{background:#2f5fd0;color:#fff;padding:20px;text-align:center}
+
+/* add media queries below */
+
+</style>
+<div class="grid">
+  <div>1</div><div>2</div><div>3</div>
+  <div>4</div><div>5</div><div>6</div>
+</div>`,
+tasks:["Drag the slider. It stays 1 column at every width (the mobile base).","Add <code>@media (min-width:600px){.grid{grid-template-columns:repeat(2,1fr)}}</code>.","Add <code>@media (min-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}</code>. Order matters: larger query last.","Challenge: rewrite it desktop-first with <code>max-width</code> and compare."],
+chk:"Expected: 1 column below 600px, 2 columns at 600px and up, 3 columns at 900px and up.",slider:1}
+];
+const L=document.getElementById("list");
+P.forEach(p=>{const c=document.createElement("div");c.className="card";
+c.innerHTML=`<h2>${p.t}<span class="tag">${p.m}</span></h2>${p.why.map(w=>`<p>${w}</p>`).join("")}
+<div class="lab"><textarea spellcheck="false"></textarea><div class="pv"><iframe title="preview"></iframe></div></div>
+<div class="bar"><button class="rs">Reset code</button>${p.slider?`<label>Preview width <input type="range" min="280" max="900" value="900" class="sl"> <span class="wv">900</span>px</label>`:""}</div>
+<h4>Your tasks</h4><ol>${p.tasks.map(t=>`<li>${t}</li>`).join("")}</ol><div class="chk">${p.chk}</div>`;
+L.appendChild(c);
+const ta=c.querySelector("textarea"),fr=c.querySelector("iframe");let tm;
+const run=()=>{fr.srcdoc=ta.value};ta.value=p.code;run();
+ta.oninput=()=>{clearTimeout(tm);tm=setTimeout(run,300)};
+ta.onkeydown=e=>{if(e.key==="Tab"){e.preventDefault();const s=ta.selectionStart;ta.setRangeText("  ",s,ta.selectionEnd,"end")}};
+c.querySelector(".rs").onclick=()=>{ta.value=p.code;run()};
+if(p.slider){const sl=c.querySelector(".sl"),wv=c.querySelector(".wv");sl.oninput=()=>{fr.style.width=sl.value+"px";wv.textContent=sl.value}}
+});
+</script></body></html>
