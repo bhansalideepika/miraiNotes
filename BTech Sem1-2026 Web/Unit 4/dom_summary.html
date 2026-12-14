@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript DOM – Student Learning Website</title>
+<style>
+:root{--ink:#182230;--muted:#566273;--line:#d8dee8;--paper:#fff;--soft:#f3f6fa;--accent:#2457a6}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.65 Arial, sans-serif;color:var(--ink);background:#eef2f7}
+header{background:#fff;border-bottom:1px solid var(--line);padding:28px 20px}
+.wrap{max-width:1100px;margin:auto}h1{margin:0 0 8px;font-size:2rem}header p{margin:0;color:var(--muted)}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5;padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+nav a{color:var(--accent);text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:5px;font-size:.92rem}
+main{max-width:1100px;margin:24px auto;padding:0 16px}.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px;margin:0 0 20px}
+h2{margin:0 0 12px;font-size:1.5rem;border-bottom:1px solid var(--line);padding-bottom:8px}h3{margin:20px 0 8px;font-size:1.12rem}
+p{margin:8px 0}code,pre{font-family:Consolas,monospace}code{background:#edf1f6;padding:2px 5px;border-radius:4px;color:#173b70}
+pre{background:#f5f7fa;border:1px solid var(--line);border-radius:7px;padding:14px;overflow:auto;line-height:1.5}
+.note{background:#f5f7fa;border-left:4px solid #65758b;padding:10px 14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.mini{border:1px solid var(--line);border-radius:7px;padding:13px;background:#fff}
+button{font:inherit;cursor:pointer;border:1px solid #8b98aa;background:#fff;border-radius:5px;padding:8px 12px;margin:4px 3px 4px 0;color:var(--ink)}
+button:hover{background:#edf2f8}input,select{font:inherit;padding:8px;border:1px solid #9aa6b5;border-radius:5px;max-width:100%}
+.demo-box{border:1px dashed #9aa6b5;border-radius:7px;padding:14px;margin:10px 0;background:#fff}
+.demo-item{display:inline-block;padding:8px 12px;border:1px solid #9aa6b5;border-radius:5px;margin:4px}
+.highlight{background:#fff1a8!important;border:2px solid #a87800!important}
+.output{min-height:28px;color:#214d27;font-weight:bold;margin-top:8px}
+table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid var(--line);padding:9px;text-align:left}th{background:#f1f4f8}
+.question{padding:12px 0;border-bottom:1px solid var(--line)}.answer{display:none;color:#214d27;margin-top:5px}
+footer{text-align:center;color:var(--muted);padding:20px}
+@media(max-width:600px){h1{font-size:1.6rem}.card{padding:16px}nav{position:static}}
+@media print{body{background:#fff;color:#000;font-size:11pt}header,nav{position:static;background:#fff}main{max-width:none;margin:0;padding:0}.card{border:1px solid #888;break-inside:avoid;box-shadow:none}button{display:none}pre{white-space:pre-wrap}a{color:#000;text-decoration:none}.demo-box{border:1px solid #888}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>JavaScript Document Object Model (DOM)</h1>
+<p>Student-friendly notes, examples and practice activities: selection, traversal, manipulation, events and event handling.</p>
+</div></header>
+<nav>
+<a href="#intro">DOM Basics</a><a href="#selection">Selection</a><a href="#traversal">Traversal</a><a href="#manipulation">Manipulation</a><a href="#events">Events</a><a href="#practice">Practice</a><a href="#quiz">Quick Quiz</a>
+</nav>
+<main>
+<section class="card" id="intro">
+<h2>1. What is the DOM?</h2>
+<p>The <strong>Document Object Model (DOM)</strong> is a programming representation of an HTML page. The browser reads HTML and creates a tree of objects. JavaScript can use these objects to read, change, add or remove page content.</p>
+<div class="note"><strong>Think of it this way:</strong> HTML creates the structure, CSS styles it, and JavaScript uses the DOM to make the page interactive.</div>
+<h3>Example DOM tree</h3>
+<pre>document
+  └── html
+      ├── head
+      │   └── title
+      └── body
+          ├── h1
+          └── p</pre>
+<p><code>document</code> is the main entry point for accessing the current webpage.</p>
+</section>
+
+<section class="card" id="selection">
+<h2>2. DOM Selection – Finding HTML Elements</h2>
+<p>Before changing an element, JavaScript usually needs to select it. We can select elements by ID, class, tag name or CSS selector.</p>
+<table><tr><th>Method</th><th>Purpose</th><th>Example</th></tr>
+<tr><td><code>getElementById()</code></td><td>Select one element by its ID</td><td><code>document.getElementById("title")</code></td></tr>
+<tr><td><code>getElementsByClassName()</code></td><td>Select elements with a class</td><td><code>document.getElementsByClassName("item")</code></td></tr>
+<tr><td><code>getElementsByName()</code></td><td>Select elements with a matching <code>name</code> attribute (commonly form controls)</td><td><code>document.getElementsByName("gender")</code></td></tr>
+<tr><td><code>getElementsByTagName()</code></td><td>Select elements by tag</td><td><code>document.getElementsByTagName("p")</code></td></tr>
+<tr><td><code>querySelector()</code></td><td>Select the first match of a CSS selector</td><td><code>document.querySelector(".item")</code></td></tr>
+<tr><td><code>querySelectorAll()</code></td><td>Select all matching elements</td><td><code>document.querySelectorAll("p")</code></td></tr></table>
+<h3>Try it: select an element</h3>
+<div class="demo-box">
+<h3 id="selectTitle" style="margin-top:0">Welcome to DOM practice</h3>
+<p class="selectPara" name="demoPara">This is paragraph one.</p><p class="selectPara" name="demoPara">This is paragraph two.</p>
+<button onclick="selectById()">Select by ID</button><button onclick="selectByClass()">Select by Class</button><button onclick="selectByTag()">Select by Tag</button><button onclick="selectByQuery()">Select with querySelector</button><button onclick="selectByNameDemo()">Select by Name</button>
+<div class="output" id="selectOutput" aria-live="polite">Choose a button to see what was selected.</div>
+</div>
+<pre>// Select an element by ID
+const heading = document.getElementById("title");
+
+// Select elements by their name attribute
+const genderOptions = document.getElementsByName("gender");
+
+// Select the first element matching a CSS selector
+const firstPara = document.querySelector("p");
+
+// Select all paragraphs
+const allParas = document.querySelectorAll("p");</pre>
+<h3>Try it: select form controls by name</h3>
+<div class="demo-box">
+<p><strong>Choose your preferred learning mode:</strong></p>
+<label><input type="radio" name="learningMode" value="Classroom"> Classroom</label>
+<label><input type="radio" name="learningMode" value="Online"> Online</label>
+<label><input type="radio" name="learningMode" value="Hybrid"> Hybrid</label>
+<br><button onclick="selectByName()">Get selected option by name</button>
+<div class="output" id="nameOutput" aria-live="polite">Select an option and click the button.</div>
+</div>
+<pre>// Get all elements whose name attribute is "learningMode"
+const modes = document.getElementsByName("learningMode");
+
+// Find which radio button is selected
+let selectedMode = "";
+modes.forEach(function(mode) {
+  if (mode.checked) {
+    selectedMode = mode.value;
+  }
+});</pre>
+<div class="note"><strong>Important:</strong> <code>getElementsByName()</code> returns a collection of matching elements. It is especially useful for radio buttons and other form controls that share the same <code>name</code>. It returns a NodeList.</div>
+<div class="note"><strong>Remember:</strong> <code>querySelector()</code> returns the first match. <code>querySelectorAll()</code> returns all matches as a NodeList.</div>
+</section>
+
+<section class="card" id="traversal">
+<h2>3. DOM Traversal – Moving Between Related Elements</h2>
+<p>Traversal means moving from one selected element to its related elements: parent, children or siblings.</p>
+<div class="grid">
+<div class="mini"><strong><code>parentElement</code></strong><p>Gets the parent element.</p></div>
+<div class="mini"><strong><code>children</code></strong><p>Gets the child elements.</p></div>
+<div class="mini"><strong><code>firstElementChild</code></strong><p>Gets the first child element.</p></div>
+<div class="mini"><strong><code>lastElementChild</code></strong><p>Gets the last child element.</p></div>
+<div class="mini"><strong><code>nextElementSibling</code></strong><p>Gets the next sibling element.</p></div>
+<div class="mini"><strong><code>previousElementSibling</code></strong><p>Gets the previous sibling element.</p></div>
+</div>
+<h3>Try it: move around the DOM tree</h3>
+<div class="demo-box">
+<div id="treeParent" style="border:1px solid #9aa6b5;padding:12px;border-radius:6px">
+<strong>Parent: Course Topics</strong>
+<div><span class="demo-item treeChild">HTML</span><span class="demo-item treeChild">CSS</span><span class="demo-item treeChild">JavaScript</span></div>
+</div>
+<button onclick="showParent()">Find parent</button><button onclick="showChildren()">Count children</button><button onclick="showNext()">Find next sibling of HTML</button><button onclick="showPrevious()">Find previous sibling of JavaScript</button>
+<div class="output" id="traverseOutput" aria-live="polite">Click a button to explore relationships.</div>
+</div>
+<pre>const item = document.querySelector(".item");
+
+console.log(item.parentElement);
+console.log(item.children);
+console.log(item.firstElementChild);
+console.log(item.nextElementSibling);</pre>
+<div class="note">Use <code>children</code> for element nodes. <code>childNodes</code> also includes text nodes such as spaces and line breaks.</div>
+</section>
+
+<section class="card" id="manipulation">
+<h2>4. DOM Manipulation – Changing the Webpage</h2>
+<p>DOM manipulation means changing the content, attributes, styles or structure of a webpage using JavaScript.</p>
+<h3>Common properties and methods</h3>
+<table><tr><th>Property / method</th><th>What it does</th></tr>
+<tr><td><code>textContent</code></td><td>Reads or changes text.</td></tr>
+<tr><td><code>innerHTML</code></td><td>Reads or changes HTML content.</td></tr>
+<tr><td><code>style</code></td><td>Changes inline CSS styles.</td></tr>
+<tr><td><code>classList.add()</code></td><td>Adds a CSS class.</td></tr>
+<tr><td><code>classList.remove()</code></td><td>Removes a CSS class.</td></tr>
+<tr><td><code>classList.toggle()</code></td><td>Adds a class if absent, otherwise removes it.</td></tr>
+<tr><td><code>setAttribute()</code></td><td>Sets an HTML attribute.</td></tr>
+<tr><td><code>createElement()</code></td><td>Creates a new element.</td></tr>
+<tr><td><code>appendChild()</code></td><td>Adds an element as a child.</td></tr>
+<tr><td><code>remove()</code></td><td>Removes an element.</td></tr></table>
+<h3>Try it: change text and style</h3>
+<div class="demo-box">
+<p id="changeText">This text will change when you click the buttons.</p>
+<button onclick="changeText()">Change text</button><button onclick="changeStyle()">Change style</button><button onclick="toggleHighlight()">Toggle highlight</button><button onclick="resetText()">Reset</button>
+</div>
+<h3>Try it: add and remove list items</h3>
+<div class="demo-box">
+<input id="topicInput" type="text" placeholder="Enter a topic" aria-label="New topic">
+<button onclick="addTopic()">Add topic</button><button onclick="removeTopic()">Remove last topic</button>
+<ul id="topicList"><li>DOM Selection</li><li>DOM Traversal</li></ul>
+<div class="output" id="listOutput" aria-live="polite"></div>
+</div>
+<pre>// Change text
+document.getElementById("message").textContent = "Hello students!";
+
+// Change CSS
+document.getElementById("message").style.color = "blue";
+
+// Create and add an element
+const newPara = document.createElement("p");
+newPara.textContent = "I am a new paragraph.";
+document.body.appendChild(newPara);
+
+// Remove an element
+newPara.remove();</pre>
+<div class="note"><strong>Good practice:</strong> Use <code>textContent</code> for plain text. Only use <code>innerHTML</code> when you intentionally need to insert HTML; never insert untrusted user input as HTML.</div>
+</section>
+
+<section class="card" id="events">
+<h2>5. Events and Event Handling</h2>
+<p>An <strong>event</strong> is an action or occurrence in the browser, such as a click, key press, form submission or page load. An <strong>event handler</strong> is JavaScript code that runs in response to an event.</p>
+<table><tr><th>Event</th><th>When it happens</th></tr>
+<tr><td><code>click</code></td><td>User clicks an element.</td></tr><tr><td><code>dblclick</code></td><td>User double-clicks an element.</td></tr>
+<tr><td><code>mouseover</code></td><td>Pointer moves over an element.</td></tr><tr><td><code>mouseout</code></td><td>Pointer moves away from an element.</td></tr>
+<tr><td><code>keydown</code></td><td>User presses a key.</td></tr><tr><td><code>keyup</code></td><td>User releases a key.</td></tr>
+<tr><td><code>input</code></td><td>Value in an input changes as the user types.</td></tr><tr><td><code>change</code></td><td>Input value is changed and committed.</td></tr>
+<tr><td><code>submit</code></td><td>A form is submitted.</td></tr><tr><td><code>load</code></td><td>A resource or page finishes loading.</td></tr></table>
+<h3>Three ways to handle events</h3>
+<p><strong>1. Inline HTML event (easy to demonstrate, but not preferred for larger projects)</strong></p>
+<pre>&lt;button onclick="sayHello()"&gt;Click me&lt;/button&gt;
+
+&lt;script&gt;
+function sayHello() {
+  alert("Hello!");
+}
+&lt;/script&gt;</pre>
+<p><strong>2. DOM event property</strong></p>
+<pre>const btn = document.getElementById("myButton");
+btn.onclick = function() {
+  alert("Button clicked!");
+};</pre>
+<p><strong>3. addEventListener() (recommended)</strong></p>
+<pre>const btn = document.getElementById("myButton");
+
+btn.addEventListener("click", function() {
+  alert("Button clicked!");
+});</pre>
+<div class="note"><code>addEventListener()</code> keeps JavaScript separate from HTML and allows multiple listeners for the same event.</div>
+<h3>Try it: click, hover and keyboard events</h3>
+<div class="demo-box">
+<button id="eventButton">Click me</button>
+<span id="hoverBox" class="demo-item">Move your pointer over me</span>
+<p>Type in this box: <input id="keyInput" placeholder="Type something"></p>
+<div class="output" id="eventOutput" aria-live="polite">Event messages will appear here.</div>
+</div>
+<h3>Event object</h3>
+<p>The browser passes an event object to the handler. It contains information about the event, including the element that triggered it.</p>
+<pre>button.addEventListener("click", function(event) {
+  console.log(event.target); // Element that triggered the event
+  console.log(event.type);   // Event name, e.g. "click"
+});</pre>
+<h3>Preventing a default action</h3>
+<p><code>event.preventDefault()</code> stops the browser's default action, such as navigating to a link or submitting a form.</p>
+<pre>form.addEventListener("submit", function(event) {
+  event.preventDefault();
+  alert("Form submission handled by JavaScript.");
+});</pre>
+<h3>Try it: form submit event</h3>
+<div class="demo-box">
+<form id="demoForm">
+<label for="studentName">Student name:</label>
+<input id="studentName" required placeholder="Enter your name">
+<button type="submit">Submit form</button>
+</form>
+<div class="output" id="formOutput" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="card" id="practice">
+<h2>6. Guided Practice Tasks</h2>
+<ol>
+<li>Select a heading using <code>getElementById()</code> and change its text.</li>
+<li>Select all paragraphs using <code>querySelectorAll()</code> and change their text colour.</li>
+<li>Select a list item and display its parent element's tag name.</li>
+<li>Use <code>nextElementSibling</code> to display the next item in a list.</li>
+<li>Create a new paragraph using <code>createElement()</code> and add it to the page.</li>
+<li>Make a button that adds a new item to an unordered list.</li>
+<li>Make a button that removes the last item from an unordered list.</li>
+<li>Use <code>classList.toggle()</code> to show or hide a highlight effect.</li>
+<li>Display the text entered in an input when the user clicks a button.</li>
+<li>Handle a form's <code>submit</code> event and prevent the page from refreshing.</li>
+</ol>
+</section>
+
+<section class="card" id="quiz">
+<h2>7. Quick Quiz</h2>
+<p>Choose an answer, then click “Check answer” to see the explanation.</p>
+<div class="question"><strong>1. Which object represents the webpage?</strong><br>
+<label><input type="radio" name="q1" value="a"> window</label><br><label><input type="radio" name="q1" value="b"> document</label><br><label><input type="radio" name="q1" value="c"> console</label>
+<div class="answer" id="a1">Correct: <code>document</code> represents the loaded HTML document.</div></div>
+<div class="question"><strong>2. Which method selects the first matching CSS selector?</strong><br>
+<label><input type="radio" name="q2" value="a"> querySelector()</label><br><label><input type="radio" name="q2" value="b"> querySelectorAll()</label><br><label><input type="radio" name="q2" value="c"> getElementsByTagName()</label>
+<div class="answer" id="a2">Correct: <code>querySelector()</code> returns the first matching element.</div></div>
+<div class="question"><strong>3. Which property accesses the parent element?</strong><br>
+<label><input type="radio" name="q3" value="a"> children</label><br><label><input type="radio" name="q3" value="b"> nextElementSibling</label><br><label><input type="radio" name="q3" value="c"> parentElement</label>
+<div class="answer" id="a3">Correct: <code>parentElement</code> returns the parent element.</div></div>
+<div class="question"><strong>4. Which method is recommended for attaching an event listener?</strong><br>
+<label><input type="radio" name="q4" value="a"> addEventListener()</label><br><label><input type="radio" name="q4" value="b"> addEvent()</label><br><label><input type="radio" name="q4" value="c"> attachClick()</label>
+<div class="answer" id="a4">Correct: <code>addEventListener()</code> attaches a handler for a chosen event.</div></div>
+<div class="question"><strong>5. Which method prevents a form's default submission behaviour?</strong><br>
+<label><input type="radio" name="q5" value="a"> stopEvent()</label><br><label><input type="radio" name="q5" value="b"> preventDefault()</label><br><label><input type="radio" name="q5" value="c"> remove()</label>
+<div class="answer" id="a5">Correct: <code>event.preventDefault()</code> prevents the browser's default action.</div></div>
+<button onclick="checkQuiz()">Check answers</button><button onclick="resetQuiz()">Reset quiz</button>
+<div class="output" id="quizScore" aria-live="polite"></div>
+</section>
+</main>
+<footer>JavaScript DOM Learning Website · Use the examples, experiment and practise.</footer>
+<script>
+function selectById(){const el=document.getElementById("selectTitle");el.classList.add("highlight");document.getElementById("selectOutput").textContent="Selected by ID: "+el.textContent;}
+function selectByClass(){const els=document.getElementsByClassName("selectPara");Array.from(els).forEach(e=>e.classList.add("highlight"));document.getElementById("selectOutput").textContent="Selected "+els.length+" elements using class name.";}
+function selectByTag(){const els=document.querySelectorAll("#selection p");document.getElementById("selectOutput").textContent="Found "+els.length+" paragraph elements in the Selection section.";}
+function selectByQuery(){const el=document.querySelector("#selection .selectPara");el.classList.add("highlight");document.getElementById("selectOutput").textContent="First matching paragraph: "+el.textContent;}
+function selectByNameDemo(){const els=document.getElementsByName("demoPara");Array.from(els).forEach(el=>el.classList.add("highlight"));document.getElementById("selectOutput").textContent="Selected "+els.length+" paragraphs using getElementsByName().";}
+function selectByName(){const modes=document.getElementsByName("learningMode");let selected="";modes.forEach(mode=>{if(mode.checked)selected=mode.value;});document.getElementById("nameOutput").textContent=selected?"Selected learning mode: "+selected:"Please select a learning mode first.";}
+function showParent(){document.getElementById("traverseOutput").textContent="Parent element: "+document.querySelector(".treeChild").parentElement.parentElement.querySelector("strong").textContent;}
+function showChildren(){document.getElementById("traverseOutput").textContent="The topic container has "+document.querySelector("#treeParent div").children.length+" child elements.";}
+function showNext(){document.getElementById("traverseOutput").textContent="Next sibling of HTML: "+document.querySelector(".treeChild").nextElementSibling.textContent;}
+function showPrevious(){const items=document.querySelectorAll(".treeChild");document.getElementById("traverseOutput").textContent="Previous sibling of JavaScript: "+items[2].previousElementSibling.textContent;}
+const originalText="This text will change when you click the buttons.";
+function changeText(){document.getElementById("changeText").textContent="The DOM has changed this text using JavaScript!";}
+function changeStyle(){document.getElementById("changeText").style.fontWeight="bold";document.getElementById("changeText").style.fontSize="20px";}
+function toggleHighlight(){document.getElementById("changeText").classList.toggle("highlight");}
+function resetText(){const e=document.getElementById("changeText");e.textContent=originalText;e.removeAttribute("style");e.classList.remove("highlight");}
+function addTopic(){const input=document.getElementById("topicInput");const value=input.value.trim();if(!value){document.getElementById("listOutput").textContent="Please enter a topic first.";return;}const li=document.createElement("li");li.textContent=value;document.getElementById("topicList").appendChild(li);input.value="";document.getElementById("listOutput").textContent="New topic added.";}
+function removeTopic(){const list=document.getElementById("topicList");if(list.lastElementChild){list.lastElementChild.remove();document.getElementById("listOutput").textContent="Last topic removed.";}else{document.getElementById("listOutput").textContent="There are no topics to remove.";}}
+document.getElementById("eventButton").addEventListener("click",()=>{document.getElementById("eventOutput").textContent="A click event occurred!";});
+document.getElementById("hoverBox").addEventListener("mouseover",()=>{document.getElementById("eventOutput").textContent="A mouseover event occurred!";});
+document.getElementById("hoverBox").addEventListener("mouseout",()=>{document.getElementById("eventOutput").textContent="A mouseout event occurred!";});
+document.getElementById("keyInput").addEventListener("keyup",e=>{document.getElementById("eventOutput").textContent="You released a key. Current value: "+e.target.value;});
+document.getElementById("demoForm").addEventListener("submit",e=>{e.preventDefault();document.getElementById("formOutput").textContent="Form handled successfully. Hello, "+document.getElementById("studentName").value+"!";});
+function checkQuiz(){const correct={q1:"b",q2:"a",q3:"c",q4:"a",q5:"b"};let score=0;for(let i=1;i<=5;i++){const chosen=document.querySelector('input[name="q'+i+'"]:checked');const ok=chosen&&chosen.value===correct["q"+i];if(ok)score++;document.getElementById("a"+i).style.display="block";document.getElementById("a"+i).style.color=ok?"#214d27":"#8b2525";}document.getElementById("quizScore").textContent="Your score: "+score+" / 5";}
+function resetQuiz(){document.querySelectorAll('#quiz input[type="radio"]').forEach(x=>x.checked=false);for(let i=1;i<=5;i++)document.getElementById("a"+i).style.display="none";document.getElementById("quizScore").textContent="";}
+</script>
+</body>
+</html>
