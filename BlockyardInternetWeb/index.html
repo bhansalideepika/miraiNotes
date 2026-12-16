@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blockyard — learn web development with blocks</title>
+<meta name="claude:search" content="A block-coding website for students learning web development, like Scratch or Blockly. Learners drag and snap coloured blocks to build real HTML, CSS and JavaScript, send simulated HTTP requests, and practise Git and deployment. Bright yellow, playful block-shaped design with five course tracks and guided missions.">
+<meta name="description" content="Drag-and-drop block coding for the web: HTML, CSS, JavaScript, HTTP and Git, with guided missions.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="logo" href="index.html"><i><b></b><b></b><b></b><b></b></i>Blockyard</a><button class="menu" aria-expanded="false">Menu</button>
+<nav class="nav" aria-label="Main"><a href="index.html" aria-current="page">Home</a><a href="learn.html">Learn</a><a href="studio.html">Block Studio</a><a href="network.html">Internet Lab</a><a href="git.html">Git &amp; Deploy Lab</a></nav></div></header>
+
+<style>
+.hero{background:var(--sun);color:var(--sunInk);padding:46px 0 64px;border-bottom:2px solid var(--sunInk)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center}
+.hero p.lead{font-size:19px;max-width:34em;margin:0 0 24px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .btn{border-color:var(--sunInk);box-shadow:0 3px 0 var(--sunInk)}
+.hero .btn:not(.go):not(.dark){background:#fff;color:var(--sunInk)}
+.pic{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:18px;align-items:center}
+.stack{display:flex;flex-direction:column;gap:0;padding:14px;background:#fff;border:2px solid var(--sunInk);border-radius:18px;box-shadow:6px 6px 0 var(--sunInk);background-image:radial-gradient(#d9dbe4 1.2px,transparent 1.2px);background-size:16px 16px}
+.blk{position:relative;color:#fff;font:800 14px "Nunito",sans-serif;padding:9px 12px;border-radius:7px;margin-top:-1px;width:fit-content;max-width:100%;animation:drop .5s backwards cubic-bezier(.3,1.5,.6,1);animation-delay:calc(var(--i)*.28s)}
+.blk::before{content:"";position:absolute;left:14px;top:-1px;width:18px;height:6px;background:inherit;border-radius:0 0 5px 5px;filter:brightness(.88)}
+.blk.in{margin-left:18px}.blk.in2{margin-left:36px}
+.blk em{font-style:normal;background:#ffffffe6;color:#15161d;border-radius:6px;padding:1px 7px;margin-left:4px}
+@keyframes drop{from{transform:translate(40px,-30px) rotate(6deg);opacity:0}}
+.browser{background:#fff;border:2px solid var(--sunInk);border-radius:14px;overflow:hidden;box-shadow:6px 6px 0 var(--sunInk);color:#15161d}
+.browser .chrome{display:flex;gap:6px;align-items:center;padding:8px 10px;background:#eceef5;border-bottom:2px solid var(--sunInk)}
+.browser .chrome i{width:10px;height:10px;border-radius:50%;background:#ff5436}.browser .chrome i+i{background:#ffd23f}.browser .chrome i+i+i{background:#2b9a58}
+.browser .chrome span{flex:1;background:#fff;border-radius:6px;font:12px "JetBrains Mono",monospace;padding:3px 8px;margin-left:6px;white-space:nowrap;overflow:hidden}
+.browser .page{padding:22px 18px 26px;background:#1f56d6;color:#fff;min-height:200px;text-align:center}
+.browser .page b{display:block;font:600 28px "Fredoka",sans-serif;margin-bottom:6px}
+.browser .page button{font:800 15px "Nunito",sans-serif;border:0;border-radius:99px;padding:10px 20px;background:#ffd23f;color:#15161d;margin-top:12px}
+.browser .page small{display:block;margin-top:12px;opacity:.85}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr}}
+@media(max-width:520px){.pic{grid-template-columns:1fr}}
+</style>
+<section class="hero">
+ <div class="wrap">
+  <div>
+   <h1>Snap blocks together. Build the real web.</h1>
+   <p class="lead">Blockyard is a drag‑and‑drop coding playground for students. Every block you place writes genuine HTML, CSS or JavaScript, and you see the page come alive as you build. When you’re ready, flip to the code view and read what you made.</p>
+   <div class="cta"><a class="btn go" href="studio.html">Open Block Studio</a><a class="btn" href="learn.html">See the course</a></div>
+  </div>
+  <div class="pic" aria-label="Example: coding blocks on the left produce the web page on the right">
+   <div class="stack">
+    <div class="blk" style="background:#e8622c;--i:0">web page <em>My Club</em></div>
+    <div class="blk in" style="background:#e8622c;--i:1">heading h1 <em>Hello, web!</em></div>
+    <div class="blk in" style="background:#e8622c;--i:2">button id <em>hi</em></div>
+    <div class="blk in" style="background:#2f6fe0;--i:3">style body</div>
+    <div class="blk in2" style="background:#2f6fe0;--i:4">background <em>#1f56d6</em></div>
+    <div class="blk in" style="background:#d9a400;--i:5">when <em>#hi</em> clicked</div>
+    <div class="blk in2" style="background:#d9a400;--i:6">count ＋ 1</div>
+   </div>
+   <div class="browser"><div class="chrome"><i></i><i></i><i></i><span>https://my-club.netlify.app</span></div>
+    <div class="page"><b>Hello, web!</b>Click to say hi<br><button type="button" id="demoBtn">Say hi</button><small id="demoOut">Clicked 0 times</small></div></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.tracks{padding:64px 0}
+.tracks .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:26px}
+.trk{display:flex;flex-direction:column;border:2px solid var(--ink);border-radius:16px;overflow:hidden;text-decoration:none;color:var(--ink);background:var(--card);transition:transform .15s}
+.trk:hover{transform:translateY(-4px)}
+.trk .head{background:var(--c);color:#fff;padding:16px 16px 14px}
+.trk .head span{font:800 13px "Nunito",sans-serif;opacity:.9}.trk .head h3{margin:4px 0 0;font-size:21px}
+.trk ul{margin:0;padding:14px 16px 16px 30px;font-size:14px;color:var(--mute);flex:1}
+.trk .bar2{height:8px;background:var(--bg2)}.trk .bar2 i{display:block;height:100%;width:0;background:var(--c)}
+.trk .meta{padding:8px 16px 14px;font:800 13px "Nunito",sans-serif}
+@media(max-width:1100px){.tracks .grid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}}
+</style>
+<section class="tracks"><div class="wrap">
+ <h2>Five tracks, from “what is a URL?” to shipping a site</h2>
+ <p style="max-width:44em;color:var(--mute);margin:0">Follow them in order or jump in anywhere. Each track mixes short explanations with hands‑on missions that check your work automatically.</p>
+ <div class="grid" id="trackGrid">
+  <a class="trk" href="learn.html#internet" style="--c:var(--net)" data-g="net"><div class="head"><span>Track 1</span><h3>Internet &amp; Web Foundations</h3></div><ul><li>Clients, servers, IP &amp; DNS</li><li>HTTP request–response, status codes</li><li>Browsers &amp; DevTools</li><li>Command line, Git &amp; GitHub</li></ul><div class="bar2"><i></i></div><div class="meta">—</div></a>
+  <a class="trk" href="learn.html#html" style="--c:var(--html)" data-g="html"><div class="head"><span>Track 2</span><h3>HTML5</h3></div><ul><li>Structure &amp; semantic elements</li><li>Text, links, images, lists, tables</li><li>Forms, inputs &amp; multimedia</li><li>SEO metadata &amp; accessibility</li></ul><div class="bar2"><i></i></div><div class="meta">—</div></a>
+  <a class="trk" href="learn.html#css" style="--c:var(--css)" data-g="css"><div class="head"><span>Track 3</span><h3>CSS3 &amp; Responsive Layout</h3></div><ul><li>Selectors, specificity, cascade</li><li>Box model, units, colour, type</li><li>Flexbox &amp; Grid</li><li>Animation &amp; media queries</li></ul><div class="bar2"><i></i></div><div class="meta">—</div></a>
+  <a class="trk" href="learn.html#js" style="--c:var(--js)" data-g="js"><div class="head"><span>Track 4</span><h3>JavaScript Programming</h3></div><ul><li>Variables, types, operators</li><li>Conditionals &amp; loops</li><li>Functions &amp; higher‑order functions</li><li>The DOM &amp; events</li></ul><div class="bar2"><i></i></div><div class="meta">—</div></a>
+  <a class="trk" href="learn.html#async" style="--c:var(--async)" data-g="async"><div class="head"><span>Track 5</span><h3>Async JS &amp; Deployment</h3></div><ul><li>Callbacks, promises, async/await</li><li>Fetch, REST &amp; JSON</li><li>localStorage &amp; modules</li><li>Deploy + an AI helper widget</li></ul><div class="bar2"><i></i></div><div class="meta">—</div></a>
+ </div>
+</div></section>
+
+<style>
+.how{background:var(--sunInk);color:#f2f3f7;padding:64px 0}
+.how h2{color:var(--sun)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:22px}
+.step{border-top:4px solid var(--sun);padding-top:16px}
+.step b{font:600 44px "Fredoka",sans-serif;color:var(--sun);display:block;line-height:1}
+.step h3{margin:8px 0 6px}.step p{margin:0;color:#c3c6d4}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+</style>
+<section class="how"><div class="wrap">
+ <h2>How a lesson works</h2>
+ <div class="steps">
+  <div class="step"><b>1</b><h3>Pick a mission</h3><p>Each mission states one clear goal, like “make a button that counts clicks”, and gives you a few starter blocks.</p></div>
+  <div class="step"><b>2</b><h3>Drag, snap, watch</h3><p>Blocks only fit where they make sense. The live preview updates as you work, and the console shows what your code prints.</p></div>
+  <div class="step"><b>3</b><h3>Check and read the code</h3><p>Press Check to have the mission verified. Open the Code tab to see the HTML, CSS and JavaScript your blocks wrote.</p></div>
+ </div>
+</div></section>
+
+<style>
+.labs{padding:64px 0}
+.labgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}
+.lab{border:2px solid var(--ink);border-radius:18px;padding:22px;background:var(--card);display:flex;flex-direction:column;gap:10px;box-shadow:5px 5px 0 var(--c)}
+.lab h3{font-size:24px;margin:0}.lab p{margin:0;color:var(--mute);flex:1}
+.lab .mini{height:92px;border-radius:12px;background:var(--bg2);display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;font:800 12px "Nunito",sans-serif}
+.mini span{padding:6px 9px;border-radius:7px;color:#fff;background:var(--c)}
+.mini .arrow{background:none;color:var(--mute);padding:0}
+@media(max-width:900px){.labgrid{grid-template-columns:1fr}}
+</style>
+<section class="labs"><div class="wrap">
+ <h2>Three labs to play in</h2>
+ <div class="labgrid">
+  <div class="lab" style="--c:var(--html)"><div class="mini"><span style="background:#e8622c">HTML</span><span style="background:#2f6fe0">CSS</span><span style="background:#d9a400">JS</span><span class="arrow">→</span><span style="background:#15161d">page</span></div><h3>Block Studio</h3><p>Build web pages from HTML, CSS and JavaScript blocks with a live preview, a console, a network log and a storage viewer. 22 missions cover tracks 2 to 5.</p><a class="btn sm" href="studio.html">Start building</a></div>
+  <div class="lab" style="--c:var(--net)"><div class="mini"><span>browser</span><span class="arrow">→</span><span style="background:#555a6b">DNS</span><span class="arrow">→</span><span>server</span><span class="arrow">→</span><span style="background:#2b9a58">200</span></div><h3>Internet Lab</h3><p>Assemble HTTP requests from blocks and follow them step by step through DNS lookup, TLS, routing and the response, complete with status codes.</p><a class="btn sm" href="network.html">Send a request</a></div>
+  <div class="lab" style="--c:var(--async)"><div class="mini"><span style="background:#15161d">$ git commit</span><span class="arrow">→</span><span>push</span><span class="arrow">→</span><span style="background:#1f56d6">live</span></div><h3>Git &amp; Deploy Lab</h3><p>Stack terminal blocks to create folders, commit, branch, merge, push to GitHub, open pull requests and deploy to GitHub Pages, Netlify or Vercel.</p><a class="btn sm" href="git.html">Open the terminal</a></div>
+ </div>
+</div></section>
+
+<style>
+.prog{background:var(--sun);color:var(--sunInk);padding:44px 0;border-top:2px solid var(--sunInk)}
+.prog .wrap{display:flex;gap:28px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.prog .nums{display:flex;gap:34px;flex-wrap:wrap}
+.prog .nums div b{display:block;font:600 44px "Fredoka",sans-serif;line-height:1}
+.prog .nums div span{font-weight:800;font-size:14px}
+.prog h2{margin:0}
+</style>
+<section class="prog"><div class="wrap">
+ <h2>Your progress</h2>
+ <div class="nums"><div><b id="pS">0</b><span>studio missions</span></div><div><b id="pN">0</b><span>internet lab goals</span></div><div><b id="pG">0</b><span>git &amp; deploy goals</span></div></div>
+ <p class="note" style="color:#15161d;margin:0;max-width:20em">Progress is saved in this browser only, so it won’t follow you to another device.</p>
+</div></section>
+
+<footer class="foot"><div class="wrap"><div><a href="learn.html">Learn</a><a href="studio.html">Block Studio</a><a href="network.html">Internet Lab</a><a href="git.html">Git &amp; Deploy Lab</a></div><p>Blockyard · built with Blockly · inspired by Scratch, Code.org and EduBlocks</p></div></footer>
+
+<script src="js/common.js"></script>
+<script>
+{
+  let n=0;const b=document.getElementById('demoBtn'),o=document.getElementById('demoOut');
+  b.addEventListener('click',()=>{n++;o.textContent='Clicked '+n+(n===1?' time':' times')});
+  const totals={html:6,css:6,js:5,async:5,net:6};
+  const p=BY.progress();const s=p.studio||{};
+  const per={html:0,css:0,js:0,async:0,net:Object.keys(p.net||{}).length};
+  for(const k in s){const g=k.split('-')[0];if(per[g]!=null)per[g]++}
+  document.querySelectorAll('.trk').forEach(t=>{const g=t.dataset.g;const tot=totals[g];const v=Math.min(per[g],tot);
+    t.querySelector('.bar2 i').style.width=(v/tot*100)+'%';t.querySelector('.meta').textContent=v+' of '+tot+(g==='net'?' lab goals done':' missions done')});
+  document.getElementById('pS').textContent=Object.keys(s).length;
+  document.getElementById('pN').textContent=Object.keys(p.net||{}).length;
+  document.getElementById('pG').textContent=Object.keys(p.git||{}).length;
+}
+</script>
+</body>
+</html>

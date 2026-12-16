@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Block Studio — Blockyard</title>
+<meta name="claude:search" content="A drag-and-drop block coding studio, like Blockly or Scratch, for building web pages. Students snap HTML, CSS and JavaScript blocks, see a live preview, read the generated code, and use console, network and storage panels. Includes 22 checked missions from first heading to fetch, async/await and an AI helper widget.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.bar select{min-width:200px;font-weight:800}
+.bar label{display:flex;gap:6px;align-items:center;font-weight:800;font-size:14px}
+.bar input[type=checkbox]{min-height:auto;width:18px;height:18px}
+.bar .grow{flex:1}
+.mission{border-bottom:2px solid var(--line);padding:14px 16px 12px;background:var(--bg2);flex:none;max-height:46%;overflow:auto}
+.mission .mh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mission h2{font-size:22px;margin:6px 0 4px}
+.mission p{margin:0 0 8px}
+.mission ol{margin:0 0 8px;padding-left:22px;font-size:14px;color:var(--mute)}
+.mission .mb{display:flex;gap:8px;flex-wrap:wrap}
+.mission #bMin{margin-left:auto}
+.mission.min>*:not(.mh){display:none}
+.mission.min h2{display:none}
+#mRes{list-style:none;padding:0;margin:10px 0 0;font-weight:700;font-size:14px}
+#mRes li,#a11yList li{padding:4px 0}
+.ok{color:var(--async)}.no{color:var(--coral)}
+#mRes .win{background:var(--async);color:#fff;border-radius:10px;padding:8px 12px;margin-top:6px}
+.confirm{margin-top:8px;padding:10px 12px;border:2px dashed var(--coral);border-radius:10px;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.confirm[hidden]{display:none}
+.pv{padding:12px;display:flex;flex-direction:column;gap:10px;height:100%;min-height:360px}
+.pv .ctl{display:flex;gap:10px;align-items:center;font-size:13px;font-weight:800;color:var(--mute)}
+.pv .ctl input{flex:1;min-height:auto;padding:0;border:0}
+.win2{flex:1;display:flex;flex-direction:column;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff;align-items:center}
+.win2 .chrome{align-self:stretch;display:flex;gap:6px;align-items:center;padding:7px 10px;background:#eceef5;border-bottom:2px solid var(--ink);color:#15161d;font:12px "JetBrains Mono",monospace}
+.win2 .chrome i{width:10px;height:10px;border-radius:50%;background:#ff5436;flex:none}.win2 .chrome i+i{background:#ffd23f}.win2 .chrome i+i+i{background:#2b9a58}
+.win2 .chrome span{margin-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#frame{flex:1;width:100%;border:0;background:#fff;min-height:300px;transition:width .2s}
+.codebox{padding:12px;display:flex;flex-direction:column;gap:10px;height:100%}
+.codebox .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.codebox .row button[aria-pressed]{border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 13px "Nunito",sans-serif;border-radius:99px;padding:6px 12px;cursor:pointer;min-height:36px}
+.codebox .row button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#code{flex:1;margin:0;background:#15161d;color:#e8eaf2;border-radius:12px;padding:14px;font:13px/1.55 "JetBrains Mono",monospace;white-space:pre;overflow:auto;min-height:260px}
+#logs{list-style:none;margin:0;padding:8px 0;font:13px/1.5 "JetBrains Mono",monospace}
+#logs li{padding:5px 14px;border-bottom:1px solid var(--line);white-space:pre-wrap}
+#logs li.error{color:var(--coral);background:color-mix(in srgb,var(--coral) 8%,transparent)}#logs li.warn{color:#b98b00}
+.empty{color:var(--mute);font-family:"Nunito",sans-serif}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}
+.tbl th{font-size:12px;color:var(--mute)}
+.s{padding:2px 8px;border-radius:99px;color:#fff;background:#555a6b}.s2{background:var(--async)}.s4{background:var(--coral)}.s5{background:#9e1f1f}.s3{background:var(--blue)}
+.padd{padding:14px}
+#a11yList{list-style:none;padding:0;margin:0;font-weight:700}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="logo" href="index.html"><i><b></b><b></b><b></b><b></b></i>Blockyard</a><button class="menu" aria-expanded="false">Menu</button>
+<nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="learn.html">Learn</a><a href="studio.html" aria-current="page">Block Studio</a><a href="network.html">Internet Lab</a><a href="git.html">Git &amp; Deploy Lab</a></nav></div></header>
+
+<div class="app">
+ <div class="bar">
+  <h1>Block Studio</h1>
+  <label for="pick" class="note" style="font-size:13px">Mission</label>
+  <select id="pick"><option>Loading…</option></select>
+  <button class="btn sm go" id="run">▶ Run</button>
+  <label><input type="checkbox" id="auto" checked> Auto‑run</label>
+  <span class="grow"></span>
+  <button class="btn sm" id="undo" title="Undo">↶ Undo</button><button class="btn sm" id="redo" title="Redo">↷ Redo</button>
+  <button class="btn sm" id="tidy">Tidy</button>
+  <button class="btn sm" id="a11y">Accessibility check</button>
+ </div>
+ <div class="split">
+  <div class="ws"><div id="ws"><p class="loading" id="wsLoading">Loading blocks…</p></div></div>
+  <div class="side">
+   <section class="mission" aria-live="polite">
+    <div class="mh"><span class="tag" id="mTag">Mission</span><button class="btn sm" id="bMin" aria-expanded="true">Hide</button></div>
+    <h2 id="mTitle">Loading…</h2>
+    <p id="mGoal"></p>
+    <ol id="mHints"></ol>
+    <div class="mb"><button class="btn sm go" id="bCheck">Check my work</button><button class="btn sm" id="bHint">Hint</button><button class="btn sm" id="bSol">Show solution</button><button class="btn sm" id="bReset">Reset</button><button class="btn sm dark" id="bNext">Next mission →</button></div>
+    <div class="confirm" id="solConfirm" hidden>Replace your blocks with the solution?<button class="btn sm go" id="solYes">Yes, show it</button><button class="btn sm" id="solNo">Keep trying</button></div>
+    <ul id="mRes"></ul>
+   </section>
+   <div class="tabs" role="tablist" id="paneTabs">
+    <button role="tab" data-p="pvPane" aria-selected="true">Preview</button>
+    <button role="tab" data-p="codePane" aria-selected="false">Code</button>
+    <button role="tab" data-p="logPane" aria-selected="false" id="tLog">Console</button>
+    <button role="tab" data-p="netPane" aria-selected="false" id="tNet">Network</button>
+    <button role="tab" data-p="storePane" aria-selected="false">Storage</button>
+    <button role="tab" data-p="a11yPane" aria-selected="false">Checks</button>
+   </div>
+   <div class="pane" id="pvPane"><div class="pv">
+    <div class="ctl"><span>Screen width</span><input type="range" id="width" min="30" max="100" value="100" aria-label="Preview width"><span id="wLab">full width</span></div>
+    <div class="win2"><div class="chrome"><i></i><i></i><i></i><span id="pvTitle">Untitled</span></div><iframe id="frame" title="Live preview of your page" sandbox="allow-scripts allow-forms"></iframe></div>
+   </div></div>
+   <div class="pane" id="codePane" hidden><div class="codebox">
+    <div class="row" id="codeTabs"><button data-v="doc" aria-pressed="true">Full page</button><button data-v="html" aria-pressed="false">HTML body</button><button data-v="css" aria-pressed="false">CSS</button><button data-v="js" aria-pressed="false">JavaScript</button><span style="flex:1"></span><button class="btn sm" id="copy">Copy</button></div>
+    <pre id="code">(nothing yet)</pre>
+    <p class="note" style="margin:0">Paste the full page into a file called index.html and open it in any browser. Pictures come from Blockyard’s built‑in images folder.</p>
+   </div></div>
+   <div class="pane" id="logPane" hidden><ul id="logs"></ul></div>
+   <div class="pane" id="netPane" hidden><table class="tbl"><thead><tr><th>Method</th><th>URL</th><th>Status</th><th>Time</th></tr></thead><tbody id="net"></tbody></table>
+    <div class="padd note">Practice API: <code>GET /api/jokes/random</code> · <code>GET /api/users</code> · <code>GET /api/users/3</code> · <code>GET /api/weather?city=Pune</code> · <code>GET|POST /api/todos</code> · <code>POST /api/ask</code> (a pretend AI tutor with canned answers). Other websites are blocked inside the studio.</div></div>
+   <div class="pane" id="storePane" hidden><table class="tbl"><thead><tr><th>Store</th><th>Key</th><th>Value</th></tr></thead><tbody id="storeRows"></tbody></table><div class="padd"><button class="btn sm" id="storeClear">Clear storage</button> <span class="note">localStorage is kept between runs; sessionStorage resets every run.</span></div></div>
+   <div class="pane" id="a11yPane" hidden><div class="padd"><h3>Accessibility &amp; SEO checks</h3><ul id="a11yList"><li class="note">Press “Accessibility check” in the toolbar.</li></ul></div></div>
+  </div>
+ </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/blockly@11.2.1/blockly_compressed.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/blockly@11.2.1/blocks_compressed.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/blockly@11.2.1/javascript_compressed.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/blockly@11.2.1/msg/en.js"></script>
+<script src="js/common.js"></script>
+<script src="js/studio-blocks.js"></script>
+<script src="js/studio.js"></script>
+</body>
+</html>

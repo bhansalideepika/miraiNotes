@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Git &amp; Deploy Lab — Blockyard</title>
+<meta name="claude:search" content="A block-based terminal and Git simulator for students. Stack command blocks like mkdir, git commit, git switch, git merge, git push and pull requests, then watch a terminal, file tree, commit graph and a pretend GitHub update. Finish by deploying the site to GitHub Pages, Netlify or Vercel and previewing it, with npm and serverless function blocks.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+#term{margin:0;background:#101218;color:#d7dae6;font:13px/1.6 "JetBrains Mono",monospace;padding:14px 16px;min-height:100%;white-space:pre-wrap;word-break:break-word}
+#term .p{color:#ffd23f}#term .c{color:#fff;font-weight:700}#term .e{color:#ff7a62}#term .g{color:#5fd38d}#term .m{color:#8a8fa3}#term .b{color:#7fa8ff}
+.tree{padding:14px;font:14px/1.7 "JetBrains Mono",monospace}
+.tree ul{list-style:none;margin:0;padding-left:18px;border-left:2px solid var(--line)}
+.tree>ul{border:0;padding:0}
+.tree .d{font-weight:700}.tree .here{background:var(--sun);color:#15161d;border-radius:5px;padding:0 5px}
+.tree .mod{color:var(--coral)}.tree .new{color:var(--async)}
+.graph{padding:12px;overflow:auto}
+.graph svg text{font:12px "Nunito",sans-serif;fill:var(--ink)}
+.gh{padding:14px;display:grid;gap:14px}
+.repo{border:2px solid var(--ink);border-radius:14px;overflow:hidden}
+.repo h3{margin:0;padding:10px 14px;background:#24292f;color:#fff;font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.repo h3 small{font:12px "Nunito",sans-serif;opacity:.8}
+.repo .in{padding:10px 14px;font-size:14px;display:grid;gap:6px}
+.br{display:inline-block;font:12px "JetBrains Mono",monospace;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 7px;margin:2px}
+.pr{border:2px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pr .st{color:#fff;border-radius:99px;padding:2px 9px;font-weight:800;font-size:12px;background:var(--async)}.pr .st.merged{background:#8250df}
+.dep{padding:14px;display:grid;gap:12px}
+.dep .url{font:600 18px "Fredoka",sans-serif;word-break:break-all}
+#site{width:100%;height:300px;border:2px solid var(--ink);border-radius:12px;background:#fff}
+.goals{list-style:none;margin:0;padding:14px;display:grid;gap:10px}
+.goals li{border:2px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:28px 1fr;gap:4px 10px}
+.goals li i{font-style:normal;font-weight:800;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px}
+.goals li.done{border-color:var(--async)}.goals li.done i{background:var(--async);border-color:var(--async);color:#fff}
+.goals li b{align-self:center}.goals li p{grid-column:2;margin:0;font-size:14px;color:var(--mute)}.goals li .btn{grid-column:2;justify-self:start;margin-top:4px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="logo" href="index.html"><i><b></b><b></b><b></b><b></b></i>Blockyard</a><button class="menu" aria-expanded="false">Menu</button>
+<nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="learn.html">Learn</a><a href="studio.html">Block Studio</a><a href="network.html">Internet Lab</a><a href="git.html" aria-current="page">Git &amp; Deploy Lab</a></nav></div></header>
+
+<div class="app">
+ <div class="bar">
+  <h1>Git &amp; Deploy Lab</h1>
+  <button class="btn sm go" id="run">▶ Run commands</button>
+  <label class="note" style="display:flex;gap:6px;align-items:center;font-weight:800"><input type="checkbox" id="slow" checked style="min-height:auto;width:18px;height:18px"> Type slowly</label>
+  <span style="flex:1"></span>
+  <span class="note" id="goalCount" style="font-weight:800"></span>
+  <button class="btn sm" id="clear">Clear blocks</button>
+ </div>
+ <div class="split">
+  <div class="ws"><div id="ws"><p class="loading" id="wsLoading">Loading blocks…</p></div></div>
+  <div class="side">
+   <div class="tabs" role="tablist" id="paneTabs">
+    <button role="tab" data-p="pGoals" aria-selected="true">Goals</button>
+    <button role="tab" data-p="pTerm" aria-selected="false">Terminal</button>
+    <button role="tab" data-p="pFiles" aria-selected="false">Files</button>
+    <button role="tab" data-p="pGraph" aria-selected="false">Commit graph</button>
+    <button role="tab" data-p="pGh" aria-selected="false">GitHub</button>
+    <button role="tab" data-p="pDep" aria-selected="false">Deploy</button>
+   </div>
+   <div class="pane" id="pGoals"><p class="note" style="padding:14px 14px 0;margin:0">Every Run starts on a fresh pretend computer and runs your stacks from top to bottom. Stuck? Load an example and read it block by block.</p><ul class="goals" id="goals"></ul></div>
+   <div class="pane" id="pTerm" hidden><pre id="term"><span class="m">Stack command blocks, then press Run commands.</span></pre></div>
+   <div class="pane" id="pFiles" hidden><div class="tree" id="tree"></div></div>
+   <div class="pane" id="pGraph" hidden><div class="graph" id="graph"><p class="note">Commits appear here after git commit.</p></div></div>
+   <div class="pane" id="pGh" hidden><div class="gh" id="gh"></div></div>
+   <div class="pane" id="pDep" hidden><div class="dep" id="dep"><p class="note">Nothing deployed yet. Use a “deploy to” block.</p></div></div>
+  </div>
+ </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/blockly@11.2.1/blockly_compressed.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/blockly@11.2.1/blocks_compressed.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/blockly@11.2.1/msg/en.js"></script>
+<script src="js/common.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), esc=BY.esc;
+const C={sh:'#4a4f63',git:'#d9480f',gh:'#24292f',npm:'#b8322a',dep:'#2b9a58'};
+const tx=(n,t)=>({type:'field_input',name:n,text:t}), dd=(n,o)=>({type:'field_dropdown',name:n,options:o.map(x=>[x,x])});
+const K=(type,msg,args,colour,tip)=>({type,message0:msg,args0:args,previousStatement:'CMD',nextStatement:'CMD',colour,tooltip:tip||''});
+BY.define([
+ K('sh_pwd','pwd',[],C.sh,'Print working directory: where am I?'),
+ K('sh_ls','ls',[],C.sh,'List files in this folder.'),
+ K('sh_mkdir','mkdir %1',[tx('N','site')],C.sh,'Make a new folder.'),
+ K('sh_cd','cd %1',[tx('N','site')],C.sh,'Change directory. Use .. to go up one level.'),
+ K('sh_touch','touch %1',[tx('N','index.html')],C.sh,'Create an empty file.'),
+ K('sh_write','write %1 into %2',[tx('T','<h1>Hello!</h1>'),tx('N','index.html')],C.sh,'Like: echo "text" > file. Replaces the whole file.'),
+ K('sh_cat','cat %1',[tx('N','index.html')],C.sh,'Show what is inside a file.'),
+ K('sh_rm','rm %1',[tx('N','notes.txt')],C.sh,'Delete a file.'),
+ K('npm_init','npm init -y',[],C.npm,'Start a Node project: creates package.json.'),
+ K('npm_i','npm install %1',[dd('P',['vite','prettier','lodash'])],C.npm,'Download a package into node_modules and record it in package.json.'),
+ K('npm_build','npm run build',[],C.npm,'Bundle the site into dist/ (needs vite).'),
+ K('fn_add','add serverless function api/ask.js',[],C.npm,'A tiny server-side function that keeps an AI API key secret.'),
+ K('git_init','git init',[],C.git,'Turn this folder into a Git repository.'),
+ K('git_status','git status',[],C.git,'What has changed? What is staged?'),
+ K('git_add','git add %1',[tx('N','.')],C.git,'Stage changes for the next commit. "." means everything.'),
+ K('git_commit','git commit -m %1',[tx('M','Add home page')],C.git,'Save a snapshot with a message.'),
+ K('git_log','git log --oneline',[],C.git,'Show the commit history.'),
+ K('git_branch','git branch %1',[tx('N','feature')],C.git,'Create a branch here (does not switch).'),
+ K('git_switch','git switch %1',[tx('N','main')],C.git,'Move to another branch.'),
+ K('git_switchc','git switch -c %1',[tx('N','about-page')],C.git,'Create a branch and switch to it.'),
+ K('git_merge','git merge %1',[tx('N','about-page')],C.git,'Bring another branch’s commits into this one.'),
+ K('gh_create','create GitHub repo %1',[tx('N','site')],C.gh,'Makes an empty repository on github.com/you/…'),
+ K('gh_fork','fork %1 on GitHub',[tx('N','blockyard/starter-site')],C.gh,'Copy someone else’s repo into your account.'),
+ K('git_clone','git clone %1',[tx('U','github.com/you/starter-site')],C.git,'Download a repo from GitHub into a new folder.'),
+ K('git_remote','git remote add origin %1',[tx('U','github.com/you/site')],C.git,'Connect this repo to one on GitHub.'),
+ K('git_push','git push origin %1',[tx('B','main')],C.git,'Upload commits on a branch to GitHub.'),
+ K('git_pull','git pull origin %1',[tx('B','main')],C.git,'Download and merge new commits from GitHub.'),
+ K('gh_pr','open pull request %1 → %2 titled %3',[tx('H','add-styles'),tx('B','main'),tx('T','Add styles')],C.gh,'Ask for your branch to be reviewed and merged.'),
+ K('gh_merge','merge pull request # %1',[{type:'field_number',name:'N',value:1,min:1}],C.gh,'Accept the pull request on GitHub.'),
+ K('dep','deploy %1 branch %2 to %3',[tx('R','site'),tx('B','main'),dd('P',['GitHub Pages','Netlify','Vercel'])],C.dep,'Publish the repo’s files as a live website.'),
+ {type:'note',message0:'# %1',args0:[tx('T','a comment for humans')],previousStatement:'CMD',nextStatement:'CMD',colour:'#8a8fa3',tooltip:'A comment. It does nothing.'}
+]);
+const cat=(name,colour,types)=>({kind:'category',name,colour,contents:types.map(t=>({kind:'block',type:t}))});
+const TOOL={kind:'categoryToolbox',contents:[cat('Terminal',C.sh,['sh_pwd','sh_ls','sh_mkdir','sh_cd','sh_touch','sh_write','sh_cat','sh_rm','note']),
+ cat('Git basics',C.git,['git_init','git_status','git_add','git_commit','git_log']),cat('Branches',C.git,['git_branch','git_switch','git_switchc','git_merge']),
+ cat('GitHub',C.gh,['gh_create','git_remote','git_push','git_pull','gh_fork','git_clone','gh_pr','gh_merge']),cat('npm & functions',C.npm,['npm_init','npm_i','npm_build','fn_add']),cat('Deploy',C.dep,['dep'])]};
+
+/* example stacks */
+const S=(t,f)=>({t,f:f||{}});
+const EX={};
+EX.folder=[S('note',{T:'make a project folder with a home page'}),S('sh_mkdir',{N:'site'}),S('sh_cd',{N:'site'}),S('sh_write',{T:'<h1>Hello from my site!</h1>',N:'index.html'}),S('sh_ls'),S('sh_cat',{N:'index.html'}),S('sh_pwd')];
+EX.commit=EX.folder.concat([S('git_init'),S('git_status'),S('git_add',{N:'.'}),S('git_commit',{M:'Add home page'}),S('git_log')]);
+EX.branch=EX.commit.concat([S('git_switchc',{N:'about-page'}),S('sh_write',{T:'<h1>About me</h1><p>I like robots.</p>',N:'about.html'}),S('git_add',{N:'.'}),S('git_commit',{M:'Add about page'}),S('git_switch',{N:'main'}),S('sh_ls'),S('git_merge',{N:'about-page'}),S('sh_ls'),S('git_log')]);
+EX.pr=EX.branch.concat([S('gh_create',{N:'site'}),S('git_remote',{U:'github.com/you/site'}),S('git_push',{B:'main'}),S('git_switchc',{N:'add-styles'}),S('sh_write',{T:'body { font-family: sans-serif; background: #ffd23f; padding: 2rem }',N:'style.css'}),S('sh_write',{T:'<link rel="stylesheet" href="style.css"><h1>Hello from my site!</h1><p><a href="about.html">About me</a></p>',N:'index.html'}),S('git_add',{N:'.'}),S('git_commit',{M:'Add styles'}),S('git_push',{B:'add-styles'}),S('gh_pr',{H:'add-styles',B:'main',T:'Add styles'}),S('gh_merge',{N:1}),S('git_switch',{N:'main'}),S('git_pull',{B:'main'}),S('git_log')]);
+EX.deploy=EX.pr.concat([S('dep',{R:'site',B:'main',P:'Netlify'})]);
+const toBlocks=list=>{const b=BY.chain(list.map(s=>BY.B(s.t,s.f)));b.x=24;b.y=24;return {blocks:{languageVersion:0,blocks:[b]}}};
+const GOALS=[['folder','Make a project folder','Use mkdir, cd and write to create site/index.html, then ls and cat to check it.'],
+ ['commit','Make your first commit','git init, git add ., git commit -m "…". Then git log shows your snapshot.'],
+ ['branch','Branch and merge','Create a branch, commit a new page on it, switch back to main and merge it in.'],
+ ['pr','Push and open a pull request','Create a GitHub repo, add it as origin, push, push a feature branch, open a PR and merge it.'],
+ ['deploy','Deploy your site','Deploy the main branch to GitHub Pages, Netlify or Vercel and see it live.']];
+function renderGoals(){const g=BY.progress().git||{};$('#goals').innerHTML=GOALS.map(([id,t,d])=>`<li class="${g[id]?'done':''}"><i>${g[id]?'✓':''}</i><b>${t}</b><p>${d}</p><button class="btn sm" data-ex="${id}">Load example blocks</button></li>`).join('');
+ $('#goalCount').textContent=GOALS.filter(x=>g[x[0]]).length+' / '+GOALS.length+' goals';
+ document.querySelectorAll('[data-ex]').forEach(b=>b.addEventListener('click',()=>{ws.clear();Blockly.serialization.workspaces.load(toBlocks(EX[b.dataset.ex]),ws);BY.toast('Example loaded. Press Run commands.')}))}
+function goal(id){if(BY.mark('git',id)){BY.toast('Goal complete: '+GOALS.find(g=>g[0]===id)[1]);renderGoals()}}
+
+$('#wsLoading').remove();
+const ws=Blockly.inject('ws',{media:'media/',toolbox:TOOL,theme:BY.theme(),renderer:'zelos',trashcan:true,sounds:false,zoom:{controls:true,startScale:.8},move:{scrollbars:true,drag:true,wheel:false},grid:{spacing:24,length:2,colour:BY.dark()?'#262a37':'#e6e8f0',snap:true}});
+try{Blockly.serialization.workspaces.load(BY.load('git-ws')||toBlocks(EX.folder.slice(0,4)),ws)}catch(e){Blockly.serialization.workspaces.load(toBlocks(EX.folder.slice(0,4)),ws)}
+ws.addChangeListener(e=>{if(!e.isUiEvent)BY.save('git-ws',Blockly.serialization.workspaces.save(ws))});
+new ResizeObserver(()=>Blockly.svgResize(ws)).observe($('#ws'));
+
+/* ================= the pretend computer ================= */
+let fs,cwd,repos,remotes,out,lastRepo,deployed,seq;
+const hex=()=>(seq++*2654435761>>>0).toString(16).padStart(8,'0').slice(0,7);
+function reset(){fs={d:1,c:{}};cwd=[];repos={};out=[];lastRepo=null;deployed=null;seq=7;
+  remotes={'github.com/blockyard/starter-site':mkRemote('blockyard','starter-site',[['Initial commit',{'index.html':'<h1>Starter site</h1>','README.md':'# Starter site\nFork me!'}],['Add contact page',{'contact.html':'<h1>Contact</h1><p>hello@example.org</p>'}]])}}
+function mkRemote(owner,name,hist){const r={owner,name,commits:{},branches:{},prs:[]};let parent=null,files={};
+  for(const [msg,add] of hist){files={...files,...add};const id=hex();r.commits[id]={id,msg,parents:parent?[parent]:[],files:{...files},n:seq,branch:'main'};parent=id}r.branches.main=parent;return r}
+const P=a=>'~'+(a.length?'/'+a.join('/'):'');
+function dirAt(path){let d=fs;for(const p of path){if(!d.c[p]||!d.c[p].d)return null;d=d.c[p]}return d}
+function resolve(name){const parts=name.split('/').filter(Boolean);const path=[...cwd];for(const p of parts){if(p==='..')path.pop();else if(p!=='.')path.push(p)}return path}
+function say(t,c){out.push({t,c})}
+function err(t){say(t,'e');return false}
+function repoOf(path){for(let i=path.length;i>=0;i--){const k=P(path.slice(0,i));if(repos[k])return {key:k,r:repos[k],root:path.slice(0,i)}}return null}
+function needRepo(){const x=repoOf(cwd);if(!x){err('fatal: not a git repository (or any of the parent directories): .git');return null}lastRepo=x.key;return x}
+function work(x){const files={};const ign=ignores(x);(function walk(d,pre){for(const n in d.c){const p=pre?pre+'/'+n:n;if(ign.some(g=>p===g||p.startsWith(g+'/')))continue;if(d.c[n].d)walk(d.c[n],p);else files[p]=d.c[n].t}})(dirAt(x.root),'');return files}
+function ignores(x){const d=dirAt(x.root);const g=d&&d.c['.gitignore'];return g&&!g.d?g.t.split('\n').map(s=>s.trim().replace(/\/$/,'')).filter(Boolean):[]}
+const headId=r=>r.branches[r.head]||null;
+const filesOf=(r,id)=>id?r.commits[id].files:{};
+function writeTree(x,files,oldFiles){const d=dirAt(x.root);for(const p in oldFiles){if(!(p in files))rmPath(d,p)}for(const p in files)putPath(d,p,files[p])}
+function putPath(d,p,t){const parts=p.split('/');const f=parts.pop();for(const q of parts){d.c[q]=d.c[q]&&d.c[q].d?d.c[q]:{d:1,c:{}};d=d.c[q]}d.c[f]={t}}
+function rmPath(d,p){const parts=p.split('/');const f=parts.pop();for(const q of parts){d=d.c[q];if(!d)return}delete d.c[f]}
+function ancestors(r,id){const s=new Set();const st=[id];while(st.length){const c=st.pop();if(!c||s.has(c))continue;s.add(c);(r.commits[c]?.parents||[]).forEach(p=>st.push(p))}return s}
+function base(r,a,b){const A=ancestors(r,a);let best=null;for(const c of ancestors(r,b))if(A.has(c)&&(!best||r.commits[c].n>r.commits[best].n))best=c;return best}
+function dirty(x){const h=filesOf(x.r,headId(x.r)),w=work(x);return Object.keys({...h,...w}).filter(p=>h[p]!==w[p]&&p in h)}
+function newCommit(r,msg,parents,files){const id=hex();r.commits[id]={id,msg,parents,files,n:seq,branch:r.head};r.branches[r.head]=id;return id}
+function merge3(r,x,theirs,label){
+  const ours=headId(r);const b=base(r,ours,theirs);
+  if(ours===theirs||ancestors(r,ours).has(theirs)){say('Already up to date.');return true}
+  if(b===ours){const old=filesOf(r,ours);r.branches[r.head]=theirs;writeTree(x,filesOf(r,theirs),old);say(`Updating ${ours.slice(0,7)}..${theirs.slice(0,7)}\nFast-forward`,'g');listDiff(old,filesOf(r,theirs));return true}
+  const B=filesOf(r,b),O=filesOf(r,ours),T=filesOf(r,theirs),res={},conf=[];
+  for(const p of new Set([...Object.keys(B),...Object.keys(O),...Object.keys(T)])){const bo=B[p],o=O[p],t=T[p];
+    if(o===t){if(o!==undefined)res[p]=o}else if(o===bo){if(t!==undefined)res[p]=t}else if(t===bo){if(o!==undefined)res[p]=o}else{conf.push(p);res[p]=`<<<<<<< HEAD\n${o??''}\n=======\n${t??''}\n>>>>>>> ${label}`}}
+  writeTree(x,res,O);
+  if(conf.length){conf.forEach(p=>say(`CONFLICT (content): Merge conflict in ${p}`,'e'));say('Automatic merge failed; fix conflicts and then commit the result.\nTip: use "write … into" to replace the file, then git add . and git commit.','e');r.merging=theirs;return false}
+  newCommit(r,`Merge ${label} into ${r.head}`,[ours,theirs],res);say(`Merge made by the 'ort' strategy.`,'g');listDiff(O,res);return true}
+function listDiff(a,b){for(const p in b)if(!(p in a))say(' create mode 100644 '+p,'g');for(const p in a)if(!(p in b))say(' delete mode 100644 '+p,'e')}
+function remoteFor(x){if(!x.r.origin){err("fatal: 'origin' does not appear to be a git repository\nTip: git remote add origin github.com/you/…");return null}const R=remotes[x.r.origin];if(!R){err('ERROR: Repository not found: '+x.r.origin+'\nTip: create it first with “create GitHub repo”.');return null}return R}
+const ghURL=R=>`github.com/${R.owner}/${R.name}`;
+
+const CMD={
+ sh_pwd:()=>say('/home/you'+P(cwd).slice(1)),
+ sh_ls:()=>{const d=dirAt(cwd);const n=Object.keys(d.c).sort();say(n.length?n.map(k=>d.c[k].d?k+'/':k).join('  '):'(empty folder)',n.length?'b':'m')},
+ sh_mkdir:f=>{const p=resolve(f.N);const name=p.pop();const d=dirAt(p);if(!d)return err('mkdir: cannot create directory: No such file or directory');if(d.c[name])return err(`mkdir: cannot create directory ‘${f.N}’: File exists`);d.c[name]={d:1,c:{}};goalCheck()},
+ sh_cd:f=>{const p=resolve(f.N);if(!dirAt(p))return err(`cd: ${f.N}: No such file or directory`);cwd=p},
+ sh_touch:f=>{const p=resolve(f.N);const n=p.pop();const d=dirAt(p);if(!d)return err('touch: No such file or directory');if(!d.c[n])d.c[n]={t:''}},
+ sh_write:f=>{const p=resolve(f.N);const n=p.pop();const d=dirAt(p);if(!d)return err('No such directory');if(d.c[n]&&d.c[n].d)return err(`${f.N}: Is a directory`);d.c[n]={t:f.T};goalCheck()},
+ sh_cat:f=>{const p=resolve(f.N);const n=p.pop();const d=dirAt(p);const x=d&&d.c[n];if(!x)return err(`cat: ${f.N}: No such file or directory`);if(x.d)return err(`cat: ${f.N}: Is a directory`);say(x.t||'(empty file)',x.t?'':'m');goalCheck(true)},
+ sh_rm:f=>{const p=resolve(f.N);const n=p.pop();const d=dirAt(p);if(!d||!d.c[n])return err(`rm: cannot remove '${f.N}': No such file or directory`);if(d.c[n].d)return err(`rm: cannot remove '${f.N}': Is a directory`);delete d.c[n]},
+ npm_init:()=>{const d=dirAt(cwd);d.c['package.json']={t:JSON.stringify({name:cwd.at(-1)||'project',version:'1.0.0',type:'module',scripts:{dev:'vite',build:'vite build'},dependencies:{}},null,2)};say('Wrote to '+P(cwd)+'/package.json','g')},
+ npm_i:f=>{const d=dirAt(cwd);const pj=d.c['package.json'];if(!pj)return err('npm ERR! Could not find package.json. Run npm init -y first.');const o=JSON.parse(pj.t);o.dependencies[f.P]={vite:'^6.0.0',prettier:'^3.4.0',lodash:'^4.17.21'}[f.P];pj.t=JSON.stringify(o,null,2);
+   d.c.node_modules=d.c.node_modules||{d:1,c:{}};d.c.node_modules.c[f.P]={d:1,c:{'package.json':{t:'{"name":"'+f.P+'"}'}}};d.c['package-lock.json']={t:'{ "lockfileVersion": 3 }'};
+   say(`added ${7+f.P.length*3} packages in 2s`,'g');if(!d.c['.gitignore'])say('Tip: add a .gitignore containing node_modules so you don’t commit downloaded packages.','m')},
+ npm_build:()=>{const d=dirAt(cwd);const pj=d.c['package.json'];if(!pj)return err('npm ERR! Missing script: "build"');if(!(d.c.node_modules&&d.c.node_modules.c.vite))return err('sh: vite: command not found\nTip: npm install vite');
+   const html=d.c['index.html'];if(!html)return err('vite: index.html not found');d.c.dist={d:1,c:{'index.html':{t:html.t},assets:{d:1,c:{'index-3f2a.js':{t:'/* bundled and minified */'}}}}};say('vite v6.0.0 building for production...\n✓ 3 modules transformed.\ndist/index.html   0.4 kB\n✓ built in 312ms','g')},
+ fn_add:()=>{const d=dirAt(cwd);d.c.api=d.c.api||{d:1,c:{}};d.c.api.c['ask.js']={t:`// Runs on the server, never in the browser\nexport default async function handler(req) {\n  const { question } = await req.json();\n  const reply = await fetch("https://api.example-llm.com/v1/chat", {\n    method: "POST",\n    headers: { Authorization: "Bearer " + process.env.LLM_API_KEY },\n    body: JSON.stringify({ question })\n  });\n  return Response.json({ answer: (await reply.json()).text });\n}`};say('Created api/ask.js. The API key lives in an environment variable, not in your code.','g')},
+ git_init:()=>{const k=P(cwd);if(repos[k])return say('Reinitialized existing Git repository in '+k+'/.git/');repos[k]={commits:{},branches:{main:null},head:'main',index:{},origin:null};lastRepo=k;say('Initialized empty Git repository in '+k+'/.git/','g')},
+ git_status:()=>{const x=needRepo();if(!x)return;const r=x.r,h=filesOf(r,headId(r)),w=work(x);say('On branch '+r.head);if(!headId(r))say('\nNo commits yet');
+   const st=Object.keys(r.index),mod=Object.keys(w).filter(p=>p in h&&h[p]!==w[p]&&r.index[p]!==w[p]),del=Object.keys(h).filter(p=>!(p in w)&&!(p in r.index)),un=Object.keys(w).filter(p=>!(p in h)&&!(p in r.index));
+   if(st.length){say('Changes to be committed:');st.forEach(p=>say('\t'+(r.index[p]===null?'deleted:    ':(p in h?'modified:   ':'new file:   '))+p,'g'))}
+   if(mod.length||del.length){say('Changes not staged for commit:');mod.forEach(p=>say('\tmodified:   '+p,'e'));del.forEach(p=>say('\tdeleted:    '+p,'e'))}
+   if(un.length){say('Untracked files:\n  (use "git add <file>..." to include in what will be committed)');un.forEach(p=>say('\t'+p,'e'))}
+   if(!st.length&&!mod.length&&!un.length&&!del.length)say('nothing to commit, working tree clean')},
+ git_add:f=>{const x=needRepo();if(!x)return;const r=x.r,h=filesOf(r,headId(r)),w=work(x);const rel=resolve(f.N).slice(x.root.length).join('/');
+   const pick=p=>!rel||p===rel||p.startsWith(rel+'/');let n=0;
+   for(const p in w)if(pick(p)&&w[p]!==h[p]){r.index[p]=w[p];n++}
+   for(const p in h)if(pick(p)&&!(p in w)){r.index[p]=null;n++}
+   if(!n&&rel&&!(rel in w)&&!Object.keys(w).some(pick))return err(`fatal: pathspec '${f.N}' did not match any files`)},
+ git_commit:f=>{const x=needRepo();if(!x)return;const r=x.r;const parents=headId(r)?[headId(r)]:[];
+   if(r.merging&&!Object.keys(work(x)).some(p=>/^<<<<<<< /m.test(work(x)[p]))){parents.push(r.merging)}
+   else if(!Object.keys(r.index).length){const un=Object.keys(work(x)).filter(p=>!(p in filesOf(r,headId(r))));return say(un.length?'nothing added to commit but untracked files present (use "git add" to track)':'nothing to commit, working tree clean','e')}
+   if(Object.values(work(x)).some(t=>/^<<<<<<< /m.test(t)))return err('error: Committing is not possible because you have unmerged files.');
+   const files={...filesOf(r,headId(r))};for(const p in r.index){if(r.index[p]===null)delete files[p];else files[p]=r.index[p]}if(r.merging)Object.assign(files,work(x));
+   const n=Object.keys(r.index).length;r.index={};const first=!headId(r);const id=newCommit(r,f.M||'(no message)',parents,files);r.merging=null;
+   say(`[${r.head}${first?' (root-commit)':''} ${id}] ${f.M}\n ${n||Object.keys(files).length} file${n===1?'':'s'} changed`,'g');goal('commit')},
+ git_log:()=>{const x=needRepo();if(!x)return;const r=x.r;let id=headId(r);if(!id)return err(`fatal: your current branch '${r.head}' does not have any commits yet`);
+   const tips={};for(const b in r.branches)if(r.branches[b])(tips[r.branches[b]]=tips[r.branches[b]]||[]).push(b===r.head?'HEAD -> '+b:b);
+   if(r.origin&&remotes[r.origin])for(const b in remotes[r.origin].branches){const c=remotes[r.origin].branches[b];if(r.commits[c])(tips[c]=tips[c]||[]).push('origin/'+b)}
+   [...ancestors(r,id)].map(i=>r.commits[i]).sort((a,b)=>b.n-a.n).forEach(c=>say(`${c.id}${tips[c.id]?' ('+tips[c.id].join(', ')+')':''} ${c.msg}`,'p'))},
+ git_branch:f=>{const x=needRepo();if(!x)return;const r=x.r;if(!headId(r))return err(`fatal: not a valid object name: '${r.head}'\nTip: make a first commit before branching.`);if(r.branches[f.N]!==undefined)return err(`fatal: a branch named '${f.N}' already exists`);r.branches[f.N]=headId(r)},
+ git_switch:f=>{const x=needRepo();if(!x)return;const r=x.r;
+   if(r.branches[f.N]===undefined){const R=r.origin&&remotes[r.origin];if(R&&R.branches[f.N]){copyCommits(R.commits,r.commits);r.branches[f.N]=R.branches[f.N];say(`branch '${f.N}' set up to track 'origin/${f.N}'.`)}else return err(`fatal: invalid reference: ${f.N}`)}
+   if(f.N===r.head)return say(`Already on '${f.N}'`);
+   if(dirty(x).length||Object.keys(r.index).length)return err('error: Your local changes would be overwritten by switching.\nPlease commit your changes before you switch branches.');
+   const old=filesOf(r,headId(r));r.head=f.N;writeTree(x,filesOf(r,headId(r)),old);say(`Switched to branch '${f.N}'`,'g')},
+ git_switchc:f=>{const x=needRepo();if(!x)return;const r=x.r;if(r.branches[f.N]!==undefined)return err(`fatal: a branch named '${f.N}' already exists`);r.branches[f.N]=headId(r);r.head=f.N;say(`Switched to a new branch '${f.N}'`,'g')},
+ git_merge:f=>{const x=needRepo();if(!x)return;const r=x.r;const t=r.branches[f.N];if(t===undefined)return err(`merge: ${f.N} - not something we can merge`);if(!t)return err('Nothing to merge yet');
+   const ok=merge3(r,x,t,f.N);if(ok&&r.head==='main'&&f.N!=='main'&&Object.values(r.commits).some(c=>c.branch===f.N))goal('branch')},
+ gh_create:f=>{const u='github.com/you/'+f.N;if(remotes[u])return err(`GitHub: repository you/${f.N} already exists`);remotes[u]={owner:'you',name:f.N,commits:{},branches:{},prs:[]};say('✓ Created repository you/'+f.N+' on GitHub\n  https://'+u,'g')},
+ gh_fork:f=>{const src=remotes['github.com/'+f.N];if(!src)return err('GitHub: repository '+f.N+' not found');const name=f.N.split('/')[1];const u='github.com/you/'+name;if(remotes[u])return err('You already have a fork at '+u);
+   remotes[u]={owner:'you',name,commits:JSON.parse(JSON.stringify(src.commits)),branches:{...src.branches},prs:[],forkOf:f.N};say(`✓ Forked ${f.N} → you/${name}\n  Now: git clone github.com/you/${name}`,'g')},
+ git_clone:f=>{const u=f.U.replace(/^https?:\/\//,'').replace(/\.git$/,'');const R=remotes[u];if(!R)return err(`fatal: repository 'https://${u}/' not found`);const name=R.name;const d=dirAt(cwd);if(d.c[name])return err(`fatal: destination path '${name}' already exists`);
+   d.c[name]={d:1,c:{}};const k=P([...cwd,name]);const r=repos[k]={commits:JSON.parse(JSON.stringify(R.commits)),branches:{main:R.branches.main||null},head:'main',index:{},origin:u};lastRepo=k;writeTree({root:[...cwd,name]},filesOf(r,r.branches.main),{});
+   say(`Cloning into '${name}'...\nReceiving objects: 100% (${Object.keys(R.commits).length*3}/${Object.keys(R.commits).length*3}), done.`,'g')},
+ git_remote:f=>{const x=needRepo();if(!x)return;if(x.r.origin)return err('error: remote origin already exists.');x.r.origin=f.U.replace(/^https?:\/\//,'').replace(/\.git$/,'')},
+ git_push:f=>{const x=needRepo();if(!x)return;const r=x.r;const R=remoteFor(x);if(!R)return;const id=r.branches[f.B];if(id===undefined)return err(`error: src refspec ${f.B} does not match any`);if(!id)return err('error: nothing to push: make a commit first');
+   const cur=R.branches[f.B];if(cur&&!ancestors(r,id).has(cur))return err(` ! [rejected]        ${f.B} -> ${f.B} (fetch first)\nerror: failed to push. The remote has work you do not have.\nTip: git pull origin ${f.B}, then push again.`);
+   const before=Object.keys(R.commits).length;copyCommits(r.commits,R.commits);R.branches[f.B]=id;
+   say(`Enumerating objects: ${(Object.keys(R.commits).length-before)*3}, done.\nTo https://${ghURL(R)}\n${cur?'   '+cur.slice(0,7)+'..'+id.slice(0,7)+'  ':' * [new branch]     '} ${f.B} -> ${f.B}`,'g');
+   if(f.B!=='main')say(`remote: Create a pull request for '${f.B}' on GitHub by visiting:\nremote:   https://${ghURL(R)}/pull/new/${f.B}`,'m')},
+ git_pull:f=>{const x=needRepo();if(!x)return;const r=x.r;const R=remoteFor(x);if(!R)return;const t=R.branches[f.B];if(!t)return err(`fatal: couldn't find remote ref ${f.B}`);
+   copyCommits(R.commits,r.commits);say('From https://'+ghURL(R)+'\n * branch            '+f.B+' -> FETCH_HEAD');if(!headId(r)){r.branches[r.head]=t;writeTree(x,filesOf(r,t),{});return}merge3(r,x,t,'origin/'+f.B)},
+ gh_pr:f=>{const x=needRepo();if(!x)return;const R=remoteFor(x);if(!R)return;if(!R.branches[f.H])return err(`GitHub: branch '${f.H}' isn’t on GitHub yet. Push it first: git push origin ${f.H}`);if(!R.branches[f.B])return err(`GitHub: base branch '${f.B}' isn’t on GitHub yet.`);
+   const ahead=[...ancestors(R,R.branches[f.H])].filter(c=>!ancestors(R,R.branches[f.B]).has(c)).length;if(!ahead)return err(`GitHub: There isn’t anything to compare. ${f.B} already has everything in ${f.H}.`);
+   const n=R.prs.length+1;R.prs.push({n,head:f.H,base:f.B,title:f.T,state:'open',commits:ahead});say(`✓ Opened pull request #${n} “${f.T}” (${f.H} → ${f.B}) with ${ahead} commit${ahead>1?'s':''}\n  https://${ghURL(R)}/pull/${n}`,'g')},
+ gh_merge:f=>{const x=needRepo();if(!x)return;const R=remoteFor(x);if(!R)return;const pr=R.prs.find(p=>p.n==f.N);if(!pr)return err('GitHub: no pull request #'+f.N);if(pr.state!=='open')return err('GitHub: pull request #'+f.N+' is already '+pr.state);
+   const b=R.branches[pr.base],h=R.branches[pr.head];const id=hex();R.commits[id]={id,msg:`Merge pull request #${pr.n} from you/${pr.head}`,parents:[b,h],files:{...R.commits[b].files,...R.commits[h].files},n:seq++,branch:pr.base};R.branches[pr.base]=id;pr.state='merged';
+   say(`✓ Merged pull request #${pr.n} into ${pr.base} on GitHub.\n  Your local ${pr.base} is now behind: git switch ${pr.base} and git pull origin ${pr.base}`,'g');goal('pr')},
+ dep:f=>{const R=remotes['github.com/you/'+f.R];if(!R)return err(`${f.P}: couldn’t find github.com/you/${f.R}. Push your repo to GitHub first.`);const id=R.branches[f.B];if(!id)return err(`${f.P}: branch '${f.B}' isn’t on GitHub.`);
+   const files=R.commits[id].files;if(!files['index.html'])return err(`${f.P}: no index.html at the top of the repo, so there’s no home page to serve.`);
+   const url={'GitHub Pages':`https://you.github.io/${f.R}/`,'Netlify':`https://${f.R}-you.netlify.app`,'Vercel':`https://${f.R}.vercel.app`}[f.P];
+   say(`${f.P}: cloning github.com/you/${f.R} (${f.B} @ ${id.slice(0,7)})\n${f.P}: no build command, so serving files as they are\n${f.P}: uploading ${Object.keys(files).length} files to the CDN`,'m');
+   const fn=Object.keys(files).filter(p=>p.startsWith('api/'));if(fn.length){if(f.P==='GitHub Pages')say('GitHub Pages only hosts static files, so api/ functions were skipped. Use Netlify or Vercel for serverless functions.','e');else say(`${f.P}: deployed serverless function ${fn.join(', ')} → ${url.replace(/\/$/,'')}/api/ask`,'g')}
+   say('✓ Live at '+url,'g');deployed={url,files,provider:f.P,id};goal('deploy')},
+ note:()=>{}
+};
+function copyCommits(a,b){for(const k in a)if(!b[k])b[k]=JSON.parse(JSON.stringify(a[k]))}
+function goalCheck(){const d=dirAt(cwd);if(cwd.length&&d&&d.c['index.html'])goal('folder')}
+const LABEL={sh_pwd:()=>'pwd',sh_ls:()=>'ls',sh_mkdir:f=>'mkdir '+f.N,sh_cd:f=>'cd '+f.N,sh_touch:f=>'touch '+f.N,sh_write:f=>`echo '${f.T}' > ${f.N}`,sh_cat:f=>'cat '+f.N,sh_rm:f=>'rm '+f.N,
+ npm_init:()=>'npm init -y',npm_i:f=>'npm install '+f.P,npm_build:()=>'npm run build',fn_add:()=>'(new file) api/ask.js',git_init:()=>'git init',git_status:()=>'git status',git_add:f=>'git add '+f.N,git_commit:f=>`git commit -m "${f.M}"`,git_log:()=>'git log --oneline',
+ git_branch:f=>'git branch '+f.N,git_switch:f=>'git switch '+f.N,git_switchc:f=>'git switch -c '+f.N,git_merge:f=>'git merge '+f.N,gh_create:f=>'(github.com) New repository → '+f.N,gh_fork:f=>'(github.com) Fork '+f.N,
+ git_clone:f=>'git clone https://'+f.U.replace(/^https?:\/\//,''),git_remote:f=>'git remote add origin https://'+f.U.replace(/^https?:\/\//,''),git_push:f=>'git push origin '+f.B,git_pull:f=>'git pull origin '+f.B,gh_pr:f=>`(github.com) New pull request: ${f.H} → ${f.B}`,gh_merge:f=>'(github.com) Merge pull request #'+f.N,dep:f=>`(${f.P}) Deploy you/${f.R} @ ${f.B}`,note:f=>'# '+f.T};
+
+/* ================= rendering ================= */
+function renderTerm(lines){$('#term').innerHTML=lines.map(l=>l.c==='cmd'?`<span class="p">${esc(l.p)} $</span> <span class="c">${esc(l.t)}</span>`:`<span class="${l.c||''}">${esc(l.t)}</span>`).join('\n')||'<span class="m">(no commands)</span>';const p=$('#pTerm');p.scrollTop=p.scrollHeight}
+function renderTree(){const x=lastRepo&&repos[lastRepo];
+  const rec=(d,path)=>'<ul>'+Object.keys(d.c).sort((a,b)=>(!!d.c[b].d-!!d.c[a].d)||a.localeCompare(b)).map(n=>{const p=[...path,n];const here=P(p)===P(cwd);
+   if(d.c[n].d)return `<li><span class="d ${here?'here':''}">${esc(n)}/</span>${n==='node_modules'?' <span class="note">(downloaded packages)</span>':rec(d.c[n],p)}</li>`;return `<li>${esc(n)}</li>`}).join('')+'</ul>';
+  $('#tree').innerHTML=`<div><span class="d ${cwd.length?'':'here'}">~/</span> <span class="note">highlighted = where you are (${esc(P(cwd))})</span></div>`+rec(fs,[])}
+function renderGraph(){const k=lastRepo,r=k&&repos[k];if(!r||!Object.keys(r.commits).length){$('#graph').innerHTML='<p class="note">Commits appear here after git commit.</p>';return}
+  const cs=Object.values(r.commits).sort((a,b)=>a.n-b.n);const lanes=[];cs.forEach(c=>{if(!lanes.includes(c.branch))lanes.push(c.branch)});
+  const X=i=>120+i*70,Y=l=>34+lanes.indexOf(l)*56;const pos={};cs.forEach((c,i)=>pos[c.id]=[X(i),Y(c.branch)]);
+  const W=X(cs.length)+80,H=34+lanes.length*56+30;const col=['#e8622c','#2f6fe0','#2b9a58','#8250df','#d9a400'];
+  let s=`<svg width="${W}" height="${H}" role="img" aria-label="Commit graph">`;
+  lanes.forEach((l,i)=>s+=`<text x="4" y="${Y(l)+4}" style="font-weight:800;fill:${col[i%5]}">${esc(l)}</text>`);
+  cs.forEach(c=>c.parents.forEach(p=>{if(!pos[p])return;const [x1,y1]=pos[p],[x2,y2]=pos[c.id];s+=`<path d="M${x1} ${y1}C${(x1+x2)/2} ${y1} ${(x1+x2)/2} ${y2} ${x2} ${y2}" fill="none" stroke="#8a8fa3" stroke-width="3"/>`}));
+  const tips={};for(const b in r.branches)if(r.branches[b])(tips[r.branches[b]]=tips[r.branches[b]]||[]).push(b);
+  cs.forEach(c=>{const [x,y]=pos[c.id];const li=lanes.indexOf(c.branch);s+=`<circle cx="${x}" cy="${y}" r="11" fill="${col[li%5]}" stroke="var(--ink)" stroke-width="2"><title>${esc(c.id+' '+c.msg)}</title></circle>`;
+   s+=`<text x="${x}" y="${y+26}" text-anchor="middle" style="font-size:10px;fill:var(--mute)">${c.id.slice(0,5)}</text>`;
+   if(tips[c.id])s+=`<text x="${x+14}" y="${y-12}" style="font-weight:800;font-size:11px">${esc(tips[c.id].map(b=>b===r.head?'HEAD→'+b:b).join(', '))}</text>`});
+  s+='</svg>';
+  $('#graph').innerHTML=s+'<ol class="note" style="margin-top:8px">'+cs.slice().reverse().map(c=>`<li><code>${c.id}</code> ${esc(c.msg)}</li>`).join('')+'</ol>'}
+function renderGh(){const mine=Object.entries(remotes).filter(([u,R])=>R.owner==='you');const list=Object.entries(remotes).filter(([u,R])=>R.owner!=='you').concat(mine);
+  $('#gh').innerHTML=list.map(([u,R])=>{const ids=Object.keys(R.commits).length;return `<div class="repo"><h3>${esc(R.owner)} / ${esc(R.name)} <small>${R.forkOf?'forked from '+esc(R.forkOf)+' · ':''}${ids} commit${ids===1?'':'s'}</small></h3><div class="in">
+   <div>Branches: ${Object.keys(R.branches).map(b=>`<span class="br">${esc(b)}</span>`).join('')||'<span class="note">none yet, so push something</span>'}</div>
+   ${R.branches.main?`<div>Files on main: ${Object.keys(R.commits[R.branches.main].files).map(f=>`<span class="br">${esc(f)}</span>`).join('')}</div>`:''}
+   ${R.prs.map(p=>`<div class="pr"><span class="st ${p.state}">${p.state==='merged'?'Merged':'Open'}</span><b>#${p.n} ${esc(p.title)}</b><span class="note">${esc(p.head)} → ${esc(p.base)} · ${p.commits} commit${p.commits>1?'s':''}</span></div>`).join('')}
+   </div></div>`}).join('')+'<p class="note">A pretend GitHub: nothing here leaves your browser.</p>'}
+function renderDep(){if(!deployed){$('#dep').innerHTML='<p class="note">Nothing deployed yet. Use a “deploy to” block after pushing your repo.</p>';return}
+  const f=deployed.files;let html=f['index.html'];if(f['style.css'])html=html.replace(/<link[^>]*href="style\.css"[^>]*>/,'<style>'+f['style.css']+'</style>');
+  $('#dep').innerHTML=`<div><span class="tag" style="--c:var(--async)">${esc(deployed.provider)}</span></div><div class="url">${esc(deployed.url)}</div><p class="note" style="margin:0">Commit ${deployed.id.slice(0,7)} is live. Every new push to this branch would redeploy automatically.</p><iframe id="site" sandbox="" title="Deployed site preview"></iframe>`;
+  $('#site').srcdoc=html}
+
+/* ================= run ================= */
+const sleep=ms=>new Promise(r=>setTimeout(r,$('#slow').checked?ms:0));
+let busy=false;
+$('#run').addEventListener('click',async()=>{if(busy)return;busy=true;$('#run').disabled=true;reset();showTab('pTerm');
+  const lines=[];const tops=ws.getTopBlocks(true);
+  for(const t of tops){let b=t;while(b){const f={};b.inputList.forEach(i=>i.fieldRow.forEach(fl=>{if(fl.name)f[fl.name]=String(fl.getValue()).trim()}));
+    if(CMD[b.type]){lines.push({c:'cmd',p:P(cwd),t:LABEL[b.type](f)});renderTerm(lines);await sleep(220);out=[];try{CMD[b.type](f)}catch(e){err('crash: '+e.message)}out.forEach(o=>lines.push(o));renderTerm(lines);
+      b.select&&ws.highlightBlock?.(b.id);await sleep(120)}b=b.getNextBlock()}}
+  ws.highlightBlock?.(null);
+  renderTree();renderGraph();renderGh();renderDep();busy=false;$('#run').disabled=false;
+  if(deployed)BY.toast('Deployed! Open the Deploy tab.')});
+$('#clear').addEventListener('click',()=>ws.clear());
+const tabs=[...document.querySelectorAll('#paneTabs button')];
+function showTab(id){tabs.forEach(x=>x.setAttribute('aria-selected',x.dataset.p===id));document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==id)}
+tabs.forEach(t=>t.addEventListener('click',()=>showTab(t.dataset.p)));
+reset();renderGoals();renderTree();renderGh();
+}
+</script>
+</body>
+</html>

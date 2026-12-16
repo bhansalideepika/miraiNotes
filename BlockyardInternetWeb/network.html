@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Internet Lab — Blockyard</title>
+<meta name="claude:search" content="An interactive internet lab where students build HTTP requests from drag-and-drop blocks and watch them travel from browser to DNS to server and back. Shows DNS lookups, HTTPS/TLS, raw request and response text, status codes like 200, 301, 404 and 500, and a DevTools-style network log. Includes goals and a status-code collection.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.flow{padding:16px;border-bottom:2px solid var(--line);background:var(--bg2);flex:none}
+.nodes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;position:relative}
+.node{border:2px solid var(--ink);border-radius:14px;background:var(--card);padding:10px 8px;text-align:center;font-weight:800;font-size:14px;transition:background .2s,transform .2s;position:relative;z-index:1}
+.node small{display:block;font:12px "JetBrains Mono",monospace;color:var(--mute);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node svg{width:34px;height:34px;display:block;margin:0 auto 4px}
+.node.on{background:var(--sun);color:var(--sunInk);transform:translateY(-3px)}.node.on small{color:#15161d}
+.node.bad{background:var(--coral);color:#fff}.node.bad small{color:#fff}
+.wire{position:absolute;left:12%;right:12%;top:38%;height:4px;background:repeating-linear-gradient(90deg,var(--mute) 0 8px,transparent 8px 14px);z-index:0}
+.packet{position:absolute;top:calc(38% - 9px);left:10%;width:22px;height:22px;border-radius:6px;background:var(--coral);border:2px solid var(--ink);z-index:2;transition:left .45s ease-in-out;opacity:0}
+.packet.back{background:var(--async)}
+#steps{list-style:none;margin:12px 0 0;padding:0;font-size:14px;max-height:150px;overflow:auto}
+#steps li{display:grid;grid-template-columns:64px 1fr;gap:8px;padding:3px 0}
+#steps li b{font:12px "JetBrains Mono",monospace;color:var(--mute);padding-top:2px}
+#steps li.err{color:var(--coral);font-weight:800}
+.raw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px}
+.raw h3{font-size:16px;margin:0 0 6px}
+.raw pre{margin:0;background:#15161d;color:#e8eaf2;border-radius:12px;padding:12px;font:12.5px/1.55 "JetBrains Mono",monospace;min-height:160px;white-space:pre-wrap;word-break:break-word}
+@media(max-width:600px){.raw{grid-template-columns:1fr}}
+.resp{padding:14px}
+.big{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.big .code{font:600 46px "Fredoka",sans-serif;line-height:1;padding:6px 16px;border-radius:14px;color:#fff;background:#555a6b}
+.c2{background:var(--async)!important}.c3{background:var(--blue)!important}.c4{background:var(--coral)!important}.c5{background:#9e1f1f!important}
+.big p{margin:0;max-width:34em}
+#body{background:var(--bg2);border-radius:12px;padding:12px;font:13px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;margin:0;max-height:260px;overflow:auto}
+#htmlView{width:100%;height:180px;border:2px solid var(--line);border-radius:12px;background:#fff}
+.codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:14px}
+.cc{border:2px dashed var(--line);border-radius:12px;padding:10px;font-size:13px;color:var(--mute)}
+.cc b{display:block;font:600 26px "Fredoka",sans-serif;color:var(--mute)}
+.cc.got{border-style:solid;border-color:var(--ink);color:var(--ink)}.cc.got b{color:var(--ink)}
+.cc.got.k2 b{color:var(--async)}.cc.got.k3 b{color:var(--blue)}.cc.got.k4 b{color:var(--coral)}.cc.got.k5 b{color:#9e1f1f}
+.goals{list-style:none;margin:0;padding:14px;display:grid;gap:8px}
+.goals li{border:2px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.goals li i{font-style:normal;font-weight:800;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;font-size:13px}
+.goals li.done{border-color:var(--async)}.goals li.done i{background:var(--async);border-color:var(--async);color:#fff}
+.goals li div b{display:block}.goals li div span{font-size:14px;color:var(--mute)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th,.tbl td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}.tbl th{font-size:12px;color:var(--mute)}
+.pill{padding:2px 8px;border-radius:99px;color:#fff;background:#555a6b;font-weight:800}
+.lock{font-weight:800}
+.dns{padding:0 14px 14px}.dns table{max-width:420px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="logo" href="index.html"><i><b></b><b></b><b></b><b></b></i>Blockyard</a><button class="menu" aria-expanded="false">Menu</button>
+<nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="learn.html">Learn</a><a href="studio.html">Block Studio</a><a href="network.html" aria-current="page">Internet Lab</a><a href="git.html">Git &amp; Deploy Lab</a></nav></div></header>
+
+<div class="app">
+ <div class="bar">
+  <h1>Internet Lab</h1>
+  <button class="btn sm go" id="send">▶ Send requests</button>
+  <label class="note" style="display:flex;gap:6px;align-items:center;font-weight:800"><input type="checkbox" id="slow" checked style="min-height:auto;width:18px;height:18px"> Slow motion</label>
+  <span style="flex:1"></span>
+  <span class="note" id="goalCount" style="font-weight:800"></span>
+  <button class="btn sm" id="reset">Reset blocks</button>
+ </div>
+ <div class="split">
+  <div class="ws"><div id="ws"><p class="loading" id="wsLoading">Loading blocks…</p></div></div>
+  <div class="side">
+   <section class="flow" aria-label="Request journey">
+    <div class="nodes">
+     <div class="wire"></div><div class="packet" id="packet"></div>
+     <div class="node" id="nB"><svg viewBox="0 0 34 34"><rect x="3" y="6" width="28" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M3 12h28" stroke="currentColor" stroke-width="2.5"/><circle cx="7" cy="9" r="1.3" fill="currentColor"/></svg>Browser<small>client · you</small></div>
+     <div class="node" id="nD"><svg viewBox="0 0 34 34"><path d="M6 4h16l6 6v20H6z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M10 15h14M10 20h14M10 25h9" stroke="currentColor" stroke-width="2.5"/></svg>DNS resolver<small id="dnsSub">name → IP</small></div>
+     <div class="node" id="nT"><svg viewBox="0 0 34 34"><rect x="7" y="15" width="20" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M11 15v-4a6 6 0 0 1 12 0v4" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>TLS<small id="tlsSub">HTTPS only</small></div>
+     <div class="node" id="nS"><svg viewBox="0 0 34 34"><rect x="6" y="4" width="22" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="6" y="14" width="22" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="6" y="24" width="22" height="6" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="23" cy="8" r="1.5" fill="currentColor"/><circle cx="23" cy="18" r="1.5" fill="currentColor"/></svg>Server<small id="srvSub">—</small></div>
+    </div>
+    <ol id="steps"><li><b>ready</b><span>Snap request blocks together, then press Send.</span></li></ol>
+   </section>
+   <div class="tabs" role="tablist" id="paneTabs">
+    <button role="tab" data-p="pResp" aria-selected="true">Response</button>
+    <button role="tab" data-p="pRaw" aria-selected="false">Raw HTTP</button>
+    <button role="tab" data-p="pDev" aria-selected="false">DevTools · Network</button>
+    <button role="tab" data-p="pCodes" aria-selected="false">Status codes</button>
+    <button role="tab" data-p="pGoals" aria-selected="false">Goals</button>
+   </div>
+   <div class="pane resp" id="pResp">
+    <div class="big"><span class="code" id="rCode">—</span><p id="rMsg">No response yet.</p></div>
+    <iframe id="htmlView" title="Rendered HTML response" sandbox="" hidden></iframe>
+    <pre id="body">The response body appears here.</pre>
+   </div>
+   <div class="pane" id="pRaw" hidden><div class="raw"><div><h3>Request (what the browser sends)</h3><pre id="rawReq">—</pre></div><div><h3>Response (what the server sends back)</h3><pre id="rawRes">—</pre></div></div></div>
+   <div class="pane" id="pDev" hidden><table class="tbl"><thead><tr><th>Name</th><th>Method</th><th>Status</th><th>Type</th><th>Time</th></tr></thead><tbody id="dev"></tbody></table>
+    <p class="note" style="padding:0 14px">This mimics the Network tab in real browser DevTools (F12 → Network).</p>
+    <div class="dns"><h3>DNS records known to this lab</h3><table class="tbl"><thead><tr><th>Domain</th><th>IP address</th></tr></thead><tbody id="dnsRows"></tbody></table></div></div>
+   <div class="pane" id="pCodes" hidden><div class="codes" id="codes"></div></div>
+   <div class="pane" id="pGoals" hidden><ul class="goals" id="goals"></ul></div>
+  </div>
+ </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/blockly@11.2.1/blockly_compressed.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/blockly@11.2.1/blocks_compressed.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/blockly@11.2.1/msg/en.js"></script>
+<script src="js/common.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), esc=BY.esc;
+/* ---------- blocks ---------- */
+BY.define([
+ {type:'req',message0:'send %1 request to %2',args0:[{type:'field_dropdown',name:'M',options:[['GET','GET'],['POST','POST'],['PUT','PUT'],['DELETE','DELETE']]},{type:'field_input',name:'URL',text:'https://shop.example/api/products'}],
+  message1:'headers %1',args1:[{type:'input_statement',name:'H',check:'HDR'}],message2:'body %1',args2:[{type:'field_input',name:'BODY',text:''}],
+  message3:'follow redirects %1',args3:[{type:'field_checkbox',name:'FOLLOW',checked:true}],previousStatement:'REQ',nextStatement:'REQ',colour:'#0e9f9f',tooltip:'An HTTP request: a method, a URL, headers and an optional body (for POST/PUT).'},
+ {type:'hdr',message0:'header %1 : %2',args0:[{type:'field_input',name:'K',text:'X-Student'},{type:'field_input',name:'V',text:'yes'}],previousStatement:'HDR',nextStatement:'HDR',colour:'#2f8f8f',tooltip:'Any HTTP header.'},
+ {type:'hdr_accept',message0:'Accept %1',args0:[{type:'field_dropdown',name:'V',options:[['application/json','application/json'],['text/html','text/html'],['*/*','*/*']]}],previousStatement:'HDR',nextStatement:'HDR',colour:'#2f8f8f',tooltip:'Which format you would like back.'},
+ {type:'hdr_auth',message0:'Authorization: Bearer %1',args0:[{type:'field_input',name:'V',text:'letmein'}],previousStatement:'HDR',nextStatement:'HDR',colour:'#2f8f8f',tooltip:'Proves who you are. The shop’s practice token is letmein.'},
+ {type:'hdr_ctype',message0:'Content-Type: application/json',args0:[],previousStatement:'HDR',nextStatement:'HDR',colour:'#2f8f8f',tooltip:'Tells the server the body is JSON.'},
+ {type:'dns',message0:'look up IP address of %1',args0:[{type:'field_input',name:'D',text:'school.example'}],previousStatement:'REQ',nextStatement:'REQ',colour:'#555a6b',tooltip:'Ask DNS which IP address a domain name points to.'},
+ {type:'pause',message0:'wait %1 seconds',args0:[{type:'field_number',name:'S',value:1,min:0,max:5}],previousStatement:'REQ',nextStatement:'REQ',colour:'#777c8f',tooltip:''}
+]);
+const R=(m,url,hdrs,body,follow)=>{const b=BY.B('req',{M:m,URL:url,BODY:body||'',FOLLOW:follow!==false},{H:BY.chain(hdrs||[])});return b};
+const hd=(t,f)=>BY.B(t,f||{});
+const TOOL={kind:'categoryToolbox',contents:[
+ {kind:'category',name:'Requests',colour:'#0e9f9f',contents:[{kind:'block',type:'req'},{kind:'block',type:'req',fields:{M:'POST',URL:'https://shop.example/api/products',BODY:'{"name":"Pencil","price":20}'}},{kind:'block',type:'req',fields:{M:'GET',URL:'https://shop.example/old-shop'}},{kind:'label',text:'More paths: /  /api/products/1  /admin  /crash'}]},
+ {kind:'category',name:'Headers',colour:'#2f8f8f',contents:[{kind:'block',type:'hdr_accept'},{kind:'block',type:'hdr_auth'},{kind:'block',type:'hdr_ctype'},{kind:'block',type:'hdr'}]},
+ {kind:'category',name:'DNS & timing',colour:'#555a6b',contents:[{kind:'block',type:'dns'},{kind:'block',type:'pause'}]}
+]};
+const START=()=>{const r=BY.chain([R('GET','https://shop.example/api/products',[hd('hdr_accept',{V:'application/json'})])]);r.x=30;r.y=30;return {blocks:{languageVersion:0,blocks:[r]}}};
+$('#wsLoading').remove();
+const ws=Blockly.inject('ws',{media:'media/',toolbox:TOOL,theme:BY.theme(),renderer:'zelos',trashcan:true,sounds:false,zoom:{controls:true,startScale:.8},move:{scrollbars:true,drag:true,wheel:false},grid:{spacing:24,length:2,colour:BY.dark()?'#262a37':'#e6e8f0',snap:true}});
+try{Blockly.serialization.workspaces.load(BY.load('net-ws')||START(),ws)}catch(e){Blockly.serialization.workspaces.load(START(),ws)}
+ws.addChangeListener(e=>{if(!e.isUiEvent)BY.save('net-ws',Blockly.serialization.workspaces.save(ws))});
+new ResizeObserver(()=>Blockly.svgResize(ws)).observe($('#ws'));
+
+/* ---------- the pretend internet ---------- */
+const DNS={'shop.example':'203.0.113.10','weather.example':'198.51.100.7','school.example':'192.0.2.44','blockyard.dev':'192.0.2.80','www.blockyard.dev':'192.0.2.80'};
+$('#dnsRows').innerHTML=Object.entries(DNS).map(([d,ip])=>`<tr><td><code>${d}</code></td><td><code>${ip}</code></td></tr>`).join('');
+const REASON={200:'OK',201:'Created',204:'No Content',301:'Moved Permanently',304:'Not Modified',400:'Bad Request',401:'Unauthorized',403:'Forbidden',404:'Not Found',405:'Method Not Allowed',500:'Internal Server Error',503:'Service Unavailable'};
+const MEANING={200:'Success: here is what you asked for.',201:'Success: a new thing was created on the server.',204:'Success, and there is nothing to send back.',301:'This page has moved for good. The Location header says where.',400:'The server could not understand your request (often broken JSON).',401:'You need to prove who you are, usually with an Authorization header.',403:'The server knows who you are, but you are not allowed in.',404:'Nothing lives at that path.',405:'That path exists, but not with this method.',500:'The server crashed while handling your request. Not your fault!'};
+let products=[{id:1,name:'Notebook',price:60},{id:2,name:'Glue stick',price:25},{id:3,name:'Ruler',price:15}];
+const page=(t,b)=>`<!DOCTYPE html><html><head><title>${t}</title></head><body style="font-family:sans-serif;padding:12px"><h1>${t}</h1>${b}</body></html>`;
+function server(host,m,path,query,headers,body,https){
+  const json=(s,o,extra)=>({status:s,type:'application/json',body:JSON.stringify(o,null,2),headers:extra||{}});
+  const html=(s,h)=>({status:s,type:'text/html',body:h,headers:{}});
+  const auth=(headers['authorization']||'')==='Bearer letmein';
+  if(host==='shop.example'){
+    if(path==='/'&&m==='GET')return html(200,page('School Shop','<p>Stationery for clever people.</p><ul>'+products.map(p=>`<li>${esc(p.name)} ₹${p.price}</li>`).join('')+'</ul>'));
+    if(path==='/old-shop')return {status:301,type:'text/plain',body:'Moved to /',headers:{Location:'/'}};
+    if(path==='/admin')return html(403,page('Forbidden','<p>Staff only.</p>'));
+    if(path==='/crash')return html(500,page('Oops','<p>The server tripped over a bug.</p>'));
+    if(path==='/api/products'){
+      if(m==='GET')return json(200,products);
+      if(m==='POST'){if(!auth)return json(401,{error:'Add the header Authorization: Bearer letmein'},{'WWW-Authenticate':'Bearer'});
+        let o;try{o=JSON.parse(body||'')}catch(e){return json(400,{error:'Body must be valid JSON, e.g. {"name":"Pencil","price":20}'})}
+        if(!o.name)return json(400,{error:'A product needs a name'});
+        const n={id:products.length?Math.max(...products.map(p=>p.id))+1:1,name:String(o.name),price:+o.price||0};products.push(n);return json(201,n,{Location:'/api/products/'+n.id})}
+      return json(405,{error:m+' is not allowed here. Try GET or POST.'},{Allow:'GET, POST'});
+    }
+    const mm=path.match(/^\/api\/products\/(\d+)$/);
+    if(mm){const p=products.find(x=>x.id==mm[1]);
+      if(m==='GET')return p?json(200,p):json(404,{error:'No product with id '+mm[1]});
+      if(m==='DELETE'){if(!auth)return json(401,{error:'Deleting needs Authorization: Bearer letmein'});if(!p)return json(404,{error:'No product with id '+mm[1]});products=products.filter(x=>x!==p);return {status:204,type:'',body:'',headers:{}}}
+      if(m==='PUT'){if(!auth)return json(401,{error:'Updating needs Authorization: Bearer letmein'});if(!p)return json(404,{error:'No product with id '+mm[1]});let o;try{o=JSON.parse(body||'')}catch(e){return json(400,{error:'Body must be valid JSON'})}Object.assign(p,{name:o.name??p.name,price:o.price??p.price});return json(200,p)}
+      return json(405,{error:'Not allowed'});
+    }
+    return html(404,page('Not found','<p>No page at '+esc(path)+'</p>'));
+  }
+  if(host==='weather.example'){
+    if(!https)return {status:301,type:'text/plain',body:'Use HTTPS',headers:{Location:'https://weather.example'+path+(query?'?'+query:'')}};
+    if(path==='/today'){const c=new URLSearchParams(query).get('city')||'Pune';let h=0;for(const ch of c)h=(h*31+ch.charCodeAt(0))%997;return json(200,{city:c,tempC:14+h%20,sky:['sunny','cloudy','rainy'][h%3]})}
+    return json(404,{error:'Try /today?city=Pune'});
+  }
+  if(host==='school.example'){
+    if(path==='/'&&m==='GET')return html(200,page('Greenfield School','<p>Welcome! See our <a href="/timetable">timetable</a>.</p>'));
+    if(path==='/timetable')return json(200,{monday:'Coding club',wednesday:'Art',friday:'Robotics'});
+    return html(404,page('Not found','<p>Nothing here.</p>'));
+  }
+  if(host==='blockyard.dev'||host==='www.blockyard.dev'){return html(200,page('Blockyard','<p>Learn the web with blocks.</p>'))}
+  return null;
+}
+
+/* ---------- goals & codes ---------- */
+const GOALS=[['dns','Look up a domain','Use the “look up IP” block or send any request that reaches a server.'],['https','Go secure','Send a request over https:// and watch the TLS step.'],['200','Get a 200 OK','A plain GET to /api/products.'],['404','Find a 404','Ask for something that doesn’t exist, such as /api/products/99.'],['201','Create something (201)','POST a JSON body to /api/products with the Authorization header and Content-Type.'],['301','Follow a redirect (301)','Try https://shop.example/old-shop, or http://weather.example/today.']];
+const ALL=[200,201,204,301,400,401,403,404,405,500];
+function renderGoals(){const g=BY.progress().net||{};$('#goals').innerHTML=GOALS.map(([id,t,d])=>`<li class="${g[id]?'done':''}"><i>${g[id]?'✓':''}</i><div><b>${t}</b><span>${d}</span></div></li>`).join('');
+  $('#goalCount').textContent=GOALS.filter(x=>g[x[0]]).length+' / '+GOALS.length+' goals';
+  const got=BY.load('net-codes')||[];$('#codes').innerHTML=ALL.map(c=>`<div class="cc k${String(c)[0]} ${got.includes(c)?'got':''}"><b>${c}</b>${REASON[c]}<br>${got.includes(c)?esc(MEANING[c]||''):'Not collected yet'}</div>`).join('')}
+function goal(id){if(BY.mark('net',id)){const g=GOALS.find(x=>x[0]===id);BY.toast('Goal complete: '+g[1])}renderGoals()}
+function collect(c){const got=BY.load('net-codes')||[];if(!got.includes(c)){got.push(c);BY.save('net-codes',got)}renderGoals()}
+
+/* ---------- animation ---------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,$('#slow').checked?ms:ms/6));
+const pos={nB:12,nD:37,nT:62,nS:87};
+function nodes(on,bad){['nB','nD','nT','nS'].forEach(n=>{$('#'+n).classList.toggle('on',n===on&&!bad);$('#'+n).classList.toggle('bad',n===on&&!!bad)})}
+async function move(to,back){const p=$('#packet');p.style.opacity=1;p.classList.toggle('back',!!back);p.style.left=`calc(${pos[to]}% - 11px)`;await sleep(480)}
+let t0=0;
+function step(txt,err){const li=document.createElement('li');if(err)li.className='err';li.innerHTML=`<b>${((performance.now()-t0)/1000).toFixed(2)}s</b><span>${txt}</span>`;const S=$('#steps');S.appendChild(li);S.scrollTop=S.scrollHeight}
+const dev=[];
+function renderDev(){$('#dev').innerHTML=dev.map(d=>`<tr><td><code>${esc(d.name)}</code></td><td>${d.m}</td><td><span class="pill ${'c'+String(d.s)[0]}">${d.s}</span></td><td>${esc(d.type||'—')}</td><td>${d.ms} ms</td></tr>`).join('')||'<tr><td colspan="5" class="note">No requests yet.</td></tr>'}
+
+const cache={};
+async function lookup(host){
+  if(cache[host]){step(`Browser DNS cache already knows <code>${esc(host)}</code> → <code>${cache[host]}</code>. No lookup needed.`);goal('dns');return cache[host]}
+  nodes('nD');await move('nD');step(`Asking DNS: where is <code>${esc(host)}</code>?`);await sleep(350);
+  const ip=DNS[host];
+  if(!ip){nodes('nD',true);$('#dnsSub').textContent='NXDOMAIN';step(`DNS says <b>NXDOMAIN</b>: no such domain. Check the spelling. Known domains are listed under DevTools.`,true);await move('nB',true);return null}
+  $('#dnsSub').textContent=host+' → '+ip;cache[host]=ip;step(`DNS answers <code>${ip}</code> and the browser caches it.`);goal('dns');await move('nB',true);return ip;
+}
+async function send(b,hops){
+  const m=b.getFieldValue('M');let url=b.getFieldValue('URL').trim();
+  if(!/^[a-z]+:\/\//i.test(url))url='https://'+url;
+  let u;try{u=new URL(url)}catch(e){step('That URL isn’t valid: '+esc(url),true);return}
+  const https=u.protocol==='https:';
+  if(!/^https?:$/.test(u.protocol)){step('This lab only speaks http:// and https://',true);return}
+  const headers={};let hb=b.getInputTargetBlock('H');while(hb){if(hb.type==='hdr_accept')headers['accept']=hb.getFieldValue('V');else if(hb.type==='hdr_auth')headers['authorization']='Bearer '+hb.getFieldValue('V');else if(hb.type==='hdr_ctype')headers['content-type']='application/json';else if(hb.type==='hdr')headers[hb.getFieldValue('K').toLowerCase()]=hb.getFieldValue('V');hb=hb.getNextBlock()}
+  const body=(m==='POST'||m==='PUT')?b.getFieldValue('BODY'):'';
+  const start=performance.now();
+  nodes('nB');$('#packet').style.left=`calc(${pos.nB}% - 11px)`;$('#srvSub').textContent='—';$('#tlsSub').textContent=https?'handshake…':'skipped (http)';
+  step(`<b>${m}</b> <code>${esc(u.href)}</code>`);
+  const ip=await lookup(u.hostname);
+  const rawReq=`${m} ${u.pathname}${u.search} HTTP/1.1\nHost: ${u.host}\nUser-Agent: Blockyard-Browser/1.0\n${Object.entries(headers).map(([k,v])=>k.replace(/(^|-)\w/g,c=>c.toUpperCase())+': '+v).join('\n')}${body?`\nContent-Length: ${new Blob([body]).size}\n\n${body}`:''}`;
+  $('#rawReq').textContent=rawReq;
+  if(!ip){showResp(null,'DNS lookup failed, so no request was sent.');dev.unshift({name:u.hostname+u.pathname,m,s:'(failed)',type:'',ms:Math.round(performance.now()-start)});renderDev();return}
+  nodes('nT');await move('nT');
+  if(https){step('TLS handshake: the server shows its certificate and both sides agree on secret keys. The request is now encrypted.');$('#tlsSub').textContent='encrypted ✓';goal('https')}
+  else step('Plain HTTP: no encryption. Anyone on the same Wi‑Fi could read this request.',true);
+  await sleep(300);
+  nodes('nS');await move('nS');$('#srvSub').textContent=ip+(https?':443':':80');
+  step(`Request reaches the server at <code>${ip}</code> (port ${https?443:80}). Routing <code>${esc(u.pathname)}</code>…`);await sleep(400);
+  const r=server(u.hostname,m,u.pathname,u.search.slice(1),headers,body,https)||{status:503,type:'text/plain',body:'No server running',headers:{}};
+  const ms=Math.round(performance.now()-start);
+  const rawRes=`HTTP/1.1 ${r.status} ${REASON[r.status]||''}\nDate: ${new Date().toUTCString()}\n${r.type?'Content-Type: '+r.type+'; charset=utf-8\n':''}${Object.entries(r.headers).map(([k,v])=>k+': '+v).join('\n')}${Object.keys(r.headers).length?'\n':''}Content-Length: ${new Blob([r.body]).size}\n\n${r.body}`;
+  $('#rawRes').textContent=rawRes;
+  await move('nB',true);nodes('nB');
+  step(`Response: <b>${r.status} ${REASON[r.status]||''}</b>${r.headers.Location?` → Location: <code>${esc(r.headers.Location)}</code>`:''}`,r.status>=400);
+  dev.unshift({name:u.hostname+u.pathname+u.search,m,s:r.status,type:r.type,ms});renderDev();collect(r.status);
+  if(String(r.status)==='200')goal('200');if(r.status===404)goal('404');if(r.status===201)goal('201');
+  showResp(r);
+  if(r.status===301&&r.headers.Location){
+    if(b.getFieldValue('FOLLOW')==='TRUE'&&hops<5){goal('301');step('Following the redirect…');await sleep(400);
+      const nu=new URL(r.headers.Location,u.href).href;const fake={getFieldValue:k=>k==='URL'?nu:k==='M'?'GET':k==='FOLLOW'?'TRUE':b.getFieldValue(k),getInputTargetBlock:()=>b.getInputTargetBlock('H')};await send(fake,hops+1)}
+    else step('Redirects are switched off on this block, so we stop here.')
+  }
+}
+function showResp(r,msg){
+  const c=$('#rCode');c.className='code';
+  if(!r){c.textContent='✗';c.classList.add('c4');$('#rMsg').textContent=msg;$('#body').textContent='';$('#htmlView').hidden=true;return}
+  c.textContent=r.status;c.classList.add('c'+String(r.status)[0]);
+  $('#rMsg').innerHTML=`<b>${r.status} ${REASON[r.status]||''}.</b> ${esc(MEANING[r.status]||'')}`;
+  $('#body').textContent=r.body||'(empty body)';
+  const isH=r.type==='text/html';$('#htmlView').hidden=!isH;if(isH)$('#htmlView').srcdoc=r.body;
+}
+let busy=false;
+$('#send').addEventListener('click',async()=>{if(busy)return;busy=true;$('#send').disabled=true;
+  $('#steps').innerHTML='';t0=performance.now();
+  const tops=ws.getTopBlocks(true);let n=0;
+  for(const top of tops){let b=top;while(b){if(b.type==='req'){await send(b,0);n++;await sleep(500)}else if(b.type==='dns'){t0=t0||performance.now();step('Lookup only:');await lookup(b.getFieldValue('D').trim().toLowerCase())}else if(b.type==='pause'){await sleep(b.getFieldValue('S')*1000)}
+    b=b.getNextBlock()}}
+  if(!n&&!tops.some(t=>t.type==='dns'))step('Drag a “send request” block onto the workspace first.',true);
+  $('#packet').style.opacity=0;busy=false;$('#send').disabled=false});
+$('#reset').addEventListener('click',()=>{ws.clear();Blockly.serialization.workspaces.load(START(),ws)});
+const tabs=[...document.querySelectorAll('#paneTabs button')];
+tabs.forEach(t=>t.addEventListener('click',()=>{tabs.forEach(x=>x.setAttribute('aria-selected',x===t));document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==t.dataset.p)}));
+renderGoals();renderDev();
+}
+</script>
+</body>
+</html>

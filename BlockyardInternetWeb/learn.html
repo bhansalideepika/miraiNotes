@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn — Blockyard course map</title>
+<meta name="claude:search" content="The course map of a block-coding website for learning web development. It lists five tracks: internet foundations, HTML5, CSS3 and responsive layout, JavaScript, and asynchronous JavaScript with deployment. Each topic has a short explanation, a code sample and a link to a hands-on block mission.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="logo" href="index.html"><i><b></b><b></b><b></b><b></b></i>Blockyard</a><button class="menu" aria-expanded="false">Menu</button>
+<nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="learn.html" aria-current="page">Learn</a><a href="studio.html">Block Studio</a><a href="network.html">Internet Lab</a><a href="git.html">Git &amp; Deploy Lab</a></nav></div></header>
+
+<style>
+.lhead{background:var(--sun);color:var(--sunInk);padding:40px 0 30px;border-bottom:2px solid var(--sunInk)}
+.lhead p{max-width:46em;font-size:18px;margin:0}
+.jump{position:static;background:var(--bg);border-bottom:2px solid var(--line);z-index:20}
+.jump .wrap{display:flex;gap:8px;padding-top:10px;padding-bottom:10px;overflow-x:auto}
+.jump a{flex:none;text-decoration:none;font-weight:800;font-size:14px;padding:8px 14px;border-radius:99px;color:#fff;background:var(--c)}
+@media(min-width:900px){.jump{position:sticky;top:64px}}
+</style>
+<section class="lhead"><div class="wrap">
+ <h1>The course map</h1>
+ <p>Five tracks, 33 topics. Read the short explanation, look at the code, then press <b>Try it</b> to practise with blocks. Ticks show missions you’ve already finished in this browser.</p>
+</div></section>
+<nav class="jump" aria-label="Tracks"><div class="wrap">
+ <a href="#internet" style="--c:var(--net)">1 · Internet &amp; Web</a><a href="#html" style="--c:var(--html)">2 · HTML5</a><a href="#css" style="--c:var(--css)">3 · CSS3</a><a href="#js" style="--c:#b98b00">4 · JavaScript</a><a href="#async" style="--c:var(--async)">5 · Async &amp; Deploy</a>
+</div></nav>
+
+<style>
+.track{padding:52px 0;border-bottom:2px solid var(--line)}
+.track>.wrap>header{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:22px}
+.track header .num{font:600 64px "Fredoka",sans-serif;line-height:.8;color:var(--c)}
+.track header h2{margin:0}
+.track header p{flex-basis:100%;margin:6px 0 0;color:var(--mute);max-width:50em}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.topic{border:2px solid var(--line);border-left:8px solid var(--c);border-radius:14px;padding:16px 18px;background:var(--card);display:flex;flex-direction:column;gap:8px}
+.topic h3{margin:0;font-size:19px;display:flex;gap:8px;align-items:center}
+.topic h3 .ok{margin-left:auto;font:800 12px "Nunito",sans-serif;color:#fff;background:var(--async);border-radius:99px;padding:2px 8px}
+.topic p{margin:0;color:var(--mute);font-size:15px}
+.topic pre{margin:0;background:var(--bg2);border-radius:10px;padding:10px 12px;font:13px/1.5 "JetBrains Mono",monospace}
+.topic .try{align-self:flex-start;margin-top:auto;text-decoration:none;font-weight:800;color:var(--ink);border-bottom:3px solid var(--c);padding:6px 0}
+@media(max-width:400px){.topics{grid-template-columns:1fr}}
+</style>
+<main id="tracks"></main>
+
+<footer class="foot"><div class="wrap"><div><a href="learn.html">Learn</a><a href="studio.html">Block Studio</a><a href="network.html">Internet Lab</a><a href="git.html">Git &amp; Deploy Lab</a></div><p>Blockyard · built with Blockly · inspired by Scratch, Code.org and EduBlocks</p></div></footer>
+
+<script src="js/common.js"></script>
+<script>
+{
+const T=[
+ {id:'internet',n:1,c:'var(--net)',t:'Internet & Web Foundations',d:'What really happens between typing an address and seeing a page, plus the everyday tools developers use: DevTools, the terminal and Git.',
+  topics:[
+  ['Clients and servers','Your browser is a client: it asks for things. A server is a computer that listens for requests and sends back responses: HTML, images, JSON.','client  ──request──▶  server\nclient  ◀──response──  server','network.html','Send a request','net'],
+  ['IP addresses and DNS','Every machine online has an IP address such as 93.184.216.34. DNS is the internet’s phone book: it turns a name like shop.example into that number.','shop.example  →  DNS  →  203.0.113.10','network.html','Look up a domain','net-dns'],
+  ['HTTP and HTTPS','HTTP is the language of requests and responses: a method (GET, POST, PUT, DELETE), a path, headers and an optional body. HTTPS wraps the same conversation in TLS encryption.','GET /api/products HTTP/1.1\nHost: shop.example\nAccept: application/json','network.html','Build a request','net-200'],
+  ['Status codes','Every response starts with a three‑digit code. 2xx means success, 3xx redirect, 4xx you made a mistake, 5xx the server broke.','200 OK   201 Created   301 Moved\n401 Unauthorized  404 Not Found\n500 Internal Server Error','network.html','Collect status codes','net-404'],
+  ['Browsers and DevTools','Press F12 (or Cmd+Option+I) to open DevTools. Elements shows the live HTML, Console runs JavaScript, Network lists every request with its status and timing.','Elements · Console · Network\nSources · Application (storage)','studio.html','See Console & Network tabs',''],
+  ['Command line basics','A terminal lets you drive the computer with text. You’ll use a handful of commands constantly.','pwd   ls   cd site   mkdir img\ntouch index.html   cat index.html','git.html','Try terminal blocks','git-folder'],
+  ['Git and GitHub','Git records snapshots (commits) of your project. Branches let you try ideas safely; GitHub hosts the repo so you can push, fork and review work through pull requests.','git init\ngit add .\ngit commit -m "First page"\ngit switch -c feature\ngit push origin feature','git.html','Commit, branch & PR','git-pr']
+ ]},
+ {id:'html',n:2,c:'var(--html)',t:'HTML5',d:'HTML gives a page its structure and meaning. Good HTML is readable by people, search engines and screen readers alike.',
+  topics:[
+  ['Document structure','Every page has a doctype, an html element with a lang, a head for information about the page and a body for what’s shown.','<!DOCTYPE html>\n<html lang="en">\n  <head><title>Hi</title></head>\n  <body>…</body>\n</html>','studio.html#html-1','Mission: Hello, web','html-1'],
+  ['Text, links and images','Headings h1–h6 outline the page; p holds paragraphs. a links to other pages with href. img needs src and an alt description.','<h1>Pets</h1>\n<a href="cats.html">Cats</a>\n<img src="cat.png" alt="Ginger cat asleep">','studio.html#html-2','Mission: Links & images','html-2'],
+  ['Lists and tables','ul is an unordered list, ol is numbered, each item is li. Tables use tr rows, th headers and td cells, for tabular data only.','<ul><li>Milk</li><li>Eggs</li></ul>\n<table><tr><th>Day</th><th>Club</th></tr>…','studio.html#html-3','Mission: Lists & tables','html-3'],
+  ['Forms and input types','Forms collect input. Pick the right type (email, number, date, range, color) for free validation and better phone keyboards. Every input needs a label.','<label for="e">Email</label>\n<input id="e" type="email" required>\n<button>Join</button>','studio.html#html-4','Mission: Sign‑up form','html-4'],
+  ['Semantic elements and multimedia','header, nav, main, section, article and footer describe what a region is for. audio and video embed media with built‑in controls.','<header><nav>…</nav></header>\n<main><article>…</article></main>\n<video src="clip.mp4" controls></video>','studio.html#html-5','Mission: Semantic page','html-5'],
+  ['Metadata, SEO and accessibility','The title and meta description appear in search results. Accessibility means alt text, labels, a sensible heading order and ARIA only where HTML can’t say it.','<meta name="description" content="…">\n<nav aria-label="Main">…</nav>','studio.html#html-6','Mission: Find & fix','html-6']
+ ]},
+ {id:'css',n:3,c:'var(--css)',t:'CSS3 & Responsive Layout',d:'CSS decides how everything looks and where it sits, from colours and fonts to layouts that adapt from phone to desktop.',
+  topics:[
+  ['Selectors, specificity and the cascade','Select by tag (p), class (.card), id (#top) or state (a:hover). When rules clash, the more specific selector wins; if equal, the later rule wins.','p { color: gray }\n.note { color: teal }   /* wins */\n#tip { color: red }     /* wins more */','studio.html#css-1','Mission: Colour & type','css-1'],
+  ['The box model','Every element is a box: content, then padding, then border, then margin. box-sizing: border-box keeps widths predictable.','.card {\n  padding: 16px;\n  border: 3px solid black;\n  margin: 12px;\n}','studio.html#css-2','Mission: Card boxes','css-2'],
+  ['Units, colours, backgrounds, typography','px is fixed; rem scales with the root font size; % and vw follow the container or screen. Colours can be names, #hex or rgb().','h1 { font-size: 2.5rem;\n     font-family: Georgia, serif;\n     background: #ffd23f; }','studio.html#css-1','Mission: Colour & type',''],
+  ['Flexbox','Flexbox lays items in a row or column and distributes space: justify-content along the main axis, align-items across it, gap between items.','nav { display: flex;\n      justify-content: space-between;\n      gap: 12px; }','studio.html#css-3','Mission: Flex nav bar','css-3'],
+  ['CSS Grid','Grid places items in rows and columns at once. repeat(auto-fit, minmax(150px, 1fr)) makes a gallery that reflows by itself.','.gallery { display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 10px; }','studio.html#css-4','Mission: Photo grid','css-4'],
+  ['Transitions and animations','transition smooths a change, such as a hover colour. @keyframes define a full animation you can loop.','button { transition: transform .2s }\nbutton:hover { transform: scale(1.1) }\n@keyframes spin { to { rotate: 360deg } }','studio.html#css-5','Mission: Make it move','css-5'],
+  ['Media queries and mobile‑first','Write styles for small screens first, then add @media (min-width: …) rules as space grows.','.cols { display: block }\n@media (min-width: 700px) {\n  .cols { display: flex }\n}','studio.html#css-6','Mission: Go responsive','css-6']
+ ]},
+ {id:'js',n:4,c:'#b98b00',t:'JavaScript Programming',d:'JavaScript makes pages interactive. You’ll start with values and logic, then use them to read and change the page.',
+  topics:[
+  ['Variables, data types and operators','let and const store values: numbers, strings, booleans, arrays, objects. Operators compute (+ - * /), compare (=== <) and combine (&& ||).','let score = 10;\nconst name = "Ada";\nconsole.log(name + " has " + score);','studio.html#js-1','Mission: Variables','js-1'],
+  ['Conditionals and loops','if / else picks a path. for and while repeat work, for example building ten list items.','for (let i = 1; i <= 10; i++) {\n  if (i % 2 === 0) console.log(i);\n}','studio.html#js-2','Mission: Loops','js-2'],
+  ['Functions and higher‑order functions','A function packages steps under a name. Higher‑order functions take functions: map transforms every item, filter keeps some.','const doubled = [1,2,3].map(n => n * 2);\nconst big = doubled.filter(n => n > 2);','studio.html#js-3','Mission: Functions & map','js-3'],
+  ['Arrays, strings and objects','Arrays are ordered lists; strings have methods like toUpperCase; objects group named values.','const pet = { name: "Rex", age: 3 };\npet.name.toUpperCase();  // "REX"','studio.html#js-3','Mission: Functions & map',''],
+  ['The DOM','The Document Object Model is the page as objects. Select elements, read and change their text, classes and styles, or create new ones.','const msg = document.querySelector("#msg");\nmsg.textContent = "Hi!";\nmsg.classList.add("big");','studio.html#js-4','Mission: Change the page','js-4'],
+  ['Events and event handling','Listen for clicks, typing and form submits with addEventListener, then run a function in response.','btn.addEventListener("click", () => {\n  count++;\n  out.textContent = count;\n});','studio.html#js-5','Mission: Click counter','js-5']
+ ]},
+ {id:'async',n:5,c:'var(--async)',t:'Asynchronous JavaScript & Deployment',d:'Real apps wait for things such as timers and servers. Then you put your site online and add a small AI helper.',
+  topics:[
+  ['Callbacks, promises and async/await','A callback runs later; a promise represents a future value; async/await lets you write waiting code top‑to‑bottom.','setTimeout(() => console.log("later"), 1000);\nconst data = await getData();','studio.html#async-1','Mission: Timers','async-1'],
+  ['The Fetch API, REST and JSON','fetch asks a server for data. REST APIs map URLs and methods to resources; JSON is the text format they usually answer in.','const res = await fetch("/api/jokes/random");\nconst joke = await res.json();','studio.html#async-2','Mission: Joke fetcher','async-2'],
+  ['Working with JSON lists','Most APIs return arrays of objects. Loop over them to build the page.','const users = await (await fetch("/api/users")).json();\nusers.forEach(u => add(u.name));','studio.html#async-3','Mission: User list','async-3'],
+  ['Browser storage','localStorage keeps strings in this browser even after closing it; sessionStorage lasts for one tab. Use JSON.stringify for objects.','localStorage.setItem("name", "Ada");\nlocalStorage.getItem("name");','studio.html#async-4','Mission: Remember me','async-4'],
+  ['ES6 modules and modern tooling','Modules split code into files with export and import. Tools like npm and Vite install packages and bundle your code.','// math.js\nexport const add = (a, b) => a + b;\n// app.js\nimport { add } from "./math.js";','git.html','Try npm blocks',''],
+  ['Static‑site deployment','GitHub Pages, Netlify and Vercel publish a folder of HTML, CSS and JS straight from your GitHub repo, and redeploy on every push.','git push origin main\n→ build → https://you.github.io/site','git.html','Mission: Deploy','git-deploy'],
+  ['A serverless LLM widget','Never put an API key in browser code. A tiny serverless function holds the key and forwards questions to the model; your page calls that function with fetch.','// api/ask.js  (runs on the server)\nexport default async (req) => {…}\n// page\nfetch("/api/ask", {method:"POST", body})','studio.html#async-5','Mission: AI helper','async-5']
+ ]}
+];
+const p=BY.progress();
+const isDone=k=>{if(!k)return false;const [g,...r]=k.split('-');if(g==='net')return r.length?!!(p.net||{})[r.join('-')]:Object.keys(p.net||{}).length>0;if(g==='git')return !!(p.git||{})[r.join('-')];return !!(p.studio||{})[k]};
+document.getElementById('tracks').innerHTML=T.map(tr=>`<section class="track" id="${tr.id}" style="--c:${tr.c}"><div class="wrap"><header><span class="num">${tr.n}</span><h2>${BY.esc(tr.t)}</h2><p>${BY.esc(tr.d)}</p></header><div class="topics">${
+ tr.topics.map(([h,txt,code,href,label,k])=>`<article class="topic"><h3>${BY.esc(h)}${isDone(k)?'<span class="ok">✓ done</span>':''}</h3><p>${BY.esc(txt)}</p><pre><code>${BY.esc(code)}</code></pre><a class="try" href="${href}">${BY.esc(label)} →</a></article>`).join('')
+}</div></div></section>`).join('');
+if(location.hash){const el=document.querySelector(location.hash);if(el)el.scrollIntoView()}
+}
+</script>
+</body>
+</html>

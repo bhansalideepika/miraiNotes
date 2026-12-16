@@ -1,0 +1,77 @@
+/* Blockyard shared styles */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1117);--bg2:light-dark(#f4f5f9,#181b24);--ink:light-dark(#15161d,#f2f3f7);--mute:light-dark(#555a6b,#a9aec0);
+  --line:light-dark(#e2e4ec,#2a2e3b);--sun:#ffd23f;--sunInk:#15161d;--coral:#ff5436;--blue:light-dark(#1f56d6,#6f9bff);
+  --net:#0e9f9f;--html:#e8622c;--css:#2f6fe0;--js:#d9a400;--async:#2b9a58;--card:light-dark(#ffffff,#161923)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Fredoka","Nunito",system-ui,sans-serif;font-weight:600;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(34px,5.4vw,56px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:21px}
+a{color:var(--blue)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:50;background:var(--sun);color:var(--sunInk);border-bottom:2px solid var(--sunInk)}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:62px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font:600 22px "Fredoka",sans-serif;color:var(--sunInk);text-decoration:none;margin-right:auto}
+.logo i{display:grid;grid-template-columns:repeat(2,11px);gap:3px}
+.logo i b{width:11px;height:11px;border-radius:3px;background:var(--sunInk)}.logo i b:nth-child(2){background:var(--coral)}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{color:var(--sunInk);text-decoration:none;font-weight:700;padding:9px 13px;border-radius:10px;font-size:15px}
+.nav a:hover{background:#0000000f}.nav a[aria-current=page]{background:var(--sunInk);color:var(--sun)}
+.menu{display:none;background:none;border:2px solid var(--sunInk);border-radius:10px;font:700 15px "Nunito",sans-serif;padding:8px 12px;color:var(--sunInk);min-height:44px}
+@media(max-width:860px){.menu{display:block}.nav{display:none;width:100%;padding-bottom:10px}.nav.open{display:flex}.nav a{flex:1 1 40%;text-align:center}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:800 15px "Nunito",sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn.go{background:var(--coral);color:#fff;border-color:var(--ink)}
+.btn.dark{background:var(--sunInk);color:var(--sun);border-color:var(--sunInk);box-shadow:0 3px 0 #0005}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+input,select,textarea{font:16px "Nunito",sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+
+/* tags & chips */
+.tag{display:inline-block;font:800 12px "Nunito",sans-serif;padding:3px 9px;border-radius:99px;color:#fff;background:var(--c,var(--ink))}
+.note{font-size:13px;color:var(--mute)}
+
+/* footer */
+.foot{background:var(--sunInk);color:#e8e9ef;padding:36px 0;margin-top:0}
+.foot .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.foot a{color:var(--sun);font-weight:700;text-decoration:none;margin-right:16px}
+.foot p{margin:0;font-size:14px;color:#b9bccb}
+
+/* app-like pages */
+.app{display:flex;flex-direction:column;height:calc(100dvh - 64px)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:2px solid var(--line);background:var(--bg2)}
+.bar h1{font-size:22px;margin:0 10px 0 0}
+.split{flex:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:0}
+.ws{position:relative;min-height:0;border-right:2px solid var(--line)}
+.ws>div{position:absolute;inset:0}
+.side{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+.tabs{display:flex;gap:2px;padding:8px 8px 0;border-bottom:2px solid var(--line);overflow-x:auto;flex:none}
+.tabs button{border:0;background:none;color:var(--mute);font:800 14px "Nunito",sans-serif;padding:10px 12px;border-radius:10px 10px 0 0;cursor:pointer;min-height:42px;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--bg2);color:var(--ink);box-shadow:inset 0 -3px 0 var(--coral)}
+.pane{flex:1;overflow:auto;min-height:0}
+.pane[hidden]{display:none}
+@media(max-width:900px){.app{height:auto}.split{grid-template-columns:1fr}.ws{height:62vh;border-right:0;border-bottom:2px solid var(--line)}.side{min-height:70vh}}
+
+/* Blockly tweaks */
+.blocklyToolboxDiv{background:var(--bg2)!important;font-family:"Nunito",sans-serif}
+.blocklyTreeLabel{font:700 14px "Nunito",sans-serif!important;color:var(--ink)!important}
+.blocklyTreeRow{padding:6px 10px 6px 0!important;height:auto!important;margin-bottom:2px}
+.blocklyMainBackground{fill:var(--bg)!important}
+.blocklyFlyoutBackground{fill:var(--bg2)!important;fill-opacity:.97!important}
+.blocklyText{font-family:"Nunito",sans-serif!important;font-weight:700!important}
+.blocklyScrollbarHandle{fill:var(--mute)!important}
+.blocklyToolboxCategory{margin:1px 0}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-weight:800}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--sunInk);color:var(--sun);padding:12px 20px;border-radius:14px;font-weight:800;z-index:99;transition:transform .25s;max-width:92vw;box-shadow:0 8px 30px #0004}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media(max-width:600px){.blocklyTreeLabel{font-size:12px!important}.blocklyTreeRow{padding:3px 6px 3px 0!important}}
