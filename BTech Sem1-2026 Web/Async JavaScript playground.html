@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Async JavaScript playground</title>
+<meta name="claude:search" content="A beginner-friendly, plain-language learning page for asynchronous JavaScript and deployment. Uses everyday comparisons like ordering food, delivery tokens and a notebook to explain waiting, callbacks, promises, async/await, fetch with real public APIs, JSON, Firebase login and registration with fetch, localStorage and sessionStorage, with small buttons to try each idea and an easy quiz. Pink newsprint look with teal and claret accents, like a friendly coding tutorial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f2,#271d19);--ink:light-dark(#1a1817,#f4e9e4);--mut:light-dark(#5c4f4a,#bba9a1);--line:light-dark(#ebc3b8,#45342d);--teal:light-dark(#0d7680,#52c1ca);--clar:light-dark(#990f3d,#f0729a);--on:light-dark(#fff,#10191a);--code:#17110f;--cink:#f2e6e1;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Libre Franklin',system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere;font-family:var(--mono);font-size:.88em;background:light-dark(#fff,#33261f);padding:1px 5px;border-radius:4px}html{scroll-padding-top:72px;scroll-behavior:smooth}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0 0 12px}h2{font-size:clamp(28px,4.2vw,42px)}h3{font-size:20px;line-height:1.25}p{margin:0 0 12px;max-width:66ch}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}section{padding:56px 0;border-top:1px solid var(--line)}section.alt{background:var(--card)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:22px;align-items:start}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}.alt .box{background:var(--bg)}
+pre{background:var(--code);color:var(--cink);padding:14px 16px;border-radius:10px;font:14px/1.65 var(--mono);margin:0}pre code{background:none;padding:0;color:inherit}
+button,input,select{font:inherit;font-size:16px;color:var(--ink)}button{min-height:44px;padding:0 16px;border-radius:8px;border:2px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}button.pri{background:var(--teal);border-color:var(--teal);color:var(--on)}button:disabled{opacity:.45;cursor:default}
+input[type=text]{min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:light-dark(#fff,#140f0d);width:100%}
+:focus-visible{outline:3px solid var(--clar);outline-offset:2px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mut{color:var(--mut);font-size:15px}
+.idea{border-left:6px solid var(--clar);background:var(--card);padding:14px 18px;border-radius:0 10px 10px 0;margin:6px 0 22px;font-size:18px;max-width:780px}.alt .idea{background:var(--bg)}
+.log{background:var(--code);color:var(--cink);font:14px/1.65 var(--mono);border-radius:10px;padding:12px 14px;min-height:100px;white-space:pre-wrap}.log .e{color:#ff8fae}.log .k{color:#7fd8de}.log .d{color:#9b8b85}
+.track{height:16px;background:var(--line);border-radius:8px;overflow:hidden}.fill{height:100%;width:0;background:var(--teal);border-radius:8px}.fill.bad{background:var(--clar)}
+.exs{display:grid;gap:22px;margin-top:14px}.ex{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}.alt .ex{background:var(--bg)}
+.ex>header{background:var(--teal);color:var(--on);padding:10px 16px;font-weight:800;font-size:18px}.ex .in{padding:16px}
+.ex textarea{display:block;width:100%;background:var(--code);color:var(--cink);border:0;border-radius:10px;padding:14px 16px;font:14px/1.65 var(--mono);resize:vertical;tab-size:2}
+.ex .res{border:2px solid var(--line);border-radius:10px;padding:12px 14px;min-height:56px;font:15px/1.7 var(--mono);background:light-dark(#fff,#140f0d)}.ex .res .e{color:var(--clar)}
+.ex .tip{background:light-dark(#fff3c4,#3a3115);border-radius:8px;padding:8px 12px;font-size:15px;margin:12px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--ink)}nav .scroll{display:flex;gap:2px;max-width:1180px;margin:0 auto;padding:0 12px}
+nav a{color:var(--bg);text-decoration:none;padding:13px 11px;font-weight:600;font-size:14.5px;white-space:nowrap}nav a:hover{color:var(--clar)}
+@media(max-width:900px){nav{position:static}}
+</style>
+<nav><div class="scroll">
+<a href="#wait">1. Waiting</a><a href="#callbacks">2. Callbacks</a><a href="#promises">3. Promises</a><a href="#async">4. async/await</a><a href="#fetch">5. Fetch &amp; APIs</a><a href="#firebase">6. Firebase login</a><a href="#storage">7. Storage</a><a href="#deploy">8. Deployment</a><a href="#quiz">Quiz</a>
+</div></nav>
+
+<style>
+.hero{padding:40px 0 52px;border:0}.hero h1{font-size:clamp(34px,5.4vw,54px)}.hero .lede{font-size:19px}
+.hg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px;align-items:center}@media(max-width:880px){.hg{grid-template-columns:minmax(0,1fr)}}
+.shop{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:18px}
+.shop svg{width:100%;height:auto;display:block}
+.words{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:18px}.words div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}.words b{display:block;font-size:16px}
+</style>
+<section class="hero"><div class="wrap">
+<div class="hg">
+<div>
+<h1>Async JavaScript, explained like ordering food</h1>
+<p class="lede">At a busy food stall you don't stand at the stove watching your dosa cook. You pay, take a <b>token</b>, and chat with friends until your number is called.</p>
+<p class="lede">JavaScript works the same way. Slow jobs (getting data from the internet, waiting for a timer) happen in the background, and your page keeps working. That's what <b>asynchronous</b> (async) means: <em>“don't wait around, I'll tell you when it's ready.”</em></p>
+</div>
+<div class="shop" aria-label="Picture: a customer takes token 42 from a food counter and keeps chatting while the kitchen cooks">
+<svg viewBox="0 0 420 260" role="img">
+<rect x="0" y="0" width="420" height="260" rx="12" fill="#0d7680"/>
+<rect x="20" y="150" width="380" height="90" rx="8" fill="#ffe3dc"/>
+<rect x="30" y="30" width="170" height="110" rx="8" fill="#17110f"/>
+<text x="115" y="58" text-anchor="middle" fill="#f2e6e1" font-family="Libre Franklin" font-weight="800" font-size="16">KITCHEN</text>
+<rect x="60" y="80" width="110" height="14" rx="7" fill="#45342d"/><rect id="heroBar" x="60" y="80" width="0" height="14" rx="7" fill="#f0729a"/>
+<text id="heroK" x="115" y="120" text-anchor="middle" fill="#f2e6e1" font-family="JetBrains Mono" font-size="12">cooking order 42…</text>
+<rect x="240" y="40" width="150" height="56" rx="8" fill="#fff6f2"/>
+<text x="315" y="64" text-anchor="middle" fill="#1a1817" font-family="Libre Franklin" font-weight="600" font-size="13">Now serving</text>
+<text id="heroN" x="315" y="86" text-anchor="middle" fill="#990f3d" font-family="Libre Franklin" font-weight="800" font-size="20">41</text>
+<circle cx="110" cy="185" r="16" fill="#1a1817"/><rect x="92" y="203" width="36" height="36" rx="10" fill="#1a1817"/>
+<rect x="128" y="200" width="30" height="20" rx="3" fill="#990f3d"/><text x="143" y="214" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="11" font-weight="600">42</text>
+<circle cx="250" cy="185" r="16" fill="#5c4f4a"/><rect x="232" y="203" width="36" height="36" rx="10" fill="#5c4f4a"/>
+<circle cx="320" cy="185" r="16" fill="#5c4f4a"/><rect x="302" y="203" width="36" height="36" rx="10" fill="#5c4f4a"/>
+<rect x="160" y="160" width="76" height="26" rx="13" fill="#fff6f2" stroke="#1a1817"/><text id="heroSay" x="198" y="177" text-anchor="middle" fill="#1a1817" font-family="Libre Franklin" font-size="11">chatting…</text>
+<text x="110" y="252" text-anchor="middle" fill="#1a1817" font-family="Libre Franklin" font-size="11" font-weight="600">You (with token)</text>
+<text x="285" y="252" text-anchor="middle" fill="#1a1817" font-family="Libre Franklin" font-size="11" font-weight="600">Your friends</text>
+</svg>
+<div class="row" style="margin-top:12px"><button class="pri" id="heroGo">Order food</button><span class="mut" id="heroMsg">You keep chatting while the kitchen cooks.</span></div>
+</div>
+</div>
+<div class="words">
+<div><b>Synchronous</b>Do one thing, wait till it's finished, then the next.</div>
+<div><b>Asynchronous</b>Start a slow job, carry on, and get told when it's done.</div>
+<div><b>Callback</b>“Call me when it's ready.” A function you hand over.</div>
+<div><b>Promise</b>A token that says “your result is coming.”</div>
+<div><b>async / await</b>An easy way to write “wait here for the token.”</div>
+<div><b>Fetch</b>Asking another computer (a server) for data.</div>
+<div><b>JSON</b>The simple text format that data travels in.</div>
+<div><b>localStorage</b>A small notebook the browser keeps for your site.</div>
+</div>
+</div></section>
+
+<style>
+.clicker{font:800 44px/1 'Libre Franklin';color:var(--teal)}.busy{font-weight:600;min-height:28px}
+</style>
+<section id="wait" class="alt"><div class="wrap">
+<h2>1. Why not just wait?</h2>
+<div class="idea">If JavaScript stopped to wait for every slow job, the whole page would freeze. Buttons wouldn't click, nothing would scroll. Async code lets the slow job run in the background.</div>
+<div class="g2">
+<div class="box">
+<h3>Try it: make tea (takes 3 seconds)</h3>
+<p class="mut">Start the tea, then keep pressing the “Wave to a friend” button while you wait.</p>
+<div class="row"><button id="teaSync">Make tea: wait and do nothing</button><button class="pri" id="teaAsync">Make tea: the async way</button></div>
+<div class="track" style="margin:14px 0 6px"><div class="fill" id="teaBar"></div></div>
+<p class="busy" id="teaMsg">The kettle is off.</p>
+<div class="row" style="margin-top:8px"><button id="wave">Wave to a friend</button><span>Waves: <b class="clicker" id="waves">0</b></span></div>
+</div>
+<div class="box">
+<h3>What happened?</h3>
+<p><b>Waiting way:</b> you stand by the kettle. Your wave button is locked until the tea is ready. That's a frozen page.</p>
+<p><b>Async way:</b> you switch the kettle on and walk away. You can wave as much as you like, and you get told when the tea is ready.</p>
+<pre><code>console.log("Switch on kettle");
+setTimeout(() =&gt; {
+  console.log("Tea is ready!");
+}, 3000);           // 3000 ms = 3 seconds
+console.log("Wave to a friend");</code></pre>
+<p class="mut" style="margin-top:10px">This prints “Switch on kettle”, then “Wave to a friend”, and 3 seconds later “Tea is ready!”. JavaScript didn't wait.</p>
+</div>
+</div>
+</div></section>
+
+<style>
+.steps .r{display:grid;grid-template-columns:120px minmax(0,1fr) 34px;gap:10px;align-items:center;margin:9px 0;font-size:15px}
+</style>
+<section id="callbacks"><div class="wrap">
+<h2>2. Callbacks: “call me when it's ready”</h2>
+<div class="idea">You give the pizza shop your phone number. They don't make you wait on the line; they <b>call you back</b> when the pizza arrives. In JavaScript, instead of a phone number, you hand over a <b>function</b>. That function is the callback.</div>
+<div class="g2">
+<div class="box">
+<h3>Try it: order a pizza</h3>
+<p class="mut">Pick what you want to happen when the pizza arrives. That choice is your callback.</p>
+<div class="row" id="cbPick"></div>
+<div class="row" style="margin-top:12px"><button class="pri" id="cbGo">Order pizza</button></div>
+<div class="track" style="margin:14px 0"><div class="fill" id="cbBar"></div></div>
+<div class="log" id="cbLog"></div>
+</div>
+<div class="box">
+<h3>The code</h3>
+<pre id="cbCode"></pre>
+<p style="margin-top:14px"><b>One problem:</b> if each step needs the one before, callbacks go inside callbacks, inside callbacks. The code drifts to the right and gets hard to read. People call this <b>“callback hell”</b>. See Example 3 below.</p>
+</div>
+</div>
+<h3 style="margin-top:34px;font-size:26px">Examples: edit the code and press Try it</h3>
+<p class="mut"><code>show("text")</code> prints a line in the Result box, like <code>console.log</code>.</p>
+<div class="exs" data-exs="cb"></div>
+</div></section>
+
+<style>
+.tok{border:3px dashed var(--ink);border-radius:14px;padding:18px;text-align:center;margin:14px 0}
+.tok .st{font:800 28px/1.1 'Libre Franklin'}.tok.pending{border-color:var(--mut)}.tok.ok{border-style:solid;border-color:var(--teal)}.tok.ok .st{color:var(--teal)}.tok.no{border-style:solid;border-color:var(--clar)}.tok.no .st{color:var(--clar)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.three div{border-radius:10px;padding:12px;color:#fff;font-size:14.5px}.three b{display:block;font-size:17px}
+pre .c1{color:#9b8b85}pre .c2{color:#7fd8de}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin:10px 0}.flow .k{font:13.5px var(--mono);background:#0d7680;color:#fff;padding:8px 10px;border-radius:8px;text-align:center;overflow-wrap:anywhere}.flow.bad .k{background:#990f3d}.flow .ar{font-weight:600;font-size:14px;color:var(--mut)}
+label.sw{display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer}label.sw input{width:22px;height:22px;accent-color:var(--clar)}
+</style>
+<section id="promises" class="alt"><div class="wrap">
+<h2>3. Promises: a token for your order</h2>
+<div class="idea">A promise is like the <b>token</b> you get at the food counter. Right now it says “waiting”. Later, one of two things happens: your food arrives (<b>promise kept</b>), or they say “sorry, sold out” (<b>promise broken</b>).</div>
+<div class="three" style="max-width:780px;margin-bottom:22px">
+<div style="background:#6b5d57"><b>Pending</b>Still waiting</div>
+<div style="background:#0d7680"><b>Fulfilled</b>Got the result</div>
+<div style="background:#990f3d"><b>Rejected</b>Something went wrong</div>
+</div>
+<div class="g2">
+<div class="box">
+<h3>Try it: get a token</h3>
+<label class="sw"><input type="checkbox" id="soldOut">Kitchen is sold out (make it fail)</label>
+<div class="row" style="margin-top:12px"><button class="pri" id="prGo">Order a samosa</button></div>
+<div class="tok" id="tok"><div class="st" id="tokSt">No token yet</div><div class="mut" id="tokSub">Press the button to order.</div></div>
+<div class="log" id="prLog"></div>
+</div>
+<div class="box">
+<h3>The code</h3>
+<pre><code>orderSamosa()                  // gives back a promise (token)
+  .then(food =&gt; {               // runs if the promise is KEPT
+    console.log("Yum! " + food);
+  })
+  .catch(error =&gt; {             // runs if the promise is BROKEN
+    console.log("Oh no: " + error);
+  });</code></pre>
+<p style="margin-top:14px"><b>.then()</b> means “when it works, do this”.<br><b>.catch()</b> means “if it fails, do this instead”.</p>
+<p>Only one of them ever runs, and a promise only finishes once. You can't get the samosa <em>and</em> “sold out”.</p>
+</div>
+</div>
+<h3 style="margin-top:34px;font-size:26px">Promise syntax, step by step</h3>
+<p>Every promise has <b>two parts</b>: first you <b>make</b> it, then you <b>use</b> it.</p>
+<div class="g2">
+<div class="box">
+<pre><code><span class="c1">// PART 1: MAKE the promise</span>
+let myPromise = new Promise(function (resolve, reject) {
+
+  <span class="c2">// do your work here...</span>
+
+  resolve("the answer");   <span class="c1">// call this if it WORKED</span>
+  reject("the problem");   <span class="c1">// call this if it FAILED</span>
+});
+
+<span class="c1">// PART 2: USE the promise</span>
+myPromise
+  .then(function (value) {
+    <span class="c2">// value = "the answer"</span>
+  })
+  .catch(function (error) {
+    <span class="c2">// error = "the problem"</span>
+  });</code></pre>
+</div>
+<div class="box">
+<h3>How the pieces connect</h3>
+<div class="flow"><span class="k">resolve("the answer")</span><span class="ar">goes to</span><span class="k">.then(function (value) {…})</span></div>
+<div class="flow bad"><span class="k">reject("the problem")</span><span class="ar">goes to</span><span class="k">.catch(function (error) {…})</span></div>
+<p style="margin-top:14px"><b>resolve</b> and <b>reject</b> are just names for two functions that JavaScript gives you. Whatever you put inside <code>resolve( )</code> arrives in <code>.then</code>. Whatever you put inside <code>reject( )</code> arrives in <code>.catch</code>.</p>
+<p>Call only <b>one</b> of them. After the first call, the promise is finished and any later call is ignored.</p>
+</div>
+</div>
+
+<h3 style="margin-top:34px;font-size:26px">Putting your own value into a promise</h3>
+<p>Most of the time the promise needs some data from outside, like a student's marks. The easy way: write a <b>function that takes the value and returns a promise</b>.</p>
+<div class="g2">
+<div class="box">
+<pre id="mkCode"></pre>
+</div>
+<div class="box">
+<h3>Try it: type marks and check</h3>
+<div class="row"><input type="text" inputmode="numeric" id="mkIn" value="72" aria-label="Marks" style="flex:0 1 120px"><button class="pri" id="mkGo">checkMarks()</button></div>
+<p class="mut" style="margin-top:8px">The number you type is passed in from outside, like <code>checkMarks(72)</code>. 35 or more passes.</p>
+<div class="tok" id="mkTok"><div class="st" id="mkSt">Not checked yet</div><div class="mut" id="mkSub">Type marks and press the button.</div></div>
+</div>
+</div>
+
+<h3 style="margin-top:34px;font-size:26px">Examples: edit the code and press Try it</h3>
+<p class="mut"><code>resolve(value)</code> keeps the promise. <code>reject(error)</code> breaks it.</p>
+<div class="exs" data-exs="pr"></div>
+</div></section>
+
+<style>
+.side{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.lines div{padding:2px 8px;border-radius:4px;white-space:pre}.lines div.on{background:#0d7680;color:#fff}
+</style>
+<section id="async"><div class="wrap">
+<h2>4. async / await: the easy way to write it</h2>
+<div class="idea"><b>await</b> means “wait here for this token, then carry on.” It reads top to bottom like a recipe. Only this one function pauses; the rest of the page keeps working. You must put <b>async</b> in front of a function to use <b>await</b> inside it.</div>
+<div class="side">
+<div class="box"><h3>With .then() (from section 3)</h3>
+<pre><code>orderSamosa()
+  .then(food =&gt; {
+    console.log("Yum! " + food);
+  })
+  .catch(error =&gt; {
+    console.log("Oh no: " + error);
+  });</code></pre></div>
+<div class="box"><h3>Same thing with async / await</h3>
+<pre class="lines" id="awCode"></pre></div>
+</div>
+<div class="g2" style="margin-top:22px">
+<div class="box">
+<h3>Try it: watch it run line by line</h3>
+<label class="sw"><input type="checkbox" id="awFail">Kitchen is sold out</label>
+<div class="row" style="margin-top:12px"><button class="pri" id="awGo">Run getLunch()</button></div>
+<div class="log" id="awLog" style="margin-top:12px"></div>
+</div>
+<div class="box">
+<h3>Remember</h3>
+<p><b>try</b> = “try to do this.”<br><b>catch</b> = “if anything fails, come here.”</p>
+<p><b>Common mistake:</b> forgetting <code>await</code>. Then you get the token instead of the food:</p>
+<pre><code>const food = orderSamosa();   // forgot await
+console.log(food);            // Promise {&lt;pending&gt;}  ← just the token!</code></pre>
+</div>
+</div>
+<h3 style="margin-top:34px;font-size:26px">Example: callback hell, fixed with async/await</h3>
+<p class="mut">Same morning routine as Examples 3 and 9, now as flat and readable as a to-do list.</p>
+<div class="exs" data-exs="aw"></div>
+</div></section>
+
+<style>
+.verbs .r{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15.5px}.verbs b{font-family:var(--mono)}
+.jsonbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px}.jsonbox div{border:2px solid var(--teal);border-radius:8px;padding:8px 10px}.jsonbox span{display:block;font-size:13px;color:var(--mut)}
+.apis{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.apis button{border-width:2px;font-size:15px}.apis button.on{background:var(--ink);color:var(--bg)}
+.url{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;font:14px var(--mono)}.url .m{background:var(--teal);color:var(--on);padding:4px 10px;border-radius:6px;font-weight:600}.url .u{overflow-wrap:anywhere}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;border:1px solid var(--line);font-size:13.5px;margin:0 6px 6px 0}
+.hd{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0 6px;font-weight:600}.hd button{min-height:36px;font-size:14px;padding:0 12px;border-width:1px}
+.paths .r{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font:13.5px var(--mono);overflow-wrap:anywhere}.paths .r span:last-child{color:var(--teal);font-weight:600}
+.note2{background:light-dark(#fff3c4,#3a3115);border-radius:10px;padding:12px 14px;font-size:15.5px;max-width:none}.note2 a,.fsteps a{color:inherit;font-weight:600}
+</style>
+<section id="fetch" class="alt"><div class="wrap">
+<h2>5. Fetch &amp; JSON with real APIs</h2>
+<div class="idea">Your page often needs data it doesn't have: weather, user details, country facts. <b>fetch()</b> sends a request to a <b>server</b> (another computer), and the server answers in <b>JSON</b>. Because the answer takes time, fetch gives you a promise, so you use <b>await</b>. Below are real, free APIs that need no sign-up.</div>
+<p class="note2"><b>How to run these:</b> this page is shown in a locked viewer that isn't allowed to contact other websites, so it can't call the APIs itself. Click <b>Open the link</b> to see the live JSON in a new tab. To run the code, copy it into <a href="https://codepen.io/pen/">CodePen</a> (JS box), <a href="https://jsfiddle.net/">JSFiddle</a>, or an HTML file opened with VS Code Live Server, then look in the console (F12).</p>
+<div class="apis" id="apis"></div>
+<div class="g2">
+<div class="box">
+<h3 id="apiName"></h3><p id="apiDesc"></p>
+<div id="apiTags"></div>
+<div class="url"><span class="m" id="apiM"></span><span class="u" id="apiU"></span></div>
+<a id="apiLink" href="#" target="_blank" rel="noopener">Open the link in a new tab →</a>
+<div class="hd"><span>The code</span><button data-copy="apiCode">Copy code</button></div>
+<pre id="apiCode"></pre>
+</div>
+<div class="box">
+<div class="hd" style="margin-top:0"><span>Sample JSON answer</span><span class="mut">live values will differ</span></div>
+<pre id="apiRes" style="max-height:380px;overflow:auto"></pre>
+<div class="hd"><span>How to pick values out of the JSON</span></div>
+<div class="paths" id="apiPaths"></div>
+<p class="mut" style="margin-top:10px">Use a <b>dot</b> to go inside: <code>data.current.temperature_2m</code>. Use <b>[0]</b> for the first item in a list: <code>data[0].capital[0]</code>.</p>
+</div>
+</div>
+<div class="g2" style="margin-top:22px">
+<div class="box">
+<h3>Show the answer on your web page</h3>
+<p class="mut">Instead of <code>console.log</code>, put the value into an element with <code>textContent</code>. This complete file shows the weather in Pune.</p>
+<div class="hd"><span>weather.html</span><button data-copy="pageCode">Copy code</button></div>
+<pre id="pageCode"></pre>
+</div>
+<div class="box">
+<h3>What is JSON?</h3>
+<p>JSON is just <b>text with labels</b>. Each piece of data has a name in double quotes, a colon, and a value:</p>
+<pre><code>{
+  "name": "Asha",
+  "age": 15,
+  "likesCoding": true
+}</code></pre>
+<div class="jsonbox" style="margin:12px 0"><div><span>name</span>Asha</div><div><span>age</span>15</div><div><span>likesCoding</span>true</div></div>
+<p class="mut"><code>res.json()</code> turns the server's JSON text into data. <code>JSON.stringify(obj)</code> turns your data into JSON text to send in a POST.</p>
+<h3 style="margin-top:18px">REST: four kinds of request</h3>
+<div class="verbs">
+<div class="r"><b>GET</b><span>Read: look at the menu</span></div>
+<div class="r"><b>POST</b><span>Create: place a new order</span></div>
+<div class="r"><b>PUT</b><span>Update: change your order</span></div>
+<div class="r"><b>DELETE</b><span>Remove: cancel your order</span></div>
+</div>
+</div>
+</div>
+</div></section>
+
+<style>
+.fsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:8px 0 22px}
+.fsteps div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px}.fsteps b{display:block;color:var(--clar);font-size:28px;line-height:1;margin-bottom:6px}
+.ep .r{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.ep code{overflow-wrap:anywhere}
+.tabs2{display:flex;margin-bottom:12px}.tabs2 button{flex:1;border-radius:0}.tabs2 button:first-child{border-radius:8px 0 0 8px}.tabs2 button:last-child{border-radius:0 8px 8px 0;border-left:0}.tabs2 button.on{background:var(--ink);color:var(--bg)}
+.auth input{display:block;min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:light-dark(#fff,#140f0d);width:100%;font-size:16px;margin:4px 0 10px}.auth label{font-weight:600;font-size:15px}
+.amsg{font-weight:600;min-height:26px;margin:10px 0 0}.amsg.ok{color:var(--teal)}.amsg.no{color:var(--clar)}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#0d7680;color:#fff;border-radius:10px;padding:10px 14px;margin-top:14px}.who button{border-color:#fff;color:#fff}
+.status{display:inline-block;padding:3px 10px;border-radius:6px;font:600 13.5px var(--mono);color:#fff;background:#6b5d57}.status.ok{background:#0d7680}.status.err{background:#990f3d}
+.errt td{font-size:15px;vertical-align:top}.errt td:first-child{font-family:var(--mono);font-size:13.5px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mut)}
+</style>
+<section id="firebase"><div class="wrap">
+<h2>6. Login and registration with Firebase (using fetch)</h2>
+<div class="idea"><b>Firebase</b> is Google's ready-made backend. It keeps your users' emails and passwords safe, so you don't need your own server. It has a <b>REST API</b>, so <b>register</b> and <b>login</b> are just two fetch POST requests that send JSON and get JSON back.</div>
+<h3>Set up Firebase (one time, about 5 minutes)</h3>
+<div class="fsteps">
+<div><b>1</b>Go to <a href="https://console.firebase.google.com/">console.firebase.google.com</a>, sign in with Google and click <b>Create a project</b>.</div>
+<div><b>2</b>Open <b>Build → Authentication</b>, click <b>Get started</b>, and turn on <b>Email/Password</b> under Sign-in method.</div>
+<div><b>3</b>Open <b>Project settings</b> (gear icon) → General and copy the <b>Web API Key</b>. If there isn't one, first add a Web app with the <b>&lt;/&gt;</b> button.</div>
+<div><b>4</b>Paste the key into the code below where it says <code>PASTE_YOUR_WEB_API_KEY</code>. Done.</div>
+</div>
+<div class="g2">
+<div class="box">
+<h3>The two addresses</h3>
+<div class="ep">
+<div class="r"><b>Register</b><code>POST https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=API_KEY</code></div>
+<div class="r"><b>Login</b><code>POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=API_KEY</code></div>
+</div>
+<p style="margin-top:12px">Both take the same JSON body:</p>
+<pre><code>{
+  "email": "asha@example.com",
+  "password": "secret123",
+  "returnSecureToken": true
+}</code></pre>
+<p style="margin-top:12px">If it works, Firebase sends back JSON with:</p>
+<div class="paths">
+<div class="r"><span>data.email</span><span>the user's email</span></div>
+<div class="r"><span>data.localId</span><span>the user's unique id</span></div>
+<div class="r"><span>data.idToken</span><span>proof of login (1 hour)</span></div>
+</div>
+<p class="mut" style="margin-top:10px">If it fails, <code>res.ok</code> is false and the reason is in <code>data.error.message</code>, for example <code>"EMAIL_EXISTS"</code>.</p>
+</div>
+<div class="box auth">
+<h3>Practice: register, then log in</h3>
+<p class="mut">Practice mode: a pretend Firebase inside this page replies with the same JSON the real one sends. No real account is created.</p>
+<div class="tabs2"><button id="tReg" class="on">Register</button><button id="tLog">Login</button></div>
+<form id="fbForm">
+<label for="fbE">Email</label><input type="email" id="fbE" placeholder="asha@example.com" autocomplete="off">
+<label for="fbP">Password</label><input type="password" id="fbP" placeholder="At least 6 characters" autocomplete="new-password">
+<button class="pri" id="fbGo" type="submit" style="width:100%">Register</button>
+</form>
+<p class="amsg" id="fbMsg" aria-live="polite"></p>
+<div class="who" id="fbWho" hidden><span id="fbWhoT"></span><button id="fbOut">Logout</button></div>
+<p class="mut" style="margin-top:10px">Try: register, then register again with the same email, then log in with a wrong password.</p>
+</div>
+</div>
+<div class="g2" style="margin-top:22px">
+<div class="box"><div class="hd" style="margin-top:0"><span>The fetch request your code sent</span></div><pre id="fbReq">Press Register or Login to see the request.</pre></div>
+<div class="box"><div class="hd" style="margin-top:0"><span>The JSON Firebase sent back</span><span class="status" id="fbSt">waiting</span></div><pre id="fbRes">The answer appears here.</pre></div>
+</div>
+<h3 style="margin-top:30px">Error messages Firebase sends</h3>
+<div class="scroll"><table class="errt"><thead><tr><th>data.error.message</th><th>When it happens</th><th>Show the user</th></tr></thead><tbody>
+<tr><td>EMAIL_EXISTS</td><td>Register with an email that's already used</td><td>This email is already registered.</td></tr>
+<tr><td>INVALID_EMAIL</td><td>The email isn't written correctly</td><td>Please type a valid email.</td></tr>
+<tr><td>WEAK_PASSWORD</td><td>Password shorter than 6 characters</td><td>Password must be at least 6 characters.</td></tr>
+<tr><td>MISSING_PASSWORD</td><td>Password box left empty</td><td>Please type a password.</td></tr>
+<tr><td>INVALID_LOGIN_CREDENTIALS</td><td>Wrong email or password at login (older projects send EMAIL_NOT_FOUND or INVALID_PASSWORD instead)</td><td>Wrong email or password.</td></tr>
+<tr><td>TOO_MANY_ATTEMPTS_TRY_LATER</td><td>Too many failed tries in a row</td><td>Too many tries. Please wait and try again.</td></tr>
+</tbody></table></div>
+<div class="hd" style="margin-top:30px"><h3 style="margin:0">Complete code: login.html</h3><button data-copy="fbFile">Copy code</button></div>
+<p class="mut">Save this as <b>login.html</b>, paste your Web API key on line 24, and open it with VS Code Live Server. It registers, logs in, remembers the user with localStorage, and logs out.</p>
+<pre id="fbFile" style="max-height:560px;overflow:auto"></pre>
+<p class="note2" style="margin-top:16px"><b>Is it safe to put the API key in the page?</b> For Firebase, yes. The Web API key only tells Google which project to use; it isn't a password. Never put real secret keys (payment or AI service keys) in front-end code. The <code>idToken</code> expires after 1 hour; bigger apps use Firebase's own JavaScript library, which renews it automatically.</p>
+</div></section>
+
+<style>
+.cnt{font:800 44px/1 'Libre Franklin';color:var(--teal)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
+.two>div{border-radius:12px;padding:16px;border:2px solid var(--line)}
+</style>
+<section id="storage"><div class="wrap">
+<h2>7. Browser storage: a notebook for your website</h2>
+<div class="idea">Normally, when you reload a page, it forgets everything. <b>localStorage</b> is a small notebook the browser keeps for your site, so it can remember things like your name or dark mode. <b>sessionStorage</b> is a sticky note: it's thrown away when you close the tab.</div>
+<div class="g2">
+<div class="box">
+<h3>Try it: let the page remember you</h3>
+<div class="row"><input type="text" id="nm" placeholder="Type your name" style="flex:1 1 180px" aria-label="Your name"><button class="pri" id="nmSave">Save</button><button id="nmForget">Forget</button></div>
+<p id="nmMsg" style="margin-top:12px;font-size:19px;font-weight:600"></p>
+<p class="mut">Now <b>reload this page</b>. Your name is still there.</p>
+<pre style="margin-top:10px"><code>// save
+localStorage.setItem("name", "Asha");
+// read it back later, even after a reload
+localStorage.getItem("name");   // "Asha"
+// delete it
+localStorage.removeItem("name");</code></pre>
+</div>
+<div class="box">
+<h3>Notebook vs sticky note</h3>
+<p class="mut">These count how many times you've opened this page. Reload, then try opening it in a new tab.</p>
+<div class="two">
+<div><div class="cnt" id="cL">–</div><b>localStorage</b><br><span class="mut">Notebook. Kept forever, in every tab.</span></div>
+<div><div class="cnt" id="cS">–</div><b>sessionStorage</b><br><span class="mut">Sticky note. Only this tab; gone when you close it.</span></div>
+</div>
+<p style="margin-top:14px"><b>Two rules:</b></p>
+<p>1. It only stores <b>text</b>. To save a list or object, turn it into text first with <code>JSON.stringify</code>.</p>
+<p>2. Never save passwords there. Any code on the page can read it.</p>
+</div>
+</div>
+</div></section>
+
+<style>
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:6px}
+.road button{text-align:left;padding:14px;min-height:96px;border-width:2px;display:block}.road button b{display:block;font-size:30px;line-height:1;color:var(--clar);margin-bottom:6px}.road button.on{background:var(--teal);border-color:var(--teal);color:var(--on)}.road button.on b{color:var(--on)}
+</style>
+<section id="deploy" class="alt"><div class="wrap">
+<h2>8. Deployment: putting your website on the internet</h2>
+<div class="idea">Right now your website lives only on your computer. <b>Deploying</b> means copying it to a computer that's always on the internet (a <b>host</b>), so anyone can open it with a link. Free hosts like GitHub Pages, Netlify and Vercel do this for you.</div>
+<div class="road" id="road"></div>
+<div class="g2" style="margin-top:16px">
+<div class="box"><h3 id="rT"></h3><p id="rD"></p><pre id="rC"></pre></div>
+<div class="box"><h3>Before you share the link</h3>
+<p>1. Open the live site and check that everything loads.</p>
+<p>2. Use <b>https://</b> addresses for any data you fetch.</p>
+<p>3. Don't put secret keys or passwords in your JavaScript; anyone can see it.</p>
+<p>4. Try it on a phone.</p></div>
+</div>
+</div></section>
+
+<style>
+.qz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+.qz .box>p{font-weight:600}.opts{display:grid;gap:8px}.opts button{text-align:left;padding:9px 12px;border-width:1px;font-weight:400;line-height:1.35}
+.opts button.right{background:#0d7680;border-color:#0d7680;color:#fff}.opts button.wrong{background:#990f3d;border-color:#990f3d;color:#fff}.why{font-size:15px;margin:10px 0 0;color:var(--mut)}
+footer{padding:28px 0;background:var(--ink);color:var(--bg);font-size:15px}
+</style>
+<section id="quiz"><div class="wrap">
+<h2>Easy quiz: check yourself</h2>
+<div class="row" style="justify-content:space-between;margin-bottom:14px"><span style="font-size:18px"><b id="qS">0</b> right out of <b id="qA">0</b> answered</span><button id="qR">Start again</button></div>
+<div class="qz" id="qz"></div>
+</div></section>
+<footer><div class="wrap">Async JavaScript playground · everything runs in your browser; the server in section 5 is pretend.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const LS={get(k,s='localStorage'){try{return window[s].getItem(k)}catch(e){return null}},set(k,v,s='localStorage'){try{window[s].setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const say=(el,t,c)=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=t;el.appendChild(d);el.scrollTop=el.scrollHeight};
+const grow=(el,ms)=>{el.style.transition='none';el.style.width='0';void el.offsetWidth;el.style.transition='width '+ms+'ms linear';el.style.width='100%'};
+
+/* hero */
+let heroBusy=false;
+$('#heroGo').onclick=async()=>{if(heroBusy)return;heroBusy=true;$('#heroGo').disabled=true;const bar=$('#heroBar'),chat=['chatting…','ha ha!','nice!','so true','chatting…'];
+$('#heroN').textContent='41';$('#heroK').textContent='cooking order 42…';$('#heroMsg').textContent='Token 42 taken. You keep chatting while the kitchen cooks.';
+for(let i=1;i<=20;i++){bar.setAttribute('width',String(110*i/20));if(i%4===0)$('#heroSay').textContent=chat[i/4%chat.length];await sleep(150)}
+$('#heroN').textContent='42';$('#heroK').textContent='order 42 ready!';$('#heroSay').textContent='my food!';$('#heroMsg').textContent='Number 42 called. Your food is ready, and you never stood still waiting.';
+await sleep(1500);bar.setAttribute('width','0');heroBusy=false;$('#heroGo').disabled=false};
+
+/* 1 tea */
+let waves=0,teaBusy=false;
+$('#wave').onclick=()=>{waves++;$('#waves').textContent=waves};
+const teaBtns=on=>{$('#teaSync').disabled=$('#teaAsync').disabled=!on};
+$('#teaSync').onclick=async()=>{if(teaBusy)return;teaBusy=true;teaBtns(false);$('#wave').disabled=true;$('#teaMsg').textContent='Standing by the kettle… the page is frozen. You can\'t wave.';grow($('#teaBar'),3000);await sleep(3000);$('#wave').disabled=false;$('#teaMsg').textContent='Tea is ready. You wasted 3 seconds doing nothing.';teaBusy=false;teaBtns(true)};
+$('#teaAsync').onclick=async()=>{if(teaBusy)return;teaBusy=true;teaBtns(false);const w0=waves;$('#teaMsg').textContent='Kettle is on. Go ahead, keep waving!';grow($('#teaBar'),3000);await sleep(3000);$('#teaMsg').textContent='Tea is ready! You waved '+(waves-w0)+' times while waiting.';teaBusy=false;teaBtns(true)};
+
+/* 2 callbacks */
+const CBS=[['eat','Eat it',"function eat(pizza) {\n  console.log(\"Eating the \" + pizza);\n}"],['share','Share with friends',"function share(pizza) {\n  console.log(\"Sharing the \" + pizza + \" with friends\");\n}"],['photo','Take a photo',"function photo(pizza) {\n  console.log(\"Click! Photo of the \" + pizza);\n}"]];
+let cbSel=0,cbBusy=false;
+$('#cbPick').innerHTML=CBS.map((c,i)=>'<button data-cb="'+i+'">'+esc(c[1])+'</button>').join('');
+const cbDraw=()=>{$$('[data-cb]').forEach(b=>b.classList.toggle('pri',+b.dataset.cb===cbSel));const c=CBS[cbSel];
+$('#cbCode').textContent='// 1. the function to run later (the callback)\n'+c[2]+'\n\n// 2. hand it to orderPizza: "call this when it arrives"\norderPizza('+c[0]+');\n\nconsole.log("Doing homework while I wait…");'};
+$$('[data-cb]').forEach(b=>b.onclick=()=>{cbSel=+b.dataset.cb;cbDraw()});cbDraw();
+const CBOUT={eat:'Eating the pizza',share:'Sharing the pizza with friends',photo:'Click! Photo of the pizza'};
+$('#cbGo').onclick=()=>{if(cbBusy)return;cbBusy=true;$('#cbGo').disabled=true;const log=$('#cbLog');log.textContent='';const c=CBS[cbSel][0];
+say(log,'orderPizza('+c+')  → order placed','d');say(log,'Doing homework while I wait…');grow($('#cbBar'),2500);
+setTimeout(()=>{say(log,'Pizza arrived! The shop calls '+c+'(pizza):','d');say(log,CBOUT[c],'k');cbBusy=false;$('#cbGo').disabled=false},2500)};
+
+/* 3 promises */
+let prBusy=false;
+const tok=(cls,st,sub)=>{$('#tok').className='tok '+cls;$('#tokSt').textContent=st;$('#tokSub').textContent=sub};
+const orderSamosa=fail=>new Promise((keep,breakIt)=>setTimeout(()=>fail?breakIt('sold out'):keep('hot samosa'),2000));
+$('#prGo').onclick=async()=>{if(prBusy)return;prBusy=true;$('#prGo').disabled=true;const log=$('#prLog');log.textContent='';
+tok('pending','Pending','Token 17: please wait…');say(log,'orderSamosa() gave us a token (a promise)','d');
+orderSamosa($('#soldOut').checked).then(food=>{tok('ok','Fulfilled','Promise kept: here is your '+food);say(log,'.then ran → Yum! '+food,'k')}).catch(err=>{tok('no','Rejected','Promise broken: '+err);say(log,'.catch ran → Oh no: '+err,'e')}).finally(()=>{prBusy=false;$('#prGo').disabled=false})};
+
+/* marks checker */
+const mkCode=n=>'function checkMarks(marks) {\n  return new Promise(function (resolve, reject) {\n    if (marks >= 35) {\n      resolve("Pass");\n    } else {\n      reject("Fail");\n    }\n  });\n}\n\n// the value comes from OUTSIDE:\ncheckMarks('+n+')\n  .then(function (value) { show(value); })\n  .catch(function (error) { show(error); });';
+const mkN=()=>{const v=$('#mkIn').value.trim();return v===''||isNaN(+v)?'0':String(+v)};
+$('#mkCode').textContent=mkCode(mkN());$('#mkIn').addEventListener('input',()=>$('#mkCode').textContent=mkCode(mkN()));
+let mkBusy=false;
+$('#mkGo').onclick=()=>{if(mkBusy)return;mkBusy=true;const n=+mkN();$('#mkTok').className='tok pending';$('#mkSt').textContent='Pending';$('#mkSub').textContent='checkMarks('+n+') is checking…';
+new Promise((res,rej)=>setTimeout(()=>n>=35?res('Pass'):rej('Fail'),900)).then(v=>{$('#mkTok').className='tok ok';$('#mkSt').textContent=v;$('#mkSub').textContent='resolve("Pass") was called, so .then ran with value = "Pass"'}).catch(e=>{$('#mkTok').className='tok no';$('#mkSt').textContent=e;$('#mkSub').textContent='reject("Fail") was called, so .catch ran with error = "Fail"'}).finally(()=>{mkBusy=false})};
+
+/* 4 async/await */
+const AW=['async function getLunch() {','  try {','    const food = await orderSamosa();','    console.log("Yum! " + food);','  } catch (error) {','    console.log("Oh no: " + error);','  }','}'];
+const awHi=i=>{$('#awCode').innerHTML=AW.map((t,j)=>'<div class="'+(j===i?'on':'')+'">'+esc(t)+'</div>').join('')};awHi(-1);
+let awBusy=false;
+$('#awGo').onclick=async()=>{if(awBusy)return;awBusy=true;$('#awGo').disabled=true;const log=$('#awLog');log.textContent='';
+awHi(1);say(log,'Starting getLunch()…','d');await sleep(700);
+awHi(2);say(log,'await: waiting for the samosa (2 s). The page is still free to use.','d');
+try{const food=await orderSamosa($('#awFail').checked);awHi(3);say(log,'Yum! '+food,'k')}catch(e){awHi(5);say(log,'Something failed, jumped to catch.','d');say(log,'Oh no: '+e,'e')}
+await sleep(1200);awHi(-1);awBusy=false;$('#awGo').disabled=false};
+
+/* 5 fetch: real APIs */
+const API=[
+{b:'User details',n:'JSONPlaceholder: get a user',d:'A free practice API with pretend users, posts and comments. Perfect for learning.',tags:['No key needed','GET'],m:'GET',u:'https://jsonplaceholder.typicode.com/users/1',
+c:`async function getUser() {
+  try {
+    const res = await fetch("https://jsonplaceholder.typicode.com/users/1");
+    if (!res.ok) throw new Error("HTTP error " + res.status);
+
+    const user = await res.json();      // JSON text → object
+    console.log(user.name);             // Leanne Graham
+    console.log(user.email);            // Sincere@april.biz
+    console.log(user.address.city);     // Gwenborough
+  } catch (error) {
+    console.log("Something went wrong:", error.message);
+  }
+}
+
+getUser();`,
+r:{id:1,name:'Leanne Graham',username:'Bret',email:'Sincere@april.biz',address:{street:'Kulas Light',suite:'Apt. 556',city:'Gwenborough',zipcode:'92998-3874'},phone:'1-770-736-8031 x56442',website:'hildegard.org',company:{name:'Romaguera-Crona'}},
+p:[['user.name','"Leanne Graham"'],['user.email','"Sincere@april.biz"'],['user.address.city','"Gwenborough"'],['user.company.name','"Romaguera-Crona"']]},
+{b:'Create a post',n:'JSONPlaceholder: create a post (POST)',d:'Sends data to the server. The server answers with 201 Created and gives the new post an id. (It pretends to save it; nothing is really stored.)',tags:['No key needed','POST'],m:'POST',u:'https://jsonplaceholder.typicode.com/posts',
+c:`async function createPost() {
+  try {
+    const res = await fetch("https://jsonplaceholder.typicode.com/posts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: "My first post",
+        body: "Hello from my JavaScript class!",
+        userId: 1
+      })
+    });
+    if (!res.ok) throw new Error("HTTP error " + res.status);
+
+    const post = await res.json();
+    console.log(res.status);   // 201 (Created)
+    console.log(post.id);      // 101 (the new id)
+  } catch (error) {
+    console.log("Something went wrong:", error.message);
+  }
+}
+
+createPost();`,
+r:{title:'My first post',body:'Hello from my JavaScript class!',userId:1,id:101},
+p:[['res.status','201'],['post.id','101'],['post.title','"My first post"']]},
+{b:'Weather',n:'Open-Meteo: current weather',d:'Live weather for any place. You give the latitude and longitude (here: Pune).',tags:['No key needed','GET'],m:'GET',u:'https://api.open-meteo.com/v1/forecast?latitude=18.52&longitude=73.86&current=temperature_2m,wind_speed_10m',
+c:`async function getWeather() {
+  try {
+    const url = "https://api.open-meteo.com/v1/forecast" +
+                "?latitude=18.52&longitude=73.86" +
+                "&current=temperature_2m,wind_speed_10m";
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP error " + res.status);
+
+    const data = await res.json();
+    console.log("Temperature:", data.current.temperature_2m, "°C");
+    console.log("Wind:", data.current.wind_speed_10m, "km/h");
+  } catch (error) {
+    console.log("Something went wrong:", error.message);
+  }
+}
+
+getWeather();`,
+r:{latitude:18.5,longitude:73.875,timezone:'GMT',current_units:{time:'iso8601',temperature_2m:'°C',wind_speed_10m:'km/h'},current:{time:'2026-12-16T14:45',interval:900,temperature_2m:24.3,wind_speed_10m:6.1}},
+p:[['data.current.temperature_2m','24.3'],['data.current.wind_speed_10m','6.1'],['data.current_units.temperature_2m','"°C"']]},
+{b:'GitHub profile',n:'GitHub: a user profile',d:'Public details of any GitHub account. Change octocat to any username. Without a key you can make 60 requests an hour.',tags:['No key needed','GET'],m:'GET',u:'https://api.github.com/users/octocat',
+c:`async function getGitHubUser(username) {
+  try {
+    const res = await fetch("https://api.github.com/users/" + username);
+    if (res.status === 404) throw new Error("No such user");
+    if (!res.ok) throw new Error("HTTP error " + res.status);
+
+    const profile = await res.json();
+    console.log(profile.name);          // The Octocat
+    console.log(profile.public_repos);  // number of projects
+    console.log(profile.followers);
+  } catch (error) {
+    console.log("Something went wrong:", error.message);
+  }
+}
+
+getGitHubUser("octocat");`,
+r:{login:'octocat',id:583231,name:'The Octocat',company:'@github',blog:'https://github.blog',location:'San Francisco',public_repos:8,followers:21000,following:9,created_at:'2011-01-25T18:44:36Z'},
+p:[['profile.login','"octocat"'],['profile.name','"The Octocat"'],['profile.public_repos','8']]},
+{b:'Country facts',n:'REST Countries: facts about a country',d:'Capital, population, region and more. The answer is a list (array), because a search can match more than one country.',tags:['No key needed','GET','Answer is an array'],m:'GET',u:'https://restcountries.com/v3.1/name/india?fields=name,capital,population,region',
+c:`async function getCountry(name) {
+  try {
+    const res = await fetch(
+      "https://restcountries.com/v3.1/name/" + name +
+      "?fields=name,capital,population,region"
+    );
+    if (!res.ok) throw new Error("HTTP error " + res.status);
+
+    const data = await res.json();      // an ARRAY of countries
+    const country = data[0];            // take the first one
+    console.log(country.name.common);   // India
+    console.log(country.capital[0]);    // New Delhi
+    console.log(country.population);
+  } catch (error) {
+    console.log("Something went wrong:", error.message);
+  }
+}
+
+getCountry("india");`,
+r:[{name:{common:'India',official:'Republic of India'},capital:['New Delhi'],region:'Asia',population:1380004385}],
+p:[['data[0].name.common','"India"'],['data[0].capital[0]','"New Delhi"'],['data[0].region','"Asia"']]},
+{b:'Random joke',n:'Official Joke API: a random joke',d:'Every request gives a different joke. Good for practising buttons that load new data.',tags:['No key needed','GET'],m:'GET',u:'https://official-joke-api.appspot.com/random_joke',
+c:`async function getJoke() {
+  try {
+    const res = await fetch("https://official-joke-api.appspot.com/random_joke");
+    if (!res.ok) throw new Error("HTTP error " + res.status);
+
+    const joke = await res.json();
+    console.log(joke.setup);
+    console.log(joke.punchline);
+  } catch (error) {
+    console.log("Something went wrong:", error.message);
+  }
+}
+
+getJoke();`,
+r:{type:'general',setup:'Why did the computer go to the doctor?',punchline:'Because it had a virus.',id:42},
+p:[['joke.setup','"Why did the computer…"'],['joke.punchline','"Because it had a virus."']]}];
+let ai=0;
+$('#apis').innerHTML=API.map((a,i)=>'<button data-api="'+i+'">'+esc(a.b)+'</button>').join('');
+const apiDraw=()=>{const a=API[ai];$$('[data-api]').forEach(b=>b.classList.toggle('on',+b.dataset.api===ai));
+$('#apiName').textContent=a.n;$('#apiDesc').textContent=a.d;$('#apiTags').innerHTML=a.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('');
+$('#apiM').textContent=a.m;$('#apiU').textContent=a.u;const l=$('#apiLink');if(a.m==='GET'){l.hidden=false;l.href=a.u}else l.hidden=true;
+$('#apiCode').textContent=a.c;$('#apiRes').textContent=JSON.stringify(a.r,null,2);
+$('#apiPaths').innerHTML=a.p.map(p=>'<div class="r"><span>'+esc(p[0])+'</span><span>'+esc(p[1])+'</span></div>').join('')};
+$$('[data-api]').forEach(b=>b.onclick=()=>{ai=+b.dataset.api;apiDraw()});apiDraw();
+$('#pageCode').textContent=`<!DOCTYPE html>
+<html>
+<body>
+  <h2>Weather in Pune</h2>
+  <p id="output">Loading...</p>
+  <button onclick="showWeather()">Refresh</button>
+
+  <script>
+    async function showWeather() {
+      const output = document.getElementById("output");
+      output.textContent = "Loading...";
+      try {
+        const res = await fetch(
+          "https://api.open-meteo.com/v1/forecast" +
+          "?latitude=18.52&longitude=73.86&current=temperature_2m"
+        );
+        if (!res.ok) throw new Error("HTTP error " + res.status);
+        const data = await res.json();
+        output.textContent =
+          "It is " + data.current.temperature_2m + " °C right now.";
+      } catch (error) {
+        output.textContent = "Could not load the weather.";
+      }
+    }
+
+    showWeather();
+  <\/script>
+</body>
+</html>`;
+
+/* 6 firebase */
+const FB_FILE=`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login with Firebase</title>
+  <style>
+    body { font-family: sans-serif; max-width: 360px; margin: 40px auto; padding: 0 16px; }
+    input, button { display: block; width: 100%; padding: 10px; margin: 8px 0; font-size: 16px; }
+    #msg { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2>Register or Login</h2>
+  <input id="email" type="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password (at least 6 characters)">
+  <button onclick="register()">Register</button>
+  <button onclick="login()">Login</button>
+  <button onclick="logout()">Logout</button>
+  <p id="msg"></p>
+
+  <script>
+    // 1. Paste your Firebase Web API key here
+    const API_KEY = "PASTE_YOUR_WEB_API_KEY";
+    const BASE_URL = "https://identitytoolkit.googleapis.com/v1/accounts:";
+
+    // 2. One helper that talks to Firebase with fetch
+    async function callFirebase(action, email, password) {
+      const res = await fetch(BASE_URL + action + "?key=" + API_KEY, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email,
+          password: password,
+          returnSecureToken: true
+        })
+      });
+      const data = await res.json();           // read the JSON answer
+      if (!res.ok) {
+        throw new Error(data.error.message);   // e.g. "EMAIL_EXISTS"
+      }
+      return data;                             // email, localId, idToken...
+    }
+
+    // 3. Turn Firebase error codes into friendly messages
+    function friendly(code) {
+      if (code.startsWith("EMAIL_EXISTS")) return "This email is already registered.";
+      if (code.startsWith("INVALID_EMAIL")) return "Please type a valid email.";
+      if (code.startsWith("WEAK_PASSWORD")) return "Password must be at least 6 characters.";
+      if (code.startsWith("MISSING_PASSWORD")) return "Please type a password.";
+      if (code.startsWith("INVALID_LOGIN_CREDENTIALS") ||
+          code.startsWith("EMAIL_NOT_FOUND") ||
+          code.startsWith("INVALID_PASSWORD")) return "Wrong email or password.";
+      if (code.startsWith("TOO_MANY_ATTEMPTS")) return "Too many tries. Please wait and try again.";
+      return code;   // anything else, e.g. "Failed to fetch" when offline
+    }
+
+    function show(text) {
+      document.getElementById("msg").textContent = text;
+    }
+
+    // 4. Register = signUp
+    async function register() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      show("Creating your account...");
+      try {
+        const user = await callFirebase("signUp", email, password);
+        saveUser(user);
+        show("Account created! Welcome, " + user.email);
+      } catch (error) {
+        show(friendly(error.message));
+      }
+    }
+
+    // 5. Login = signInWithPassword
+    async function login() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      show("Logging in...");
+      try {
+        const user = await callFirebase("signInWithPassword", email, password);
+        saveUser(user);
+        show("Logged in as " + user.email);
+      } catch (error) {
+        show(friendly(error.message));
+      }
+    }
+
+    // 6. Remember who is logged in (localStorage keeps text only)
+    function saveUser(user) {
+      localStorage.setItem("user", JSON.stringify({
+        email: user.email,
+        uid: user.localId,
+        idToken: user.idToken   // proof of login, valid for 1 hour
+      }));
+    }
+
+    function logout() {
+      localStorage.removeItem("user");
+      show("You are logged out.");
+    }
+
+    // 7. When the page opens, check if someone is already logged in
+    const saved = JSON.parse(localStorage.getItem("user"));
+    if (saved) {
+      show("Welcome back, " + saved.email);
+    }
+  <\/script>
+</body>
+</html>`;
+$('#fbFile').textContent=FB_FILE;
+const fbUsers={};let fbMode='signUp',fbBusy=false;
+const rid=n=>{const c='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';let s='';for(let i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s};
+async function fakeFirebase(action,body){await sleep(700);const b=JSON.parse(body),H={headers:{'Content-Type':'application/json'}};
+const E=m=>new Response(JSON.stringify({error:{code:400,message:m,errors:[{message:m,domain:'global',reason:'invalid'}]}}),{status:400,...H});
+const OK=o=>new Response(JSON.stringify(o),{status:200,...H});
+const email=String(b.email||'').trim().toLowerCase(),pw=String(b.password||'');
+if(!email)return E('MISSING_EMAIL');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return E('INVALID_EMAIL');if(!pw)return E('MISSING_PASSWORD');
+const idToken='eyJhbGciOiJSUzI1NiIsImtpZCI6'+rid(24)+'…',refreshToken='AMf-vB'+rid(22)+'…';
+if(action==='signUp'){if(fbUsers[email])return E('EMAIL_EXISTS');if(pw.length<6)return E('WEAK_PASSWORD : Password should be at least 6 characters');const id=rid(28);fbUsers[email]={pw,id};
+ return OK({kind:'identitytoolkit#SignupNewUserResponse',idToken,email,refreshToken,expiresIn:'3600',localId:id})}
+const u=fbUsers[email];if(!u||u.pw!==pw)return E('INVALID_LOGIN_CREDENTIALS');
+return OK({kind:'identitytoolkit#VerifyPasswordResponse',localId:u.id,email,displayName:'',idToken,registered:true,refreshToken,expiresIn:'3600'})}
+const friendly=code=>{const s=c=>code.startsWith(c);if(s('EMAIL_EXISTS'))return 'This email is already registered.';if(s('INVALID_EMAIL')||s('MISSING_EMAIL'))return 'Please type a valid email.';if(s('WEAK_PASSWORD'))return 'Password must be at least 6 characters.';if(s('MISSING_PASSWORD'))return 'Please type a password.';if(s('INVALID_LOGIN_CREDENTIALS')||s('EMAIL_NOT_FOUND')||s('INVALID_PASSWORD'))return 'Wrong email or password.';return code};
+const fbMsg=(t,c)=>{const m=$('#fbMsg');m.textContent=t;m.className='amsg '+(c||'')};
+const fbTab=m=>{fbMode=m;$('#tReg').classList.toggle('on',m==='signUp');$('#tLog').classList.toggle('on',m!=='signUp');$('#fbGo').textContent=m==='signUp'?'Register':'Login';$('#fbP').autocomplete=m==='signUp'?'new-password':'current-password';fbMsg('')};
+$('#tReg').onclick=()=>fbTab('signUp');$('#tLog').onclick=()=>fbTab('signInWithPassword');
+const fbWho=()=>{let u=null;try{u=JSON.parse(LS.get('asyncjs.fbuser'))}catch(e){}$('#fbWho').hidden=!u;if(u)$('#fbWhoT').textContent='Logged in as '+u.email+' (saved in localStorage)'};
+$('#fbOut').onclick=()=>{LS.del('asyncjs.fbuser');fbWho();fbMsg('You are logged out. localStorage.removeItem("user") was called.','')};
+$('#fbForm').addEventListener('submit',async e=>{e.preventDefault();if(fbBusy)return;fbBusy=true;$('#fbGo').disabled=true;
+const email=$('#fbE').value.trim(),pw=$('#fbP').value,body=JSON.stringify({email,password:pw,returnSecureToken:true});
+$('#fbReq').textContent='const res = await fetch(\n  "https://identitytoolkit.googleapis.com/v1/accounts:'+fbMode+'?key=" + API_KEY,\n  {\n    method: "POST",\n    headers: { "Content-Type": "application/json" },\n    body: JSON.stringify({\n      email: '+JSON.stringify(email)+',\n      password: '+JSON.stringify('•'.repeat(pw.length))+',   // hidden here\n      returnSecureToken: true\n    })\n  }\n);\nconst data = await res.json();';
+$('#fbSt').textContent='pending…';$('#fbSt').className='status';$('#fbRes').textContent='';fbMsg(fbMode==='signUp'?'Creating your account...':'Logging in...','');
+const res=await fakeFirebase(fbMode,body),data=await res.json();
+$('#fbSt').textContent=res.status+(res.ok?' OK':' Error');$('#fbSt').className='status '+(res.ok?'ok':'err');$('#fbRes').textContent=JSON.stringify(data,null,2);
+if(!res.ok)fbMsg(friendly(data.error.message),'no');else{LS.set('asyncjs.fbuser',JSON.stringify({email:data.email,uid:data.localId}));fbMsg(fbMode==='signUp'?'Account created! Welcome, '+data.email:'Logged in as '+data.email,'ok');fbWho()}
+fbBusy=false;$('#fbGo').disabled=false});
+fbWho();
+
+/* copy buttons */
+$$('[data-copy]').forEach(b=>b.onclick=async()=>{const t=$('#'+b.dataset.copy).textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied!'}catch(e){b.textContent='Select the code and copy it'}setTimeout(()=>{b.textContent='Copy code'},1800)});
+
+/* 7 storage */
+const nmDraw=()=>{const n=LS.get('asyncjs.name');$('#nmMsg').textContent=n?'Welcome back, '+n+'!':'Hello, stranger. Save your name above.';if(n)$('#nm').value=n};
+$('#nmSave').onclick=()=>{const v=$('#nm').value.trim();if(v){LS.set('asyncjs.name',v);nmDraw()}};
+$('#nmForget').onclick=()=>{LS.del('asyncjs.name');$('#nm').value='';nmDraw()};nmDraw();
+const vS=(+LS.get('asyncjs.visits','sessionStorage')||0)+1,vL=(+LS.get('asyncjs.visits')||0)+1;
+$('#cS').textContent=LS.set('asyncjs.visits',String(vS),'sessionStorage')?vS:'n/a';$('#cL').textContent=LS.set('asyncjs.visits',String(vL))?vL:'n/a';
+
+/* 7 deploy */
+const RD=[
+{t:'Make your site',d:'Build your page with HTML, CSS and JavaScript on your own computer. Open it in the browser and make sure it works.',c:'my-site/\n  index.html\n  style.css\n  app.js'},
+{t:'Upload to GitHub',d:'GitHub is like Google Drive for code. Create a free account, make a new “repository” (a project folder) and upload your files.',c:'git add .\ngit commit -m "My first website"\ngit push'},
+{t:'Turn on hosting',d:'In your GitHub repository, open Settings → Pages and choose the main branch. Netlify and Vercel work the same way: connect your GitHub and click Deploy.',c:'Settings → Pages\nSource: main branch\n→ Save'},
+{t:'Share the link',d:'After a minute you get a public link. Anyone can open it. Each time you upload changes, the site updates by itself.',c:'https://your-name.github.io/my-site'}];
+let ri=0;
+$('#road').innerHTML=RD.map((r,i)=>'<button data-r="'+i+'"><b>'+(i+1)+'</b>'+esc(r.t)+'</button>').join('');
+const rDraw=()=>{$$('[data-r]').forEach(b=>b.classList.toggle('on',+b.dataset.r===ri));$('#rT').textContent='Step '+(ri+1)+': '+RD[ri].t;$('#rD').textContent=RD[ri].d;$('#rC').textContent=RD[ri].c};
+$$('[data-r]').forEach(b=>b.onclick=()=>{ri=+b.dataset.r;rDraw()});rDraw();
+
+/* W3Schools-style examples */
+const STEP_FN='function step(text) {\n  return new Promise(function (resolve) {\n    setTimeout(function () {\n      show(text);\n      resolve();\n    }, 1000);\n  });\n}\n\n';
+const EX={
+cb:[
+{t:'Example 1: A simple callback',d:'We pass the function show into add. When add has the answer, it “calls back” show with the sum.',c:'function add(a, b, callback) {\n  let sum = a + b;\n  callback(sum);\n}\n\nadd(5, 3, show);',tip:'Try it: change 5 and 3 to other numbers.',f:show=>{const add=(a,b,cb)=>cb(a+b);add(5,3,show)}},
+{t:'Example 2: A callback that runs later',d:'setTimeout takes a callback and a time in milliseconds (1000 = 1 second). JavaScript does not wait; the last line prints first.',c:'setTimeout(function () {\n  show("I waited 2 seconds!");\n}, 2000);\n\nshow("This line runs first");',tip:'Try it: change 2000 to 4000.',f:show=>{setTimeout(()=>show('I waited 2 seconds!'),2000);show('This line runs first')}},
+{t:'Example 3: Callback hell',d:'Each step must wait for the one before, so each callback goes inside the last one. See how the code moves to the right like a pyramid? This is hard to read and easy to break.',c:'setTimeout(function () {\n  show("Step 1: Wake up");\n  setTimeout(function () {\n    show("Step 2: Brush teeth");\n    setTimeout(function () {\n      show("Step 3: Eat breakfast");\n      setTimeout(function () {\n        show("Step 4: Go to school");\n      }, 1000);\n    }, 1000);\n  }, 1000);\n}, 1000);',tip:'Try it: add a Step 5. Notice how hard it is to find where it goes.',f:show=>{setTimeout(()=>{show('Step 1: Wake up');setTimeout(()=>{show('Step 2: Brush teeth');setTimeout(()=>{show('Step 3: Eat breakfast');setTimeout(()=>show('Step 4: Go to school'),1000)},1000)},1000)},1000)}}],
+pr:[
+{t:'Example 4: Make a promise',d:'A promise gets two functions: resolve (it worked) and reject (it failed). .then() runs on success, .catch() runs on failure.',c:'let myPromise = new Promise(function (resolve, reject) {\n  let homeworkDone = true;\n\n  if (homeworkDone) {\n    resolve("You can play outside!");\n  } else {\n    reject("Finish your homework first.");\n  }\n});\n\nmyPromise\n  .then(function (message) {\n    show("Yes: " + message);\n  })\n  .catch(function (error) {\n    show("No: " + error);\n  });',tip:'Try it: change true to false and run again.',f:show=>{new Promise((res,rej)=>{const h=true;h?res('You can play outside!'):rej('Finish your homework first.')}).then(m=>show('Yes: '+m)).catch(e=>show('No: '+e))}},
+{t:'Example 5: Using a value from outside (a variable)',d:'The variable marks is made outside the promise, but the code inside the promise can still read it.',c:'let marks = 72;   // value from OUTSIDE\n\nlet result = new Promise(function (resolve, reject) {\n  if (marks >= 35) {\n    resolve("Pass with " + marks + " marks");\n  } else {\n    reject("Fail with " + marks + " marks");\n  }\n});\n\nresult\n  .then(function (message) { show(message); })\n  .catch(function (error) { show(error); });',tip:'Try it: change 72 to 20.',f:show=>{const m=72;new Promise((res,rej)=>m>=35?res('Pass with '+m+' marks'):rej('Fail with '+m+' marks')).then(show).catch(show)}},
+{t:'Example 6: Passing a value in with a function (best way)',d:'Put the promise inside a function. The value goes in as a parameter, so you can reuse it for any student. This is how real code (like fetch) works.',c:'function checkMarks(marks) {\n  return new Promise(function (resolve, reject) {\n    if (marks >= 35) {\n      resolve("Pass (" + marks + ")");\n    } else {\n      reject("Fail (" + marks + ")");\n    }\n  });\n}\n\ncheckMarks(80).then(show).catch(show);\ncheckMarks(20).then(show).catch(show);\ncheckMarks(55).then(show).catch(show);',tip:'Try it: add checkMarks(35) on a new line.',f:show=>{const c=m=>new Promise((res,rej)=>m>=35?res('Pass ('+m+')'):rej('Fail ('+m+')'));[80,20,55].forEach(m=>c(m).then(show).catch(show))}},
+{t:'Example 7: Getting the value back out',d:'You can’t pull the answer straight out of a promise, because it isn’t ready yet. Use the value inside .then(), or save it into an outside variable there. Look at the order of the lines in the Result.',c:'let savedName;   // empty for now\n\nlet getName = new Promise(function (resolve) {\n  setTimeout(function () {\n    resolve("Asha");\n  }, 1000);\n});\n\ngetName.then(function (name) {\n  savedName = name;          // save it outside\n  show("Inside then: " + savedName);\n});\n\nshow("Outside, right away: " + savedName);',tip:'The outside line prints undefined, because the promise hadn’t finished yet. Always use the value inside .then() (or after await).',f:show=>{let s;new Promise(r=>setTimeout(()=>r('Asha'),1000)).then(n=>{s=n;show('Inside then: '+s)});show('Outside, right away: '+s)}},
+{t:'Example 8: A promise that takes time',d:'The promise is pending for 2 seconds, then resolves. Meanwhile the rest of the code keeps running.',c:'let pizza = new Promise(function (resolve, reject) {\n  setTimeout(function () {\n    resolve("Pizza is here!");\n  }, 2000);\n});\n\nshow("Waiting for pizza...");\n\npizza.then(function (value) {\n  show(value);\n});',tip:'Try it: change resolve to reject, and .then to .catch.',f:show=>{const p=new Promise(r=>setTimeout(()=>r('Pizza is here!'),2000));show('Waiting for pizza...');p.then(show)}},
+{t:'Example 9: Callback hell, fixed with promises',d:'step() returns a promise that finishes after 1 second. Now the steps sit in a straight line with .then() instead of a pyramid. Same result as Example 3.',c:STEP_FN+'step("Step 1: Wake up")\n  .then(function () { return step("Step 2: Brush teeth"); })\n  .then(function () { return step("Step 3: Eat breakfast"); })\n  .then(function () { return step("Step 4: Go to school"); });',tip:'Try it: add Step 5 with one more .then line. Much easier!',f:show=>{const step=t=>new Promise(r=>setTimeout(()=>{show(t);r()},1000));step('Step 1: Wake up').then(()=>step('Step 2: Brush teeth')).then(()=>step('Step 3: Eat breakfast')).then(()=>step('Step 4: Go to school'))}}],
+aw:[
+{t:'Example 10: Callback hell, fixed with async/await',d:'Uses the same step() function. await waits for each step to finish before the next line runs.',c:STEP_FN+'async function morning() {\n  await step("Step 1: Wake up");\n  await step("Step 2: Brush teeth");\n  await step("Step 3: Eat breakfast");\n  await step("Step 4: Go to school");\n}\n\nmorning();',tip:'Try it: remove the word await from one line and see what changes.',f:show=>{const step=t=>new Promise(r=>setTimeout(()=>{show(t);r()},1000));(async()=>{await step('Step 1: Wake up');await step('Step 2: Brush teeth');await step('Step 3: Eat breakfast');await step('Step 4: Go to school')})()}}]};
+let canEval=true;try{new Function('return 1')()}catch(e){canEval=false}
+const all=[];
+$$('[data-exs]').forEach(box=>{box.innerHTML=EX[box.dataset.exs].map(x=>{const n=all.push(x)-1;return '<div class="ex"><header>'+esc(x.t)+'</header><div class="in"><p>'+esc(x.d)+'</p><textarea id="exc'+n+'" spellcheck="false" rows="'+(x.c.split('\n').length+1)+'" aria-label="Code for '+esc(x.t)+'"'+(canEval?'':' readonly')+'></textarea><div class="row" style="margin:12px 0"><button class="pri" data-run="'+n+'">Try it</button><button data-reset="'+n+'">Reset code</button></div><b>Result:</b><div class="res" id="exr'+n+'" aria-live="polite"></div><p class="tip">'+esc(canEval?x.tip:'Editing is switched off in this browser, but Try it still runs the example.')+'</p></div></div>'}).join('')});
+const runs={};let lastN=null;
+all.forEach((x,n)=>{$('#exc'+n).value=x.c});
+$$('[data-reset]').forEach(b=>b.onclick=()=>{const n=+b.dataset.reset;$('#exc'+n).value=all[n].c;$('#exr'+n).textContent=''});
+$$('[data-run]').forEach(b=>b.onclick=()=>{const n=+b.dataset.run,out=$('#exr'+n),id=(runs[n]||0)+1;runs[n]=id;lastN=n;out.textContent='';
+const show=t=>{if(runs[n]!==id)return;const d=document.createElement('div');d.textContent=String(t);out.appendChild(d)};
+const err=e=>{if(runs[n]!==id)return;const d=document.createElement('div');d.className='e';d.textContent='Error: '+(e&&e.message?e.message:e);out.appendChild(d)};
+try{if(canEval){const r=new Function('show',$('#exc'+n).value)(show);if(r&&r.catch)r.catch(err)}else all[n].f(show)}catch(e){err(e)}});
+window.addEventListener('unhandledrejection',e=>{if(lastN===null)return;e.preventDefault();const d=document.createElement('div');d.className='e';d.textContent='Uncaught (in promise): '+(e.reason&&e.reason.message?e.reason.message:e.reason)+'  ← add a .catch() to handle this';$('#exr'+lastN).appendChild(d)});
+
+/* quiz */
+const QZ=[
+{q:'What does “asynchronous” mean?',o:['Do everything at exactly the same time','Start a slow job, carry on, and get told when it’s done','Make the page load slower','Run code only once'],a:1,w:'Like taking a token at a food stall: you don’t stand and wait.'},
+{q:'A callback is…',o:['A phone call from the browser','A function you hand over to be run later','An error message','A kind of loop'],a:1,w:'“Call me when it’s ready”: you pass a function, it runs when the job is done.'},
+{q:'A promise that worked is called…',o:['Pending','Rejected','Fulfilled','Broken'],a:2,w:'Pending = waiting, fulfilled = worked, rejected = failed.'},
+{q:'Which part runs when a promise fails?',o:['.then()','.catch()','.start()','.wait()'],a:1,w:'.then is for success, .catch is for errors.'},
+{q:'What does await do?',o:['Freezes the whole page','Waits for a promise inside an async function, then carries on','Deletes a promise','Repeats code forever'],a:1,w:'Only that function pauses; the page keeps working.'},
+{q:'What is fetch() used for?',o:['Getting data from a server','Saving files to your computer','Drawing pictures','Making the page faster'],a:0,w:'fetch asks another computer for data and returns a promise.'},
+{q:'Which of these is correct JSON?',o:["{name: 'Asha'}",'{"name": "Asha"}',"{'name': 'Asha'}",'name = Asha'],a:1,w:'JSON needs double quotes around names and text.'},
+{q:'You register a new user on Firebase with fetch. Which address do you POST to?',o:['accounts:signInWithPassword','accounts:signUp','accounts:delete','users/new'],a:1,w:'signUp creates the account; signInWithPassword logs in an existing one.'},
+{q:'fetch() gets a 404 answer. How does your code know it failed?',o:['fetch throws an error by itself','Check res.ok (it is false)','The page reloads','res.json() returns nothing'],a:1,w:'fetch only fails on network problems, so always check res.ok.'},
+{q:'You close the tab. Which one is wiped?',o:['localStorage','sessionStorage','Both','Neither'],a:1,w:'sessionStorage is the sticky note; localStorage is the notebook that stays.'},
+{q:'What does “deploying” a website mean?',o:['Deleting it','Putting it on the internet so anyone can open it','Writing the CSS','Testing it on your laptop'],a:1,w:'You copy it to a host like GitHub Pages and get a public link.'}];
+let ans={};
+const qDraw=()=>{const v=Object.values(ans);$('#qS').textContent=v.filter(Boolean).length;$('#qA').textContent=v.length};
+const qBuild=()=>{ans={};$('#qz').innerHTML=QZ.map((x,i)=>'<div class="box"><p>'+(i+1)+'. '+esc(x.q)+'</p><div class="opts">'+x.o.map((o,j)=>'<button data-q="'+i+'" data-o="'+j+'">'+esc(o)+'</button>').join('')+'</div><p class="why" id="w'+i+'" hidden></p></div>').join('');
+$$('[data-q]').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.o;if(i in ans)return;ans[i]=j===QZ[i].a;
+$$('[data-q="'+i+'"]').forEach(x=>{const k=+x.dataset.o;if(k===QZ[i].a)x.classList.add('right');else if(k===j)x.classList.add('wrong');else x.disabled=true});
+const w=$('#w'+i);w.hidden=false;w.textContent=(ans[i]?'Correct! ':'Not quite. ')+QZ[i].w;qDraw()});qDraw()};
+$('#qR').onclick=qBuild;qBuild();
+}
+</script>
+</body>
+</html>
